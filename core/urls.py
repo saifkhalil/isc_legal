@@ -20,6 +20,7 @@ from django.contrib import admin
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.urls import path, include
+from core.mcp_session_handler import mcp_session_view
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -43,7 +44,7 @@ from .consumers import NotificationConsumer
 from .views import (
     APIPathListView, APIPathView, myhome, about, load_more_notifications, read_all_notifications, read_notification,
     delete_all_notifications, delete_notification, new_path_docs, new_case_comment_reply,
-    new_comment_reply, delete_path, Paths_list, doc_images, open_document
+    new_comment_reply, delete_path, Paths_list, doc_images, open_document, save_document
 )
 from activities.views import ContactWizard,show_message_form_condition
 
@@ -73,8 +74,6 @@ router.register(r'replies', views.repliesViewSet, basename='replies')
 router.register(r'priorities', views.prioritiesViewSet, basename='priorities')
 router.register(r'contracts', views.contractsViewSet, basename='contracts')
 router.register(r'documents', views.documentsViewSet, basename='documents')
-router.register(r'events', views.eventsViewSet, basename='events')
-router.register(r'cases_events', views.caseseventsViewSet, basename='cases_events')
 router.register(r'status', views.StatusViewSet, basename='status')
 router.register(r'notification', views.NotificationViewSet, basename='notification')
 router.register(r'log', views.LogsViewSet, basename='log')
@@ -99,9 +98,13 @@ urlpatterns = [
                   path('api/pathchildren/<int:pk>/', views.SelectedPathChildren.as_view(),
                        name='selected-object-children'),
                   path('api/accounts/search/', SearchEmployeeAPIView.as_view(), name='search-employees'),
-                  
+                  path("mcp/", include([
+                      path("", mcp_session_view, name='mcp_session'),
+                      path("health_check/", mcp_session_view, name='mcp_health'),
+                  ])),
+                  path("", include('mcp_server.urls')),
 
-              ]
+]
 urlpatterns += i18n_patterns(
     path('i18n/', include('django.conf.urls.i18n')),
     path('set-language/',views.set_language, name='set_language'),
@@ -163,7 +166,9 @@ urlpatterns += i18n_patterns(
     path('contracts/<int:contract_id>/new_comment', login_required(new_contract_comment), name='new_contract_comment'),
     path('paths/', login_required(Paths_list), name='paths_list'),
     path('docs/<int:doc_id>/images', login_required(doc_images), name='doc_images'),
-    path('open/<path:filename>/', open_document, name='open_document'),
+    path('open/<int:doc_id>/', open_document, name='open_document'),
+    path('save/<int:doc_id>/', save_document, name='save_document'),
+
     path('contracts/<int:pk>/', login_required(delete_contract), name='delete_contract'),
     path("load-more-notifications/", load_more_notifications, name="load_more_notifications"),
     path("notifications/read_all", read_all_notifications, name="read_all_notifications"),

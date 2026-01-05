@@ -8,7 +8,7 @@
             {% csrf_token %}
             <div class="form-check form-switch btn btn-sm btn-light border border-secondary">
             <input class="form-check-input" style="display: none" type="checkbox" role="switch" id="filter" name="filter" onchange="this.form.submit()" {% if user.is_filter_show %}checked{% endif %}>
-            <label class="form-check-label" for="filter">{% if user.is_filter_show %}<i class="bi bi-pin-angle-fill"></i>{% else %}<i class="bi bi-pin-angle"></i>{% endif %}</label>
+            <label class="form-check-label" for="filter">{% if user.is_filter_show %}<i class="bi bi-chevron-up"></i>{% else %}<i class="bi bi-chevron-down"></i>{% endif %}</label>
           </div>
           </form>
         </div>

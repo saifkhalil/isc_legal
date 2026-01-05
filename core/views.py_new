@@ -12,7 +12,6 @@ from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
 from django_filters.rest_framework import DjangoFilterBackend
-from pghistory.models import Events
 from rest_framework import generics as rest_framework_generics
 from rest_framework import permissions
 from rest_framework.authentication import TokenAuthentication, SessionAuthentication
@@ -414,22 +413,6 @@ class documentsViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         serializer.save(modified_by=self.request.user)
 
-
-class eventsViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Events.objects.all().exclude(pgh_diff='')
-    serializer_class = EventsSerializer
-    permission_classes = [permissions.IsAuthenticated]
-    filter_backends = [django_filters.rest_framework.DjangoFilterBackend]
-    filterset_fields = ['pgh_obj_model', 'pgh_obj_id', ]
-
-
-class caseseventsViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Events.objects.all().exclude(pgh_diff='').filter(
-        pgh_obj_model='cases.LitigationCases')
-    serializer_class = EventsSerializer
-    permission_classes = [permissions.IsAuthenticated]
-    filter_backends = [django_filters.rest_framework.DjangoFilterBackend]
-    filterset_fields = ['pgh_obj_model', 'pgh_obj_id', ]
 
     def destroy(self, request, pk=None):
         case = documents.objects.filter(id=pk)

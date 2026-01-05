@@ -56,7 +56,6 @@ INSTALLED_APPS = [
     'daphne',
     # 'material',
     # 'material.admin',
-    'pghistory.admin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -89,6 +88,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'haystack',
     'formtools',
+    'mcp_server',
+
     # 'django-environ',
     'accounts',
     'core',
@@ -195,6 +196,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'core.wsgi.application'
 
 ASGI_APPLICATION = 'core.asgi.application'
+
 
 DATABASES = {
     'default': {
@@ -303,12 +305,12 @@ REST_FRAMEWORK = {
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': 'redis://:mayanredispassword@127.0.0.1:6379/1',  # Replace with your Redis server address
+        'LOCATION': f"redis://:{env('REDIS_PASSOWRD')}@127.0.0.1:6379/1",  # Replace with your Redis server address
 
     },
     "select2": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": "redis://:mayanredispassword@127.0.0.1:6379/2",
+        "LOCATION": f"redis://:{env('REDIS_PASSOWRD')}@127.0.0.1:6379/2",
     }
 }
 
@@ -566,34 +568,84 @@ HAYSTACK_SIGNAL_PROCESSOR = 'accounts.signals.EmployeesSignalProcessor'
 HAYSTACK_DEFAULT_OPERATOR = 'OR'  # Change to 'OR' if you prefer
 HAYSTACK_SEARCH_RESULTS_PER_PAGE = 10  # Adjust as needed
 
-#LOGGING = {
-#    'version': 1,
-#    'disable_existing_loggers': False,
-#    'formatters': {
-#        'verbose': {
-#            'format' : "[%(asctime)s] %(levelname)s [%(name)s:%(lineno)s] %(message)s",
-#            'datefmt' : "%d/%b/%Y %H:%M:%S"
-#        },
-#       'simple': {
-#            'format': '%(levelname)s %(message)s'
-#        },
-#    },
-#    'handlers': {
-#        'file': {
-#            'level': 'DEBUG',
-#            'class': 'logging.FileHandler',
-#            'filename': 'mysite.log',
-#            'formatter': 'verbose'
-#        },
-#    },
-#    'loggers': {
-#        'django': {
-#            'handlers':['file'],
-#            'propagate': True,
-#            'level':'DEBUG',
-#        },
-#        'MYAPP': {
-#            'handlers': ['file'],
+# MCP Server Configuration
+MCP_SERVER_CONFIG = {
+    'HOST': '0.0.0.0',
+    'PORT': 8000,
+    'DEBUG': True,
+    'TIMEOUT': 300,  # 5 minutes timeout
+    'MAX_CONNECTIONS': 100,
+    'KEEP_ALIVE': True,
+    'KEEP_ALIVE_TIMEOUT': 30,
+}
+
+# WSL-specific settings for MCP
+if os.environ.get('WSL_DISTRO_NAME'):
+    MCP_SERVER_CONFIG.update({
+        'TIMEOUT': 600,  # 10 minutes for WSL
+        'MAX_CONNECTIONS': 50,  # Reduce connections for WSL
+        'KEEP_ALIVE_TIMEOUT': 60,
+    })
+
+# Enhanced Logging Configuration for MCP and WSL
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': "[%(asctime)s] %(levelname)s [%(name)s:%(lineno)s] %(message)s",
+            'datefmt': "%d/%b/%Y %H:%M:%S"
+        },
+        'simple': {
+            'format': '%(levelname)s %(message)s'
+        },
+        'mcp': {
+            'format': '[%(asctime)s] MCP [%(levelname)s] %(message)s',
+            'datefmt': '%Y-%m-%d %H:%M:%S'
+        },
+    },
+    'handlers': {
+        'file': {
+            'level': 'DEBUG',
+            'class': 'logging.FileHandler',
+            'filename': 'django.log',
+            'formatter': 'verbose'
+        },
+        'mcp_file': {
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': 'mcp_server.log',
+            'formatter': 'mcp'
+        },
+        'console': {
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple'
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['file', 'console'],
+            'propagate': True,
+            'level': 'DEBUG',
+        },
+        'mcp_server': {
+            'handlers': ['mcp_file', 'console'],
+            'propagate': False,
+            'level': 'INFO',
+        },
+        'core.mcp': {
+            'handlers': ['mcp_file', 'console'],
+            'propagate': False,
+            'level': 'INFO',
+        },
+        'core.wsl_health_check': {
+            'handlers': ['mcp_file', 'console'],
+            'propagate': False,
+            'level': 'INFO',
+        },
+    },
+}
 #            'level': 'DEBUG',
 #        },
 #    }

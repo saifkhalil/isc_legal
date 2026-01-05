@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+{% load i18n %}
+{% load static %}
+{% load file_filters %}
+{% load humanize %}
+{% block content %}
+<link href="{% static 'css/select2.min.css' %}" rel="stylesheet">
+<link href="{% static 'css/select2-bootstrap-5-theme.min.css' %}" rel="stylesheet">
+<style>
+    input, select {
+        width: 100%
+    }
+</style>
+<div class="content m-5">
+  <div class="row mb-50">
+    <div class="col-sm-12 col-md-12 col-lg-4 mb-3">
+      <form method="post">
+            {% include "includes/_form_buttons.html" with obj_status=obj_status obj_create_url=obj_create.url obj_edit=obj_edit obj_id=obj.id objs_list=objs_list %}
+        {% csrf_token %}
+        <table class="form form-table">
+          <div class="card shadow-sm p-3" {% if user.enable_transition %} data-aos="zoom-in-left" {% endif %}>
+          <p class="pb-3"><i class="bi bi-info-circle"></i> {% trans 'Basic Information' %}</p>
+          {% bootstrap_form form %}
+          </div>
+        </table>
+      </form>
+    </div>
+
+    {% if mode == "edit" or mode == "view" %}
+      <div class="col-sm-12 col-md-12 col-lg-4">
+        <ul class="nav nav-tabs">
+          {% if obj.ImportantDevelopment %}
+          <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#ImportantDevelopment">{% trans 'Important Development' %}</a>
+          </li>
+          {% endif %}
+          {% if obj.comments %}
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#comments">{% trans 'Comments' %}</a>
+          </li>
+          {% endif %}
+          {% if obj.paths %}
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#paths">{% trans 'Paths' %}</a>
+          </li>
+          {% endif %}
+          {% if obj.documents %}
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#documents">{% trans 'Documents' %}</a>
+          </li>
+          {% endif %}
+          {% if obj.payments %}
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#payments">{% trans 'Payments' %}</a>
+          </li>
+          {% endif %}
+          {% if obj.tasks %}
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tasks">{% trans 'Tasks' %}</a>
+          </li>
+          {% endif %}
+        </ul>
+   <div class="tab-content">
+        {% if obj.ImportantDevelopment %}
+          <div class="tab-pane container active" id="ImportantDevelopment">
+        {% include 'includes/_important_developments_list.html' with new_ImportantDevelopment=new_ImportantDevelopment obj_id=obj.id ImportantDevelopments=obj.ImportantDevelopment.all %}
+          </div>
+        {% endif %}
+      {% if obj.comments %}
+        <div class="tab-pane container" id="comments">
+        {% include 'includes/_comments_list.html' with obj_new_comment=obj_new_comment obj_id=obj.id comments=obj.comments.all %}
+        </div>
+        {% endif %}
+        {% if obj.paths %}
+          <div class="tab-pane container" id="paths">
+        {% include "includes/_paths_obj_list.html" with new_path=new_path obj_id=obj.id paths=obj.paths.all user=user %}
+          </div>
+        {% endif %}
+        {% if obj.documents %}
+          <div class="tab-pane container" id="documents">
+            {% include 'includes/_docs.html' with docs=obj.documents.all %}
+          </div>
+        {% endif %}
+      {% if obj.payments %}
+        <div class="tab-pane container" id="documents">
+            {% include "includes/_payments.html" with payments=obj.payments.all user=user %}
+        </div>
+        {% endif %}
+      {% if obj.tasks %}
+        <div class="tab-pane container" id="tasks">
+            {% include "includes/_tasks.html" with obj=obj.tasks.all user=user %}
+        </div>
+        {% endif %}
+    {% endif %}
+  </div>
+
+
+{% include "includes/_obj_history.html" with obj=obj logs=logs %}
+<script src="{% static 'js/jquery.min.js' %}"></script>
+<script src="{% static 'js/select2.min.js' %}"></script>
+<script src="{% static 'js/obj.js' %}"></script>
+{% endblock %}

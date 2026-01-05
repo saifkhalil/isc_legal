@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-06-22 09:06+0300\n"
+"POT-Creation-Date: 2025-07-03 15:36+0300\n"
 "PO-Revision-Date: 2025-06-22 09:08+0300\n"
 "Last-Translator: Saif AlKhateeb <saif.ibrahim@qi.iq>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,7 +16,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 "X-Translated-Using: django-rosetta 0.10.2\n"
 
 #: accounts/admin.py:52
@@ -89,10 +90,10 @@ msgstr "تم انشاء الحساب الخاص بك على النظام الق�
 #: accounts/models.py:71 activities/models.py:12 activities/views.py:1100
 #: cases/models.py:32 cases/models.py:52 cases/models.py:68 cases/models.py:87
 #: contract/models.py:125 contract/views.py:382 core/models.py:135
-#: core/models.py:152 core/models.py:170 core/views.py:1347
+#: core/models.py:152 core/models.py:170 core/views.py:1357
 #: rest_api/serializers.py:45 templates/activities/hearings_list.html:81
-#: templates/contracts/contracts_list.html:102
-#: templates/includes/_docs.html:12 templates/includes/_paths_table.html:7
+#: templates/contracts/contracts_list.html:102 templates/includes/_docs.html:12
+#: templates/includes/_paths_table.html:7
 msgid "Name"
 msgstr "الاسم"
 
@@ -227,7 +228,6 @@ msgid "Files grid View"
 msgstr "ملفات مصغرة"
 
 #: accounts/models.py:129
-#| msgid "Clear Filters"
 msgid "Already show filters"
 msgstr "رؤية المرشحات"
 
@@ -302,8 +302,8 @@ msgstr ""
 
 #: accounts/views.py:72
 msgid ""
-"It looks like your account has been blocked Please contact "
-"saif.ibrahim@qi.iq for more information."
+"It looks like your account has been blocked Please contact saif.ibrahim@qi."
+"iq for more information."
 msgstr ""
 "بدو أنه تم حظر حسابك ، يرجى الاتصال بمسؤول النظام للحصول على مزيد من "
 "المعلومات."
@@ -335,8 +335,8 @@ msgstr "خطأ في إعادة تعيين كلمة المرور للمستخدم
 
 #: accounts/views.py:215
 msgid ""
-"User registered successfully, verification email has been sent, please check"
-" it "
+"User registered successfully, verification email has been sent, please check "
+"it "
 msgstr "تم تسجيل المستخدم بنجاح ، تم إرسال بريد التحقق ، يرجى التحقق منه"
 
 #: accounts/views.py:281
@@ -368,10 +368,9 @@ msgstr "تاريخ الجلسة"
 
 #: activities/models.py:16 activities/views.py:847 activities/views.py:1100
 #: cases/models.py:189 cases/models.py:366 cases/models.py:466
-#: cases/models.py:515 cases/views.py:217 cases/views.py:250
-#: cases/views.py:499 cases/views.py:526 contract/models.py:35
-#: contract/views.py:382 contract/views.py:400
-#: templates/activities/hearings_list.html:46
+#: cases/models.py:515 cases/views.py:217 cases/views.py:250 cases/views.py:499
+#: cases/views.py:526 contract/models.py:35 contract/views.py:382
+#: contract/views.py:400 templates/activities/hearings_list.html:46
 #: templates/activities/hearings_list.html:83
 #: templates/activities/tasks_list.html:46
 #: templates/activities/tasks_list.html:83
@@ -411,7 +410,8 @@ msgstr "الحالة"
 
 #: activities/models.py:27 activities/models.py:73 cases/models.py:181
 #: cases/models.py:363 core/models.py:292
-#: templates/includes/_paths_obj_list.html:43 templates/paths_list.html:21
+#: templates/includes/_paths_obj_list.html:43 templates/obj_new.html:50
+#: templates/paths_list.html:21
 msgid "Documents"
 msgstr "الملفات"
 
@@ -473,7 +473,7 @@ msgstr "مهمة"
 
 #: activities/models.py:91 templates/includes/_base_nav.html:23
 #: templates/includes/_tasks.html:5 templates/index.html:57
-#: templates/user_profile.html:95
+#: templates/obj_new.html:60 templates/user_profile.html:95
 msgid "Tasks"
 msgstr "المهام"
 
@@ -483,7 +483,7 @@ msgstr "لقد تم تعيينك كمحامي للدعوى ادناه"
 
 #: activities/views.py:847 activities/views.py:1100 cases/views.py:216
 #: cases/views.py:499 cases/views.py:750 contract/views.py:382
-#: core/views.py:1347 templates/activities/hearings_list.html:80
+#: core/views.py:1357 templates/activities/hearings_list.html:80
 #: templates/activities/tasks_list.html:80
 #: templates/cases/AdministrativeInvestigations_list.html:58
 #: templates/cases/notations_list.html:80
@@ -514,8 +514,8 @@ msgid "Related Case"
 msgstr "الدعوى المتعلقة"
 
 #: activities/views.py:847 activities/views.py:1100 cases/models.py:213
-#: cases/models.py:216 cases/views.py:217 cases/views.py:499
-#: cases/views.py:750 contract/views.py:382 core/views.py:1347
+#: cases/models.py:216 cases/views.py:217 cases/views.py:499 cases/views.py:750
+#: contract/views.py:382 core/views.py:1357
 #: templates/activities/hearings_list.html:84
 #: templates/activities/tasks_list.html:85
 #: templates/cases/AdministrativeInvestigations_list.html:61
@@ -549,18 +549,18 @@ msgstr "تاريخ الانتهاء"
 
 #: activities/views.py:847 activities/views.py:1100 cases/views.py:218
 #: cases/views.py:500 cases/views.py:750 contract/views.py:382
-#: core/views.py:1347 templates/activities/hearings_list.html:87
+#: core/views.py:1357 templates/activities/hearings_list.html:87
 #: templates/activities/tasks_list.html:89
 #: templates/cases/AdministrativeInvestigations_list.html:63
 #: templates/cases/notations_list.html:87
-#: templates/contracts/contracts_list.html:111
-#: templates/includes/_docs.html:14 templates/includes/_paths_table.html:12
+#: templates/contracts/contracts_list.html:111 templates/includes/_docs.html:14
+#: templates/includes/_paths_table.html:12
 msgid "Actions"
 msgstr "اجراءات"
 
 #: activities/views.py:852 activities/views.py:1105 cases/views.py:223
 #: cases/views.py:506 cases/views.py:755 contract/views.py:387
-#: core/views.py:1352 templates/activities/hearings_list.html:13
+#: core/views.py:1362 templates/activities/hearings_list.html:13
 #: templates/activities/tasks_list.html:13
 #: templates/cases/AdministrativeInvestigations_list.html:13
 #: templates/cases/notations_list.html:13
@@ -570,9 +570,8 @@ msgstr "كلمات البحث الرئيسية"
 
 #: activities/views.py:858 activities/views.py:1111 cases/apps.py:10
 #: templates/activities/hearings_list.html:24
-#: templates/activities/tasks_list.html:24
-#: templates/includes/_base_nav.html:20 templates/index.html:45
-#: templates/user_profile.html:83
+#: templates/activities/tasks_list.html:24 templates/includes/_base_nav.html:20
+#: templates/index.html:45 templates/user_profile.html:83
 msgid "Cases"
 msgstr "الدعاوى"
 
@@ -631,8 +630,8 @@ msgstr "صفة الدعوى"
 msgid "Case characteristics"
 msgstr "صفات الدعوى"
 
-#: cases/models.py:81 cases/models.py:82 cases/models.py:195
-#: cases/views.py:216 cases/views.py:236
+#: cases/models.py:81 cases/models.py:82 cases/models.py:195 cases/views.py:216
+#: cases/views.py:236
 msgid "Stage"
 msgstr "مرحلة الدعوى"
 
@@ -647,6 +646,7 @@ msgstr "صفات الموكل"
 #: cases/models.py:125 cases/models.py:207 cases/models.py:373
 #: cases/models.py:474 cases/models.py:512 contract/models.py:37
 #: templates/includes/_important_developments_list.html:36
+#: templates/obj_new.html:35
 msgid "Important Development"
 msgstr "التطور مهمة"
 
@@ -675,8 +675,8 @@ msgid "خاسرة"
 msgstr "خاسرة"
 
 #: cases/models.py:171 cases/models.py:357 cases/models.py:457
-#: cases/models.py:499 cases/views.py:216 cases/views.py:499
-#: cases/views.py:750 contract/models.py:22
+#: cases/models.py:499 cases/views.py:216 cases/views.py:499 cases/views.py:750
+#: contract/models.py:22
 #: templates/cases/AdministrativeInvestigations_list.html:59
 #: templates/cases/notations_list.html:81 templates/includes/_hearings.html:10
 #: templates/includes/_paths_loop.html:18
@@ -709,6 +709,7 @@ msgstr "نوع الدعوى"
 #: cases/models.py:183 cases/models.py:364 cases/models.py:460
 #: cases/models.py:505 contract/models.py:34 core/events.py:6
 #: core/models.py:323 templates/includes/_base_nav.html:38
+#: templates/obj_new.html:45
 msgid "Paths"
 msgstr "الملفات"
 
@@ -884,8 +885,7 @@ msgstr "تدوين جديد"
 msgid "Notation has been deleted successfully."
 msgstr "تم مسح التدوين بنجاح"
 
-#: cases/views.py:767
-#: templates/cases/AdministrativeInvestigations_list.html:51
+#: cases/views.py:767 templates/cases/AdministrativeInvestigations_list.html:51
 msgid "New Administrative Investigation"
 msgstr "تحقيق إداري جديد"
 
@@ -950,6 +950,7 @@ msgid "Payment"
 msgstr "دفعة"
 
 #: contract/models.py:87 templates/includes/_payments.html:5
+#: templates/obj_new.html:55
 msgid "Payments"
 msgstr "الدفعات"
 
@@ -1102,6 +1103,7 @@ msgid "Comment"
 msgstr "ملاحظات"
 
 #: core/models.py:128 templates/includes/_comments_list.html:6
+#: templates/obj_new.html:40
 msgid "Comments"
 msgstr "الملاحظات"
 
@@ -1264,61 +1266,65 @@ msgstr "البريد الالكتروني غير موجود"
 msgid "The account cannot be created"
 msgstr "لا يمكن إنشاء الحساب"
 
-#: core/views.py:104
+#: core/views.py:114
 msgid "January"
 msgstr "كانون الثاني"
 
-#: core/views.py:105
+#: core/views.py:115
 msgid "February"
 msgstr "شباط"
 
-#: core/views.py:106
+#: core/views.py:116
 msgid "March"
 msgstr "اذار"
 
-#: core/views.py:107
+#: core/views.py:117
 msgid "April"
 msgstr "نيسان"
 
-#: core/views.py:108
+#: core/views.py:118
 msgid "May"
 msgstr "ايار"
 
-#: core/views.py:109
+#: core/views.py:119
 msgid "June"
 msgstr "حزيران"
 
-#: core/views.py:110
+#: core/views.py:120
 msgid "July"
 msgstr "تموز"
 
-#: core/views.py:111
+#: core/views.py:121
 msgid "August"
 msgstr "اب"
 
-#: core/views.py:112
+#: core/views.py:122
 msgid "September"
 msgstr "ايلول"
 
-#: core/views.py:113
+#: core/views.py:123
 msgid "October"
 msgstr "تشرين الاول"
 
-#: core/views.py:114
+#: core/views.py:124
 msgid "November"
 msgstr "تشرين الثاني"
 
-#: core/views.py:115
+#: core/views.py:125
 msgid "December"
 msgstr "كانون الاول"
 
-#: core/views.py:1394
+#: core/views.py:1404
 msgid "Path has been deleted successfully."
 msgstr "تم مسح الملف بنجاح"
 
-#: core/views.py:1403
+#: core/views.py:1413
 msgid "Document has been deleted successfully."
 msgstr "تم مسح الوثيقة بنجاح"
+
+#: core/views.py:1485
+msgid "Download failed"
+msgstr ""
 
 #: rest_api/fields.py:30
 #, python-format
@@ -1660,8 +1666,7 @@ msgstr "لا توجد بيانات في الجدول"
 #: templates/cases/notations_list.html:131
 #: templates/contracts/contracts_list.html:159
 #: templates/contracts/contracts_list.html:163
-#: templates/includes/_pagination.html:8
-#: templates/includes/_pagination.html:12
+#: templates/includes/_pagination.html:8 templates/includes/_pagination.html:12
 msgid "Previous"
 msgstr "السابق"
 
@@ -1814,6 +1819,7 @@ msgid "New contract"
 msgstr "عقد جديد"
 
 #: templates/contracts/new_contract_form.html:16 templates/obj.html:23
+#: templates/obj_new.html:23
 msgid "Basic Information"
 msgstr "المعلومات الرئيسية"
 

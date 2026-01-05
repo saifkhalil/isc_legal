@@ -13,11 +13,12 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
+import requests
 from django.core.cache import cache
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.paginator import Paginator
 from django.db.models import Q, Prefetch
-from django.http import JsonResponse, HttpResponse, HttpResponseNotFound, HttpResponseBadRequest
+from django.http import JsonResponse, HttpResponse, HttpResponseNotFound, HttpResponseBadRequest, HttpResponseRedirect
 from django.shortcuts import redirect
 from django.shortcuts import render, get_object_or_404
 from django.template.loader import render_to_string
@@ -26,9 +27,9 @@ from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.translation import activate
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django_filters.rest_framework import DjangoFilterBackend
-from pghistory.models import Events
 from rest_framework import generics as rest_framework_generics
 from rest_framework import permissions
 from rest_framework import viewsets, status
@@ -51,7 +52,7 @@ from rest_api import generics
 from rest_api.api_view_mixins import ExternalObjectAPIViewMixin
 from .permissions import MyPermission
 from .serializers import (
-    EventsSerializer, GroupSerializer, commentsSerializer, repliesSerializer, prioritiesSerializer,
+    GroupSerializer, commentsSerializer, repliesSerializer, prioritiesSerializer,
     contractsSerializer, documentsSerializer, StatusSerializer, NotificationSerializer, LogEntrySerializer,
     YourMPTTModelSerializer
 )
@@ -60,6 +61,14 @@ from .serializers import (
     PathSerializer
 )
 from django.utils.translation import gettext_lazy as _
+from django.contrib.sites.models import Site
+from django.urls import reverse
+
+
+
+def get_site_domain():
+    current_site = Site.objects.get_current()
+    return current_site.domain
 
 def service_worker_view(request):
     sw_path = settings.STATIC_ROOT.joinpath("css/service-worker.js") # This should be your path to service-worker.js
@@ -627,30 +636,6 @@ class documentsViewSet(viewsets.ModelViewSet):
             cache.set(cache_key, queryset, timeout=None)
         return queryset
 
-class eventsViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Events.objects.all().exclude(pgh_diff='')
-    serializer_class = EventsSerializer
-    permission_classes = [permissions.IsAuthenticated]
-    filter_backends = [django_filters.rest_framework.DjangoFilterBackend]
-    filterset_fields = ['pgh_obj_model', 'pgh_obj_id', ]
-
-class caseseventsViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Events.objects.all().exclude(pgh_diff='').filter(
-        pgh_obj_model='cases.LitigationCases')
-    serializer_class = EventsSerializer
-    permission_classes = [permissions.IsAuthenticated]
-    filter_backends = [django_filters.rest_framework.DjangoFilterBackend]
-    filterset_fields = ['pgh_obj_model', 'pgh_obj_id', ]
-
-    def destroy(self, request, pk=None):
-        case = documents.objects.filter(id=pk)
-        case.update(is_deleted=True)
-        case.update(modified_by=request.user)
-        case.update(modified_at=timezone.now())
-        return Response(data={"detail": "Record is deleted"}, status=status.HTTP_200_OK)
-
-    def perform_update(self, serializer):
-        serializer.save(modified_by=self.request.user)
 
 class APIDocumentPathListView(ExternalObjectAPIViewMixin, generics.ListAPIView):
     """
@@ -1410,39 +1395,73 @@ def doc_images(request,doc_id=None):
     }
     return render(request, 'includes/_images_view.html', context)
 
-def open_document(request, filename):
+@login_required
+def open_document(request,doc_id):
+    document = get_object_or_404(documents, pk=doc_id)
+    filename = document.attachment.name.split("/")[-1]
+    file_url_base = request.build_absolute_uri(document.attachment.url.rsplit('/', 1)[0])
+    encoded_filename = quote(filename)
+    file_url = f"{file_url_base}/{encoded_filename}".replace('localhost', 'host.docker.internal')
+    print(f'{file_url=}' )
+    domain = get_site_domain().replace(":8060", "")
+    ext =  document.attachment.name.split('.')[-1].lower()
 
-    file = urllib.parse.unquote(filename).replace('/media/','')
-    file_path = os.path.join(settings.MEDIA_ROOT,file)
-    print(f'{file_path=}')
-    print(f'{filename=}')
-    if not os.path.exists(file_path):
-        return HttpResponseNotFound("File not found")
-
-    file_url = request.build_absolute_uri(
-        settings.MEDIA_URL + urllib.parse.quote(file)
-    )
-    file_url = f'http://172.18.228.59:8090/media/{file}'
-    print(f'{file_url=}')
-    ext = os.path.splitext(filename)[1][1:].lower()
-    print(f'{ext=}')
-    if ext in ['doc', 'docx', 'odt', 'rtf', 'txt', 'pdf']:
-        document_type = 'word'
-    elif ext in ['xls', 'xlsx', 'ods']:
-        document_type = 'cell'
-    elif ext in ['ppt', 'pptx', 'odp']:
-        document_type = 'slide'
-    else:
-        return HttpResponseBadRequest("Unsupported file type")
-
+    doc_type_map = {
+        'docx': 'word',
+        'doc': 'word',
+        'odt': 'word',
+        'xlsx': 'cell',
+        'xls': 'cell',
+        'ods': 'cell',
+        'pptx': 'slide',
+        'ppt': 'slide',
+        'odp': 'slide',
+        'pdf': 'text',
+        'txt': 'text',
+    }
+    if ext not in doc_type_map:
+        # Redirect to file preview or download
+        return HttpResponseRedirect(document.attachment.url)
+    document_type = doc_type_map[ext]
+    language = "ar-SA" if request.user.language == "ar" else "en-US"
+    theme = f'theme-{request.user.theme_color}'
+    save_document_url = request.build_absolute_uri(
+        reverse("save_document", kwargs={"doc_id": doc_id})
+    ).replace('localhost', 'host.docker.internal')
     context = {
+        'file': filename,
         'filename': filename,
         'file_type': ext,
         'document_type': document_type,
         'document_url': file_url,
-        'key':random.random
+        'key':doc_id,
+        'language':language,
+        'theme':theme,
+        'domain':domain,
+        'save_document_url':save_document_url,
     }
     return render(request, "includes/editor.html", context)
+
+@csrf_exempt
+def save_document(request, doc_id):
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            status = data.get("status")
+            download_url = data.get("url")
+
+            if status == 6 and download_url:
+                doc = documents.objects.get(id=doc_id)
+                r = requests.get(download_url)
+                if r.status_code == 200:
+                    with open(doc.attachment.path, 'wb') as f:
+                        f.write(r.content)
+                    return JsonResponse({"error": 0})
+                return JsonResponse({"error": 1, "message": _("Download failed")})
+        except Exception as e:
+            return JsonResponse({"error": 1, "message": str(e)})
+
+    return JsonResponse({"error": 1})
 
 @require_POST
 def new_case_comment_reply(request, case_id=None, comment_id=None):
