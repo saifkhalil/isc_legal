@@ -9,6 +9,8 @@ RUN apt-get update \
        libjpeg-dev \
        zlib1g-dev \
        libgl1-mesa-glx libglib2.0-0 libsm6 libxrender1 libxext6 \
+       libreoffice \
+       tesseract-ocr tesseract-ocr-eng  tesseract-ocr-ara \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

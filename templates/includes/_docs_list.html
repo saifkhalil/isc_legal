@@ -4,7 +4,7 @@
         <tr {% if path_id %} class="collapse bg-warning bg-opacity-25 {% if docs|length == 1 %}shadow-up-down{% elif forloop.first %} shadow-down {% elif forloop.last %} shadow-up {% endif %}" id="parent_path_{{ path_id }}" {% endif %} {% if user.enable_transition %} data-aos="zoom-in" data-aos-delay="{{ forloop.counter }}00" {% endif %}>
           {% if path_id %}<td class="bg-transparent"></td>{% endif %}
           {% if count %}<td class="pt-2 pb-2 bg-transparent">{{ forloop.counter }}</td>{% endif %}
-          <td class="pt-2 pb-2 bg-transparent"><a class="btn btn-primary btn-sm" href="{% url 'open_document' doc_id=doc.id %}" target="_blank"
+          <td class="pt-2 pb-2 bg-transparent"><a class="btn btn-primary btn-sm" href="{{ doc.attachment.url }}" target="_blank"
                                    data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-html="true" title="{{ doc.name }}{% if doc.first_image %}</hr><img src='{{ doc.first_image.url }}' class='img-thumbnail'>">{% endif %}<i
             class="bi {{ doc.attachment.url|file_icon }}"></i> {{ doc.name|truncatechars:35 }} </a></td>
           <td class="pt-2 pb-2 bg-transparent">{{ doc.created_at|date:"Y-m-d" }}</td>

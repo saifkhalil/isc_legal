@@ -14,7 +14,7 @@ import os
 import environ
 
 env = environ.Env(
-
+DEBUG=(bool, False)
 )
 
 from pathlib import Path
@@ -44,7 +44,7 @@ envr: str = "LOCAL"
 SECRET_KEY = env('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env('DEBUG')
 
 
 
@@ -305,12 +305,12 @@ REST_FRAMEWORK = {
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': f"redis://:{env('REDIS_PASSOWRD')}@127.0.0.1:6379/1",  # Replace with your Redis server address
+        'LOCATION': f"redis://:{env('REDIS_PASSOWRD')}@{env('REDIS_HOST')}:6379/1",  # Replace with your Redis server address
 
     },
     "select2": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": f"redis://:{env('REDIS_PASSOWRD')}@127.0.0.1:6379/2",
+        "LOCATION": f"redis://:{env('REDIS_PASSOWRD')}@{env('REDIS_HOST')}:6379/2",
     }
 }
 
@@ -408,8 +408,8 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
 # result_backend = "redis://localhost:6379"
 # CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
-CELERY_BROKER_URL = "redis://:mayanredispassword@localhost:6379"
-CELERY_RESULT_BACKEND = "redis://:mayanredispassword@localhost:6379"
+CELERY_BROKER_URL = f"redis://:{env('REDIS_PASSOWRD')}@{env('REDIS_HOST')}"
+CELERY_RESULT_BACKEND = f"redis://:{env('REDIS_PASSOWRD')}@{env('REDIS_HOST')}"
 accept_content = ['application/json']
 result_serializer = 'json'
 task_serializer = 'json'
@@ -506,7 +506,7 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": ["redis://:mayanredispassword@127.0.0.1:6379/3"],
+            "hosts": [f"redis://:{env('REDIS_PASSOWRD')}@{env('REDIS_HOST')}:6379/3"],
         },
     },
 }
@@ -627,22 +627,22 @@ LOGGING = {
         'django': {
             'handlers': ['file', 'console'],
             'propagate': True,
-            'level': 'DEBUG',
+            'level': 'WARNING',
         },
         'mcp_server': {
             'handlers': ['mcp_file', 'console'],
             'propagate': False,
-            'level': 'INFO',
+            'level': 'WARNING',
         },
         'core.mcp': {
             'handlers': ['mcp_file', 'console'],
             'propagate': False,
-            'level': 'INFO',
+            'level': 'WARNING',
         },
         'core.wsl_health_check': {
             'handlers': ['mcp_file', 'console'],
             'propagate': False,
-            'level': 'INFO',
+            'level': 'WARNING',
         },
     },
 }
