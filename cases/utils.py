@@ -15,7 +15,7 @@ class Calendar(HTMLCalendar):
     def formatday(self, day, cases, hearings, tasks):
         cases_per_day = cases.filter(start_time__day=day)
         hearings_per_day = hearings.filter(hearing_date__day=day)
-        tasks_per_day = hearings.filter(created_at__day=day)
+        tasks_per_day = tasks.filter(created_at__day=day)
         d = ''
         cases_list = ''
         hearings_list = ''
@@ -25,13 +25,13 @@ class Calendar(HTMLCalendar):
         tasks_count =tasks_per_day.count()
         for case in cases_per_day:
             # cases_list += f"<a href='{case.get_html_url}'>{case.name[:20]}</a><br>"
-            cases_list += f'<li><div class="day-data day-data-primary" ><a href="{case.get_html_url}"><i class="bi bi-briefcase"></i> {case.name[:20]}</a></div></li>'
+            cases_list += f'<li><div class="day-data day-data-primary" ><a href="{case.get_html_url}" data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-html="true" aria-label="{_("Case Details")}" title="{_("Case Details")}" data-bs-content="<strong>{_("Subject")}: </strong>{case.description}<br> <strong>{_("Court")}: </strong>{ case.court }<br> <strong>{_("Stage")}: </strong>{ case.Stage }"><i class="bi bi-briefcase"></i> {case.name[:20]}</a></div></li>'
         for hearing in hearings_per_day:
             # hearings_list += f"<a href='{hearing.get_html_url}'>{hearing.name[:20]}</a><br>"
-            hearings_list +=f'<li><div class="day-data day-data-warning" ><a href="{hearing.get_html_url}"><i class="fa fa-gavel" aria-hidden="true"></i> {hearing.name[:20]}</a></div></li>'
+            hearings_list +=f'<li><div class="day-data day-data-warning" ><a href="{hearing.get_html_url}" data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-html="true" aria-label="{_("Hearing Details")}" title="{_("Hearing Details")}" data-bs-content="<strong>{_("Subject")}: </strong>{hearing.name}<br> <strong>{_("Court")}: </strong>{ hearing.court }<br> <strong>{_("Status")}: </strong>{ hearing.hearing_status }"><i class="fa fa-gavel" aria-hidden="true"></i> {hearing.name[:20]}</a></div></li>'
         for task in tasks_per_day:
             # tasks_list += f"<a href='{task.get_html_url}'>{task.name[:20]}</a><br>"
-            tasks_list += f'<li><div class="day-data day-data-dark" ><a href="{task.get_html_url}"><i class="bi bi-list-task"></i> {task.name[:20]}</a></div></li>'
+            tasks_list += f'<li><div class="day-data day-data-dark" ><a href="{task.get_html_url}" data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-html="true" aria-label="{_("Task Details")}" title="{_("Task Details")}" data-bs-content="<strong>{_("Subject")}: </strong>{task.title}<br> <strong>{_("Status")}: </strong>{ task.task_status }"><i class="bi bi-list-task"></i> {task.title[:20]}</a></div></li>'
 
 
         if cases_count > 0:

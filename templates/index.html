@@ -42,13 +42,13 @@
               <div class="col model-type">
               <div data-bs-html="true" class="day-data day-data-warning" >
                   <i class="fa fa-gavel" aria-hidden="true"></i>
-                  <span>{% trans 'Cases' %}</span>
+                  <span>{% trans 'Hearings' %}</span>
                 </div>
             </div>
             <div class="col model-type">
               <div data-bs-html="true" class="day-data day-data-primary" >
                   <i class="bi bi-briefcase"></i>
-                  <span>{% trans 'Hearings' %}</span>
+                  <span>{% trans 'Cases' %}</span>
                 </div>
             </div>
               <div class="col model-type">
@@ -61,7 +61,7 @@
             </div>
             </div>
         </form>
-        <div class="table-responsivse">
+        <div class="table-responsive">
           {{ calendar }}
         </div>
     </div>
@@ -72,5 +72,8 @@
 Array.from(elements).forEach((element, index) => {
   bootstrap.Popover.getOrCreateInstance(element);
 });
+
+const popoverTriggerList = document.querySelectorAll('[data-bs-toggle="popover"]')
+const popoverList = [...popoverTriggerList].map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl))
   </script>
 {% endblock %}

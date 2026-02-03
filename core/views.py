@@ -1401,7 +1401,7 @@ def open_document(request,doc_id):
     filename = document.attachment.name.split("/")[-1]
     file_url_base = request.build_absolute_uri(document.attachment.url.rsplit('/', 1)[0])
     encoded_filename = quote(filename)
-    file_url = f"{file_url_base}/{encoded_filename}".replace('localhost', 'host.docker.internal')
+    file_url = f"{file_url_base}/{encoded_filename}".replace('web', 'host.docker.internal')
     print(f'{file_url=}' )
     domain = get_site_domain().replace(":8060", "")
     ext =  document.attachment.name.split('.')[-1].lower()
@@ -1427,7 +1427,7 @@ def open_document(request,doc_id):
     theme = f'theme-{request.user.theme_color}'
     save_document_url = request.build_absolute_uri(
         reverse("save_document", kwargs={"doc_id": doc_id})
-    ).replace('localhost', 'host.docker.internal')
+    ).replace('web', 'host.docker.internal')
     context = {
         'file': filename,
         'filename': filename,

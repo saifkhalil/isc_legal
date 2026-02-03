@@ -11,9 +11,20 @@ RUN apt-get update \
        libgl1-mesa-glx libglib2.0-0 libsm6 libxrender1 libxext6 \
        libreoffice \
        tesseract-ocr tesseract-ocr-eng  tesseract-ocr-ara \
-    && rm -rf /var/lib/apt/lists/*
+      fuse3 ca-certificates curl unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL https://rclone.org/install.sh | bash
 
-WORKDIR /app
+# Create mountpoint for attachments
+RUN mkdir -p /opt/legal/media
+
+
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
+
+WORKDIR /opt/legal
 
 # Copy project metadata first to leverage Docker layer caching
 COPY pyproject.toml uv.lock ./
@@ -25,10 +36,10 @@ RUN uv sync --frozen --no-dev
 COPY . .
 
 # Ensure the venv is on PATH for subsequent RUN/CMD
-ENV PATH="/app/.venv/bin:${PATH}"
+ENV PATH="/opt/legal/.venv/bin:${PATH}"
 
 # Expose the development port
 EXPOSE 8000
 
 # Default command (overridden by docker-compose)
-CMD ["bash", "-lc", "uvicorn core.asgi:application --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["bash", "-lc", "uv run uvicorn core.asgi:application --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]
