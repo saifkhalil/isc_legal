@@ -8,11 +8,11 @@ mkdir -p /opt/legal/media
 rclone mount "s3:${AWS_BUCKET}" /opt/legal/media \
   --allow-non-empty \
   --vfs-cache-mode full \
-  --dir-cache-time 5m \
+  --dir-cache-time 10s \
   --poll-interval 1m \
   --allow-other \
   --umask 000 \
-  -vv
+  --daemon
 
 # Wait until mount responds
 for i in 1 2 3 4 5; do
