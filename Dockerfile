@@ -24,11 +24,15 @@ RUN uv sync --frozen --no-dev
 # Copy the application source code
 COPY . .
 
+# Copy and make entrypoint executable
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
 # Ensure the venv is on PATH for subsequent RUN/CMD
 ENV PATH="/app/.venv/bin:${PATH}"
 
 # Expose the development port
 EXPOSE 8000
 
-# Default command (overridden by docker-compose)
-CMD ["bash", "-lc", "uvicorn core.asgi:application --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]
+# Set entrypoint
+ENTRYPOINT ["/entrypoint.sh"]

@@ -79,6 +79,7 @@ router.register(r'notification', views.NotificationViewSet, basename='notificati
 router.register(r'log', views.LogsViewSet, basename='log')
 
 urlpatterns = [
+                  path('api/health/', views.aws_health_check, name='aws_health_check'),
                   path('admin/doc/', include('django.contrib.admindocs.urls')),
                   path('api/', include(router.urls), name='home'),
                   path('api/accounts/', include('accounts.urls'), name='accounts'),

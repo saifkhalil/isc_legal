@@ -184,6 +184,15 @@ def set_filter_show(request):
 
     return redirect(request.META.get("HTTP_REFERER", "/"))
 
+
+@csrf_exempt
+def aws_health_check(request):
+    """Simple health check endpoint for AWS Target Group.
+    Returns 200 OK with minimal overhead - no auth required.
+    """
+    return JsonResponse({'status': 'healthy'}, status=200)
+
+
 @login_required
 def set_grid_view(request):
     if request.method == "POST":

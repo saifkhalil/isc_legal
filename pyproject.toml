@@ -58,7 +58,6 @@ dependencies = [
     "drf-yasg>=1.21.10",
     "easy-thumbnails>=2.10.1",
     "elasticsearch~=7.17.12",
-    "fitz>=0.0.1.dev2",
     "furl~=2.1.4",
     "gunicorn>=23.0.0",
     "numpy<2",
