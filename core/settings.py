@@ -305,12 +305,12 @@ REST_FRAMEWORK = {
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': f"redis://:{env('REDIS_PASSOWRD')}@{env('REDIS_HOST')}:6379/1",  # Replace with your Redis server address
+        'LOCATION': f"rediss://{env('REDIS_HOST')}:6379/0",  # TLS enabled for AWS ElastiCache (no auth)
 
     },
     "select2": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": f"redis://:{env('REDIS_PASSOWRD')}@{env('REDIS_HOST')}:6379/2",
+        "LOCATION": f"rediss://{env('REDIS_HOST')}:6379/0",
     }
 }
 
@@ -408,8 +408,8 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
 # result_backend = "redis://localhost:6379"
 # CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
-CELERY_BROKER_URL = f"redis://:{env('REDIS_PASSOWRD')}@{env('REDIS_HOST')}"
-CELERY_RESULT_BACKEND = f"redis://:{env('REDIS_PASSOWRD')}@{env('REDIS_HOST')}"
+CELERY_BROKER_URL = f"rediss://{env('REDIS_HOST')}:6379/0"
+CELERY_RESULT_BACKEND = f"rediss://{env('REDIS_HOST')}:6379/0"
 accept_content = ['application/json']
 result_serializer = 'json'
 task_serializer = 'json'
@@ -506,7 +506,7 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [f"redis://:{env('REDIS_PASSOWRD')}@{env('REDIS_HOST')}:6379/3"],
+            "hosts": [f"rediss://{env('REDIS_HOST')}:6379/0"],
         },
     },
 }
