@@ -1,5 +1,4 @@
 version: "3.9"
-   
 services:
   web:
     build:
@@ -31,6 +30,7 @@ services:
       - apparmor:unconfined
     volumes:
       - static_volume:/opt/legal/static
+      - ./deploy/rclone.conf:/root/.config/rclone/rclone.conf:ro
   db:
     image: postgres:16
     restart: unless-stopped

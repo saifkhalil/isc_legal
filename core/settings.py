@@ -723,3 +723,6 @@ SELECT2_CSS = [
     '/static/css/select2.min.css',
     '/static/css/select2-bootstrap-5-theme.min.css',
 ]
+
+AUDITLOG_TWO_STEP_MIGRATION = True
+AUDITLOG_USE_TEXT_CHANGES_IF_JSON_IS_NOT_PRESENT = True
