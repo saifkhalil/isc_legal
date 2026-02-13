@@ -388,9 +388,6 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
     "http://localhost:8443",
 ]
 
-JAZZMIN_SETTINGS = {
-    "show_ui_builder": True
-}
 JAZZMIN_UI_TWEAKS = {
     "theme": "flatly",
     "dark_mode_theme": "darkly",
@@ -439,8 +436,7 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
 # result_backend = "redis://localhost:6379"
 # CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
-CELERY_BROKER_URL = f"redis://{env('REDIS_HOST')}:6379/0"
-CELERY_RESULT_BACKEND = f"redis://{env('REDIS_HOST')}:6379/0"
+
 accept_content = ['application/json']
 result_serializer = 'json'
 task_serializer = 'json'
