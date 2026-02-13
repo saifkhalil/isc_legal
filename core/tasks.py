@@ -36,3 +36,8 @@ def process_document_task(doc_id):
         doc.process_document()
     except documents.DoesNotExist:
         pass
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=30)
+def process_document_task(self, doc_id: int):
+    doc = documents.objects.get(pk=doc_id)
+    doc.process_document()

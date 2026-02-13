@@ -1,24 +1,21 @@
-#!/bin/sh
+#!/usr/bin/env bash
 set -e
 
-: "${AWS_BUCKET:?AWS_BUCKET is required}"
+RUN_MODE="${RUN_MODE:-web}"
+PORT="${PORT:-8000}"
 
-mkdir -p /opt/legal/media
+echo "Starting in RUN_MODE=${RUN_MODE}"
 
-rclone mount "s3:${AWS_BUCKET}" /opt/legal/media \
-  --allow-non-empty \
-  --vfs-cache-mode full \
-  --dir-cache-time 10s \
-  --poll-interval 1m \
-  --allow-other \
-  --umask 000 \
-  --daemon
+if [ "$RUN_MODE" = "web" ]; then
+  python manage.py collectstatic --noinput || true
+  python manage.py migrate --noinput || true
+fi
 
-# Wait until mount responds
-for i in 1 2 3 4 5; do
-  ls /opt/legal/media >/dev/null 2>&1 && break
-  sleep 1
-done
-
-# 🔥 THIS IS THE IMPORTANT PART
-exec "$@"
+if [ "$RUN_MODE" = "worker" ]; then
+  exec celery -A core worker -l info
+elif [ "$RUN_MODE" = "beat" ]; then
+  exec celery -A core beat -l info
+else
+  # web
+  exec gunicorn core.wsgi:application --bind 0.0.0.0:${PORT} --workers 3 --timeout 120
+fi

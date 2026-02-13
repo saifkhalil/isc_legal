@@ -63,8 +63,9 @@ from .serializers import (
 from django.utils.translation import gettext_lazy as _
 from django.contrib.sites.models import Site
 from django.urls import reverse
+from django.db import transaction
 
-
+from core.tasks import process_document_task
 
 def get_site_domain():
     current_site = Site.objects.get_current()
@@ -1365,8 +1366,9 @@ def Paths_list(request):
 @require_POST
 def new_path_docs(request, path_id=None):
     instance = get_object_or_404(Path, pk=path_id)
-    files = request.FILES.getlist('attachments')
-    url = request.POST.get('url')
+    files = request.FILES.getlist("attachments")
+    url = request.POST.get("url")
+
     for uploaded_file in files:
         doc = documents.objects.create(
             name=uploaded_file.name,
@@ -1375,7 +1377,9 @@ def new_path_docs(request, path_id=None):
             created_at=timezone.now(),
         )
         instance.documents.add(doc)
-        doc.process_document()
+
+        transaction.on_commit(lambda doc_id=doc.id: process_document_task.delay(doc_id))
+
     return redirect(url)
 
 @require_POST

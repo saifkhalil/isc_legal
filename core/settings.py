@@ -118,6 +118,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.middleware.locale.LocaleMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -197,17 +198,21 @@ WSGI_APPLICATION = 'core.wsgi.application'
 
 ASGI_APPLICATION = 'core.asgi.application'
 
-
+import dj_database_url
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME':  env('PG_DATABASE'),
-        'USER': env('PG_USER'),
-        'PASSWORD': env('PG_PASSWORD'),
-        'HOST':  env('PG_DATABASE_HOST'),
-        'PORT':  env('PG_DATABASE_PORT'),
-    }
+  "default": dj_database_url.config(default=os.getenv("DATABASE_URL"))
 }
+
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME':  env('PG_DATABASE'),
+#         'USER': env('PG_USER'),
+#         'PASSWORD': env('PG_PASSWORD'),
+#         'HOST':  env('PG_DATABASE_HOST'),
+#         'PORT':  env('PG_DATABASE_PORT'),
+#     }
+# }
 
 # Password validation
 # https://docs.djangoproject.com/en/3.1/ref/settings/#auth-password-validators
@@ -253,11 +258,32 @@ LOCALE_PATHS = [
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.1/howto/static-files/
 
-STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+
+INSTALLED_APPS += ["storages"]
+
+
+USE_S3_MEDIA = os.getenv("USE_S3_MEDIA", "0") == "1"
+if USE_S3_MEDIA:
+    AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
+    AWS_S3_REGION_NAME = os.getenv("AWS_REGION") or os.getenv("AWS_DEFAULT_REGION") or os.getenv("AWS_S3_REGION_NAME")
+    DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
+    AWS_QUERYSTRING_AUTH = True
+    MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.eu-central-1.amazonaws.com/"
+
+AWS_DEFAULT_ACL = None
+AWS_QUERYSTRING_AUTH = False
+
+# Media
+
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-MEDIA_URL = '/media/'
+
 
 # STATICFILES_DIRS = [
 #     os.path.join(BASE_DIR, 'static'),
@@ -302,17 +328,22 @@ REST_FRAMEWORK = {
     # }
 }
 
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': f"rediss://{env('REDIS_HOST')}:6379/0",  # TLS enabled for AWS ElastiCache (no auth)
+REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
 
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
     },
     "select2": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": f"rediss://{env('REDIS_HOST')}:6379/0",
-    }
+        "LOCATION": REDIS_URL,
+    },
 }
+
+CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", REDIS_URL)
+CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", REDIS_URL)
+
 
 SELECT2_CACHE_BACKEND = "select2"
 
@@ -408,8 +439,8 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
 # result_backend = "redis://localhost:6379"
 # CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
-CELERY_BROKER_URL = f"rediss://{env('REDIS_HOST')}:6379/0"
-CELERY_RESULT_BACKEND = f"rediss://{env('REDIS_HOST')}:6379/0"
+CELERY_BROKER_URL = f"redis://{env('REDIS_HOST')}:6379/0"
+CELERY_RESULT_BACKEND = f"redis://{env('REDIS_HOST')}:6379/0"
 accept_content = ['application/json']
 result_serializer = 'json'
 task_serializer = 'json'
@@ -506,7 +537,7 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [f"rediss://{env('REDIS_HOST')}:6379/0"],
+            "hosts": [f"redis://{env('REDIS_HOST')}:6379/0"],
         },
     },
 }
@@ -726,3 +757,6 @@ SELECT2_CSS = [
 
 AUDITLOG_TWO_STEP_MIGRATION = True
 AUDITLOG_USE_TEXT_CHANGES_IF_JSON_IS_NOT_PRESENT = True
+
+AWS_QUERYSTRING_AUTH = True
+AWS_QUERYSTRING_EXPIRE = 3600
