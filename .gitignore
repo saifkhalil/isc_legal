@@ -189,3 +189,6 @@ cython_debug/
 #.idea/
 !/static/css/
 !/static/js/
+!/static/fonts/
+!/static/icon/
+!/static/flags/
