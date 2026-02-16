@@ -47,8 +47,13 @@ SECRET_KEY = env('DJANGO_SECRET_KEY')
 DEBUG = True
 
 
+ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", "").split(",") if host]
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if origin]
 
-ALLOWED_HOSTS = ['*']
+# Optional: Ensure it defaults to an empty list if the env var is an empty string
+# (This is handled by the default value above, but good for custom handling)
+if not any(ALLOWED_HOSTS):
+    ALLOWED_HOSTS = []
 
 # Application definition
 
