@@ -274,7 +274,7 @@ INSTALLED_APPS += ["storages"]
 USE_S3_MEDIA = os.getenv("USE_S3_MEDIA", "0") == "1"
 if USE_S3_MEDIA:
     AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
-    AWS_S3_REGION_NAME = os.getenv("AWS_REGION") or os.getenv("AWS_DEFAULT_REGION") or os.getenv("AWS_S3_REGION_NAME")
+    AWS_s3_region_NAME = os.getenv("AWS_REGION") or os.getenv("AWS_DEFAULT_REGION") or os.getenv("AWS_s3_region_NAME")
     DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
     AWS_QUERYSTRING_AUTH = True
     MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.eu-central-1.amazonaws.com/"
@@ -350,8 +350,8 @@ CACHES = {
     },
 }
 
-CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", REDIS_URL)
-CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", REDIS_URL)
+CELERY_broker_url = os.getenv("CELERY_BROKER_URL", REDIS_URL)
+result_backend = os.getenv("CELERY_RESULT_BACKEND", REDIS_URL)
 
 
 SELECT2_CACHE_BACKEND = "select2"

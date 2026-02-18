@@ -1,6 +1,5 @@
 import os.path
 from io import BytesIO
-
 from PIL import Image
 from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
@@ -81,6 +80,12 @@ class Department(models.Model):
         verbose_name = _('Department')
         verbose_name_plural = _('Departments')
 
+@property
+def photo_url(self):
+    if self.photo:
+        return self.photo.url
+    return settings.STATIC_URL + 'photos/defaults.jpg'
+
 class User(AbstractBaseUser, PermissionsMixin):
     LANGUAGE_CHOICES = [
         ('en', _('English')),
@@ -98,7 +103,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     last_name = models.CharField(verbose_name=_("last name"), max_length=30)
     email = models.EmailField(verbose_name=_("email"), max_length=60, unique=True)
     photo = models.ImageField(verbose_name=_("Photo"),
-                              upload_to='photos', default='photos/default.jpg', blank=True, null=True)
+                              upload_to='photos', blank=True, null=True)
     thumbnail = models.ImageField(verbose_name=_("Thumbnail image"),
                                   upload_to='thumbnail', editable=False, blank=True, null=True)
     username = models.CharField(max_length=30, unique=True,verbose_name=_('Username'))
@@ -150,34 +155,41 @@ class User(AbstractBaseUser, PermissionsMixin):
         super(User, self).save(*args, **kwargs)
 
     def make_thumbnail(self):
-        image = Image.open(self.photo)
-        image.thumbnail((100, 100), Image.Resampling.LANCZOS)
+        if not self.photo:
+            return True  # No photo, skip thumbnail
 
-        thumb_name, thumb_extension = os.path.splitext(self.photo.name)
-        thumb_extension = thumb_extension.lower()
+        try:
+            image = Image.open(self.photo)
+            image.thumbnail((100, 100), Image.Resampling.LANCZOS)
 
-        thumb_filename = thumb_name + '_thumb' + thumb_extension
+            thumb_name, thumb_extension = os.path.splitext(self.photo.name)
+            thumb_extension = thumb_extension.lower()
+            thumb_filename = thumb_name + '_thumb' + thumb_extension
 
-        if thumb_extension in ['.jpg', '.jpeg']:
-            FTYPE = 'JPEG'
-        elif thumb_extension == '.gif':
-            FTYPE = 'GIF'
-        elif thumb_extension == '.png':
-            FTYPE = 'PNG'
-        else:
-            return False    # Unrecognized file type
+            if thumb_extension in ['.jpg', '.jpeg']:
+                FTYPE = 'JPEG'
+            elif thumb_extension == '.gif':
+                FTYPE = 'GIF'
+            elif thumb_extension == '.png':
+                FTYPE = 'PNG'
+            else:
+                return False
 
-    # Save thumbnail to in-memory file as StringIO
-        temp_thumb = BytesIO()
-        image.save(temp_thumb, FTYPE)
-        temp_thumb.seek(0)
+            temp_thumb = BytesIO()
+            image.save(temp_thumb, FTYPE)
+            temp_thumb.seek(0)
 
-    # set save=False, otherwise it will run in an infinite loop
-        self.thumbnail.save(thumb_filename, ContentFile(
-            temp_thumb.read()), save=False)
-        temp_thumb.close()
+            self.thumbnail.save(
+                thumb_filename,
+                ContentFile(temp_thumb.read()),
+                save=False
+            )
+            temp_thumb.close()
 
-        return True
+            return True
+
+        except Exception:
+            return False
 
     def __str__(self):
         return str(self.username)
