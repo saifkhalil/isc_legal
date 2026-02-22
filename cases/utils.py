@@ -1,7 +1,11 @@
 from calendar import HTMLCalendar
+from django.urls import reverse
+from django.shortcuts import redirect
 from django.utils.translation import gettext_lazy as _
 from activities.models import hearing,task
 from .models import LitigationCases
+from urllib.parse import urlencode
+from datetime import date
 
 
 class Calendar(HTMLCalendar):
@@ -44,7 +48,25 @@ class Calendar(HTMLCalendar):
             # d += f'<li><div data-bs-html="true" class="day-data day-data-dark d-flex justify-content-between align-items-start" data-bs-toggle="popover" title="{_("Tasks")}" data-bs-content="{tasks_list}"><i class="bi bi-list-task"></i> <span class="text-right">{tasks_count}</span></div></li>'
             d +=tasks_list
         if day != 0:
-            return f"<td><div class='calendar-day'><p class='date d-flex justify-content-between align-items-start px-2'>{day}</p><ul class='case px-2' >{d}</ul></div></td>"
+            full_date = date(self.year, self.month, day)
+            query_string = urlencode({'date':full_date.isoformat()})
+            new_tasK_url = f"{reverse('task_create',kwargs={'mode': 'create'})}?{query_string}"
+            new_hearings_url = f"{reverse('hearing_create',kwargs={'mode': 'create'})}?{query_string}"
+            return (f"<td>"
+                    f"<div class='calendar-day'>"
+                    f"<div class='date d-flex justify-content-between align-items-start px-2'>"
+                    f"<p>{day}</p>"
+                    f"<div class='dropdown'>"
+                    f"<button class='btn btn-light btn-sm dropdown-toggle p-0' type='button' data-bs-toggle='dropdown' aria-expanded='false'><i class='bi bi-file-earmark-plus'></i></button>"
+                    f"<ul class='dropdown-menu dropdown-menu-sm'>"
+                    f"<li><a class='dropdown-item' href='{ new_tasK_url }'><i class='bi bi-file-earmark-plus'>{ _('New Task') }</i></a></li>"
+                    f"<li><a class='dropdown-item' href='{ new_hearings_url }'><i class='bi bi-file-earmark-plus'>{ _('New Hearing') }</i></a></li>"
+                    f"</ul>"
+                    f"</div>"
+                    f"</div>"
+                    f"<ul class='case px-2' >{d}</ul>"
+                    f"</div>"
+                    f"</td>")
         return '<td></td>'
 
     # formats a week as a tr

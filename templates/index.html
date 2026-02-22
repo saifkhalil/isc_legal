@@ -66,14 +66,5 @@
         </div>
     </div>
 </div>
-  <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-  <script>
-  const elements = document.querySelectorAll('.day-data');
-Array.from(elements).forEach((element, index) => {
-  bootstrap.Popover.getOrCreateInstance(element);
-});
 
-const popoverTriggerList = document.querySelectorAll('[data-bs-toggle="popover"]')
-const popoverList = [...popoverTriggerList].map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl))
-  </script>
 {% endblock %}

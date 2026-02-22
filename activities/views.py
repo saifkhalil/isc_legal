@@ -925,6 +925,18 @@ def task_view(request, task_id=None,mode='view'):
     else:
         mode = 'create'  # If no `case_id`, it's a new case
         instance = task()
+        # 👇 only pre-fill on GET (not POST)
+        date_str = request.GET.get('date')
+        if date_str and request.method == 'GET':
+            try:
+                # date_str is like "2026-02-22"
+                dt = datetime.strptime(date_str, "%Y-%m-%d")
+                # if hearing_date is DateTimeField, you may want it timezone-aware:
+                instance.assign_date = timezone.make_aware(dt)
+                # if it's just a DateField, use dt.date() instead:
+                # instance.hearing_date = dt.date()
+            except ValueError:
+                pass  # invalid date -> just ignore
         form = TaskForm(request.POST or None, instance=instance, mode=mode)
         if request.method == 'POST' and form.is_valid():
             instance = form.save(commit=False)
@@ -1170,6 +1182,18 @@ def hearing_view(request, hearing_id=None,mode='view'):
     else:
         mode = 'create'  # If no `case_id`, it's a new case
         instance = hearing()
+        # 👇 only pre-fill on GET (not POST)
+        date_str = request.GET.get('date')
+        if date_str and request.method == 'GET':
+            try:
+                # date_str is like "2026-02-22"
+                dt = datetime.strptime(date_str, "%Y-%m-%d")
+                # if hearing_date is DateTimeField, you may want it timezone-aware:
+                instance.hearing_date = timezone.make_aware(dt)
+                # if it's just a DateField, use dt.date() instead:
+                # instance.hearing_date = dt.date()
+            except ValueError:
+                pass  # invalid date -> just ignore
         form = HearingForm(request.POST or None, instance=instance, mode=mode)
         if request.method == 'POST' and form.is_valid():
             instance = form.save(commit=False)

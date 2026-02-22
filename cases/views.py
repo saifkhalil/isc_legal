@@ -127,13 +127,39 @@ def cases_list(request):
         if status and status != '0':
             query &= Q(case_status_id=status)
 
-
-        cases_list_cache_key = "all_litigation_cases_objects"
-        cases_qs = cache.get(cases_list_cache_key)
+        current_user = request.user
+        current_user_id = current_user.id
+        cases_list_cache_key = f"all_litigation_cases_objects_{current_user_id}"
+        queryset = cache.get(cases_list_cache_key)
         # Get base queryset.
-        if cases_qs is None:
-            cases_qs = LitigationCases.objects.filter(is_deleted=False,parent=None,is_archived=False)
-            cache.set(cases_list_cache_key, cases_qs, timeout=None)
+        if queryset is None:
+            queryset = LitigationCases.objects.filter(is_deleted=False,parent=None,is_archived=False)
+            is_manager = current_user.is_manager
+            is_superuser = current_user.is_superuser
+            is_cases_public_manager = current_user.is_cases_public_manager
+            is_cases_private_manager = current_user.is_cases_private_manager
+            filter_query = Q(shared_with__id__exact=current_user_id) | Q(created_by__id__exact=current_user_id) | Q(
+                assignee__id__exact=current_user_id)
+            if is_manager or (is_cases_private_manager and is_cases_public_manager) or is_superuser:
+                queryset = queryset
+            elif is_cases_public_manager:
+                filter_query = Q(case_category='Public') | Q(shared_with__id__exact=current_user_id) | Q(
+                    created_by__id__exact=current_user_id) | Q(assignee__id__exact=current_user_id)
+                queryset = queryset.filter(filter_query).distinct()
+
+            elif is_cases_private_manager:
+                filter_query = Q(case_category='Private') | Q(shared_with__id__exact=current_user_id) | Q(
+                    created_by__id__exact=current_user_id) | Q(assignee__id__exact=current_user_id)
+
+                queryset = queryset.filter(filter_query).distinct()
+
+            else:
+                filter_query = Q(shared_with__id__exact=current_user_id) | Q(created_by__id__exact=current_user_id) | Q(
+                    assignee__id__exact=current_user_id)
+                queryset = queryset.filter(filter_query).distinct()
+            cache.set(cases_list_cache_key, queryset, timeout=None)
+            return queryset
+
         # Retrieve filter dropdown data from cache or compute if not cached.
         cache_key = "litigation_cases_objects"
         cached_data = cache.get(cache_key)
@@ -149,7 +175,7 @@ def cases_list(request):
             case_types = []
             assignees = []
             case_status = []
-            for case in cases_qs:
+            for case in queryset:
                 if case.Stage:
                     stages.append(dict_item(case.Stage.id, case.Stage.name))
                 if case.court:
@@ -168,6 +194,7 @@ def cases_list(request):
             cached_data = {
                 'Stage': stage_set,
                 'court': court_set,
+                'court': court_set,
                 'case_type': case_type_set,
                 'assignees': assignees_set,
                 'case_status': case_status_set
@@ -175,15 +202,15 @@ def cases_list(request):
             cache.set(cache_key, cached_data, timeout=None)
 
         # Apply filters.
-        cases_qs = cases_qs.filter(query)
+        queryset = queryset.filter(query)
     else:
-        cases_qs = LitigationCases.objects.filter(is_deleted=False,parent=None,is_archived=False)
-    objs_count = cases_qs.count()
+        queryset = LitigationCases.objects.filter(is_deleted=False,parent=None,is_archived=False)
+    objs_count = queryset.count()
 
-    cases_qs = cases_qs.order_by(orderby)
+    queryset = queryset.order_by(orderby)
 
     # Set up pagination.
-    paginator = Paginator(cases_qs, number_of_records)
+    paginator = Paginator(queryset, number_of_records)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     page_range = paginator.get_elided_page_range(number=page_number, on_each_side=2, on_ends=2)

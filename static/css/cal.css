@@ -9,6 +9,8 @@
     overflow: auto;
     max-height: 120px !important;
     scrollbar-width: thin;
+    height: 100%;
+
 
 }
 
@@ -87,9 +89,6 @@
     font-size: 16px;
 }
 
-ul {
-    height: 100%;
-}
 
 .day-data {
     --bs-alert-bg: transparent;
