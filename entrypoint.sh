@@ -17,5 +17,5 @@ elif [ "$RUN_MODE" = "beat" ]; then
   exec celery -A core beat -l info
 else
   # web
-  exec gunicorn core.wsgi:application --bind 0.0.0.0:${PORT} --workers 3 --timeout 120
+  exec gunicorn core.asgi:application --bind 0.0.0.0:${PORT} -k uvicorn.workers.UvicornWorker --workers 3 --timeout 120
 fi
