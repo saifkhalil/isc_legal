@@ -457,10 +457,10 @@ def notations_list(request):
             query &= Q(assignee_id=assignee)
 
         # Get base queryset.
-        notations_qs = Notation.objects.filter(is_deleted=False)
+        notations_qs = Notations_queryset(request.user)
 
         # Retrieve filter dropdown data from cache or compute if not cached.
-        cache_key = "notations_objects"
+        cache_key = f"notations_objects_{request.user.id}"
         cached_data = cache.get(cache_key)
         if cached_data:
             court_set = cached_data.get('court')
@@ -723,10 +723,9 @@ def AdministrativeInvestigations_list(request):
             query &= Q(priority_id=priority)
 
         # Get base queryset.
-        AdministrativeInvestigations_qs = AdministrativeInvestigation.objects.filter(is_deleted=False)
-
+        AdministrativeInvestigations_qs = AdministrativeInvestigations_queryset(user =request.user)
         # Retrieve filter dropdown data from cache or compute if not cached.
-        cache_key = "AdministrativeInvestigations_objects"
+        cache_key = f"AdministrativeInvestigations_objects_{request.user.id}"
         cached_data = cache.get(cache_key)
         if cached_data:
             priorities_set = cached_data.get('priorities')
@@ -1479,16 +1478,20 @@ class AdministrativeInvestigationsViewSet(CSVRendererMixin2, viewsets.ModelViewS
         serializer.save(modified_by=self.request.user)
 
     def get_queryset(self):
-        queryset = AdministrativeInvestigation.objects.all().order_by('-id').filter(is_deleted=False)
         current_user = self.request.user
-        if current_user.is_superuser or current_user.is_manager or current_user.is_sub_manager:
-            queryset = queryset
-        else:
-            filter_query = Q(assignee__exact=current_user) | Q(
-                created_by__exact=current_user) | Q(shared_with__exact=current_user)
-            queryset = queryset.filter(filter_query).distinct()
-        return queryset
+        return AdministrativeInvestigations_queryset(user=current_user)
 
+
+def AdministrativeInvestigations_queryset(user):
+    queryset = AdministrativeInvestigation.objects.all().order_by('-id').filter(is_deleted=False)
+    current_user = user
+    if current_user.is_superuser or current_user.is_manager or current_user.is_sub_manager:
+        queryset = queryset
+    else:
+        filter_query = Q(assignee__exact=current_user) | Q(
+            created_by__exact=current_user) | Q(shared_with__exact=current_user)
+        queryset = queryset.filter(filter_query).distinct()
+    return queryset
 
 class NotationViewSet(CSVRendererMixin, viewsets.ModelViewSet):
     queryset = Notation.objects.all().order_by('-id').filter(is_deleted=False)
@@ -1546,15 +1549,19 @@ class NotationViewSet(CSVRendererMixin, viewsets.ModelViewSet):
         return Response(serializer.data)
 
     def get_queryset(self):
-        queryset = Notation.objects.all().order_by('-id').filter(is_deleted=False)
         current_user = self.request.user
-        if current_user.is_superuser or current_user.is_manager or current_user.is_sub_manager:
-            queryset = queryset
-        else:
-            filter_query = Q(assignee__exact=current_user) | Q(
-                created_by__exact=current_user) | Q(shared_with__exact=current_user)
-            queryset = queryset.filter(filter_query).distinct()
-        return queryset
+        return Notations_queryset(current_user)
+
+def Notations_queryset(user):
+    queryset = Notation.objects.all().order_by('-id').filter(is_deleted=False)
+    current_user = user
+    if current_user.is_superuser or current_user.is_manager or current_user.is_sub_manager:
+        queryset = queryset
+    else:
+        filter_query = Q(assignee__exact=current_user) | Q(
+            created_by__exact=current_user) | Q(shared_with__exact=current_user)
+        queryset = queryset.filter(filter_query).distinct()
+    return queryset
 
     # def retrieve(self, request, pk=None):
     #     queryset = Notation.objects.filter(is_deleted=False).order_by('-created_by')

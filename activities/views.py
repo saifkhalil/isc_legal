@@ -296,21 +296,7 @@ class taskViewSet(viewsets.ModelViewSet):
                 due_date__year=req_date.year, due_date__month=req_date.month)
         current_user = self.request.user
 
-        if current_user.is_superuser or current_user.is_manager:
-            queryset = queryset
-        elif current_user.is_cases_private_manager:
-            cases = LitigationCases.objects.filter(case_category='Private')
-            filter_query = Q(created_by=current_user) | Q(case_id__in=cases)
-            queryset = queryset.filter(filter_query)
-        elif current_user.is_cases_public_manager:
-            cases = LitigationCases.objects.filter(case_category='Public')
-            filter_query = Q(created_by=current_user) | Q(case_id__in=cases)
-            queryset = queryset.filter(filter_query)
-        else:
-            filter_query = Q(assignee__exact=current_user) | Q(
-                created_by__exact=current_user)
-            queryset = queryset.filter(filter_query).distinct()
-        return queryset
+        return Tasks_queryset(current_user)
 
     def retrieve(self, request, pk=None):
         tasks_cache_key = "tasks_queryset"
@@ -417,6 +403,25 @@ class taskViewSet(viewsets.ModelViewSet):
 
         serializer = CombinedStatisticsSerializer(combined_statistics)
         return Response(serializer.data)
+
+def Tasks_queryset(user):
+    queryset = all_tasks_query()
+    current_user = user
+    if current_user.is_superuser or current_user.is_manager:
+        queryset = queryset
+    elif current_user.is_cases_private_manager:
+        cases = LitigationCases.objects.filter(case_category='Private')
+        filter_query = Q(created_by=current_user) | Q(case_id__in=cases)
+        queryset = queryset.filter(filter_query)
+    elif current_user.is_cases_public_manager:
+        cases = LitigationCases.objects.filter(case_category='Public')
+        filter_query = Q(created_by=current_user) | Q(case_id__in=cases)
+        queryset = queryset.filter(filter_query)
+    else:
+        filter_query = Q(assignee__exact=current_user) | Q(
+            created_by__exact=current_user)
+        queryset = queryset.filter(filter_query).distinct()
+    return queryset
 
 class hearingViewSet(viewsets.ModelViewSet):
     queryset = hearing.objects.all().order_by('-id').filter(is_deleted=False)
@@ -644,27 +649,12 @@ class hearingViewSet(viewsets.ModelViewSet):
         if cached_queryset:
             queryset = cached_queryset
         else:
-            queryset = hearing.objects.all().order_by('-id').filter(is_deleted=False)
+            queryset = Hearings_queryset(self.request.user)
             cache.set(cache_key, queryset, None)
         if req_hearing_date is not None:
             req_date = datetime.strptime(req_hearing_date, '%Y-%m').date()
             queryset = queryset.filter(
                 hearing_date__year=req_date.year, hearing_date__month=req_date.month)
-        current_user = self.request.user
-        if current_user.is_superuser or current_user.is_manager:
-            queryset = queryset
-        elif current_user.is_cases_private_manager:
-            cases = LitigationCases.objects.filter(case_category='Private')
-            filter_query = Q(created_by=current_user) | Q(case_id__in=cases)
-            queryset = queryset.filter(filter_query)
-        elif current_user.is_cases_public_manager:
-            cases = LitigationCases.objects.filter(case_category='Public')
-            filter_query = Q(created_by=current_user) | Q(case_id__in=cases)
-            queryset = queryset.filter(filter_query)
-        else:
-            filter_query = Q(assignee__exact=current_user) | Q(
-                created_by__exact=current_user)
-            queryset = queryset.filter(filter_query).distinct()
         return queryset
 
     def retrieve(self, request, pk=None):
@@ -711,6 +701,26 @@ class hearingViewSet(viewsets.ModelViewSet):
             cache.set(cache_key, data, None)
         return rest_response(status=status.HTTP_200_OK,
                              data=data)
+
+
+def Hearings_queryset(user):
+    current_user = user
+    queryset = hearing.objects.all().order_by('-id').filter(is_deleted=False)
+    if current_user.is_superuser or current_user.is_manager:
+        queryset = queryset
+    elif current_user.is_cases_private_manager:
+        cases = LitigationCases.objects.filter(case_category='Private')
+        filter_query = Q(created_by=current_user) | Q(case_id__in=cases)
+        queryset = queryset.filter(filter_query)
+    elif current_user.is_cases_public_manager:
+        cases = LitigationCases.objects.filter(case_category='Public')
+        filter_query = Q(created_by=current_user) | Q(case_id__in=cases)
+        queryset = queryset.filter(filter_query)
+    else:
+        filter_query = Q(assignee__exact=current_user) | Q(
+            created_by__exact=current_user)
+        queryset = queryset.filter(filter_query).distinct()
+    return queryset
 
 @login_required
 def tasks_list(request):
@@ -773,10 +783,9 @@ def tasks_list(request):
             query &= Q(case_id=task_case)
 
         # Get base queryset.
-        tasks_qs = task_model.objects.filter(is_deleted=False).order_by('-created_by')
-
+        tasks_qs = Tasks_queryset(request.user)
         # Retrieve filter dropdown data from cache or compute if not cached.
-        task_key = "tasks_objects"
+        task_key = f"tasks_objects_{request.user.id}"
         cached_data = cache.get(task_key)
         if cached_data:
             task_status_set = cached_data.get('task_statuses')
@@ -1040,10 +1049,10 @@ def hearings_list(request):
         if hearing_case and hearing_case != '0':
             query &= Q(case_id=hearing_case)
         # Get base queryset.
-        hearings_qs = hearing_model.objects.filter(is_deleted=False).order_by('-created_by')
+        hearings_qs = Hearings_queryset(request.user)
 
         # Retrieve filter dropdown data from cache or compute if not cached.
-        hearing_key = "hearings_objects"
+        hearing_key = f"hearings_objects_{request.user.id}"
         cached_data = cache.get(hearing_key)
         if cached_data:
             courts_set = cached_data.get('courts')
@@ -1079,7 +1088,7 @@ def hearings_list(request):
         # Apply filters.
         hearings_qs = hearings_qs.filter(query)
     else:
-        hearings_qs = task.objects.filter(is_deleted=False)
+        hearings_qs = hearing.objects.filter(is_deleted=False)
     hearings_qs = hearings_qs.order_by(orderby)
     # Set up pagination.
     paginator = Paginator(hearings_qs, number_of_records)

@@ -628,16 +628,19 @@ class AdministrativeInvestigationsViewSet(CSVRendererMixin2, viewsets.ModelViewS
         serializer.save(modified_by=self.request.user)
 
     def get_queryset(self):
-        queryset = AdministrativeInvestigation.objects.all().order_by('-id').filter(is_deleted=False)
         current_user = self.request.user
-        if current_user.is_superuser or current_user.is_manager or current_user.is_sub_manager:
-            queryset = queryset
-        else:
-            filter_query = Q(assignee__exact=current_user) | Q(
-                created_by__exact=current_user) | Q(shared_with__exact=current_user)
-            queryset = queryset.filter(filter_query).distinct()
-        return queryset
+        AdministrativeInvestigationsQuery(current_user)
 
+
+def AdministrativeInvestigationsQuery(user):
+    queryset = AdministrativeInvestigation.objects.all().order_by('-id').filter(is_deleted=False)
+    if user.is_superuser or user.is_manager or user.is_sub_manager:
+        queryset = queryset
+    else:
+        filter_query = Q(assignee__exact=user) | Q(
+            created_by__exact=user) | Q(shared_with__exact=user)
+        queryset = queryset.filter(filter_query).distinct()
+    return queryset
 
 class NotationViewSet(CSVRendererMixin, viewsets.ModelViewSet):
     queryset = Notation.objects.all().order_by('-id').filter(is_deleted=False)
