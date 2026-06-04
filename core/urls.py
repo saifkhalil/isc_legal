@@ -17,6 +17,8 @@ from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib import auth
+from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.urls import path, include
@@ -44,7 +46,8 @@ from .consumers import NotificationConsumer
 from .views import (
     APIPathListView, APIPathView, myhome, about, load_more_notifications, read_all_notifications, read_notification,
     delete_all_notifications, delete_notification, new_path_docs, new_case_comment_reply,
-    new_comment_reply, delete_path, Paths_list, doc_images, open_document, save_document
+    new_comment_reply, delete_path, Paths_list, doc_images, open_document, save_document,
+    path_detail_panel
 )
 from activities.views import ContactWizard,show_message_form_condition
 
@@ -113,9 +116,16 @@ urlpatterns += i18n_patterns(
     path('set-animation/',views.set_animation, name='set_animation'),
     path('set-filter-show/',views.set_filter_show, name='set_filter_show'),
     path('is-grid/',views.set_grid_view, name='set_grid_view'),
+    path('set-list-columns/',views.set_list_columns, name='set_list_columns'),
     path("select2/", include("django_select2.urls")),
     path('',myhome,name='home'),
+    path('calendar/events/', login_required(views.calendar_events_view), name='calendar_events'),
     path('myprofile/',login_required(account_view),name='my_profile'),
+    path('password-change/done/', login_required(auth_views.PasswordChangeDoneView.as_view(
+        template_name='registration/password_change_done.html')), name='password_change_done'),
+    path('password-change/', login_required(auth_views.PasswordChangeView.as_view(
+        template_name='registration/password_change.html')), name='password_change'),
+    path('reports/', include('reports.urls')),
     path('cases/',login_required(cases_list),name='cases_list'),
     path('cases/create/', login_required(case_view), {'mode': 'create'}, name='case_create'),
     path("get-stages/", get_stages_for_case_type, name="get_stages"),
@@ -166,6 +176,7 @@ urlpatterns += i18n_patterns(
          name='new_contract_ImportantDevelopment'),
     path('contracts/<int:contract_id>/new_comment', login_required(new_contract_comment), name='new_contract_comment'),
     path('paths/', login_required(Paths_list), name='paths_list'),
+    path('paths/<int:path_id>/detail/', login_required(path_detail_panel), name='path_detail_panel'),
     path('docs/<int:doc_id>/images', login_required(doc_images), name='doc_images'),
     path('open/<int:doc_id>/', open_document, name='open_document'),
     path('save/<int:doc_id>/', save_document, name='save_document'),

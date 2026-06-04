@@ -55,6 +55,8 @@ class priorities(models.Model):
         max_length=250, blank=False, null=False, verbose_name=_('Icon'))
     color = models.CharField(choices=theme_colors, default='primary',
         max_length=250, blank=False, null=False, verbose_name=_('Color'))
+    is_deleted = models.BooleanField(
+        default=False, verbose_name=_("Is Deleted"))
 
     def __str__(self):
         return self.priority
@@ -133,6 +135,7 @@ class court(models.Model):
     id = models.AutoField(primary_key=True, )
     name = models.CharField(max_length=250, unique=True,
                             blank=False, null=False, verbose_name=_('Name'))
+    is_deleted = models.BooleanField(default=False, verbose_name=_("Is Deleted"))
 
     def __str__(self):
         return self.name

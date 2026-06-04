@@ -1,2 +1,19 @@
-<img src="{{ value.photo.url }}" class="img-avatar rounded-circle " alt="avatar">
-<span class="mx-1 {% if not value.is_active %} text-decoration-line-through {% endif %}">{{ value.username }}</span>
+{% load i18n %}
+{% if value %}
+{% with initials=value.first_name|slice:":1"|upper|add:value.last_name|slice:":1"|upper %}
+<span class="user-chip d-inline-flex align-items-center gap-2">
+  {% if value.photo %}
+    <img src="{{ value.photo.url }}"
+         class="img-avatar rounded-circle"
+         alt="{{ value.username }}"
+         loading="lazy"
+         onerror="this.outerHTML='<span class=&quot;img-avatar rounded-circle user-initials&quot; aria-hidden=&quot;true&quot;>{% if initials %}{{ initials }}{% else %}{{ value.username|slice:":1"|upper }}{% endif %}</span>';">
+  {% else %}
+    <span class="img-avatar rounded-circle user-initials" aria-hidden="true">
+      {% if initials %}{{ initials }}{% else %}{{ value.username|slice:":1"|upper }}{% endif %}
+    </span>
+  {% endif %}
+  <span class="user-chip-name {% if not value.is_active %}text-decoration-line-through{% endif %}">{{ value.username }}</span>
+</span>
+{% endwith %}
+{% endif %}

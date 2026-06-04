@@ -1,21 +1,47 @@
 <!DOCTYPE html>
 {% load i18n %}
 {% load django_bootstrap5 %}
-{% with CURRENT_LANGUAGE=user.language %}
+{% get_current_language as ACTIVE_LANGUAGE %}
+{% with CURRENT_LANGUAGE=user.language|default:ACTIVE_LANGUAGE %}
 {% get_available_languages as AVAILABLE_LANGUAGES %}
 {% get_language_info_list for AVAILABLE_LANGUAGES as languages %}
 {% load static %}
 <html lang="{{CURRENT_LANGUAGE}}" dir="{% if CURRENT_LANGUAGE == 'en' %}ltr{% else %}rtl{% endif %}">
 {% include 'includes/_base_header.html' %}
-<body class="d-flex flex-column h-100" data-bs-theme="{% if user.is_authenticated %}{{ user.theme_color }}{% else %}light{% endif %}">
-{% if user.is_authenticated %}
-{% include 'includes/_base_nav.html' %}
-{% endif %}
-  <div class="my-50">
-  {% bootstrap_messages %}
+<body class="app-body{% if user.is_authenticated %} is-authenticated{% endif %}"
+      data-bs-theme="{% if user.is_authenticated %}{{ user.theme_color }}{% else %}light{% endif %}">
+<script>
+// Apply sidebar collapse state immediately to prevent flash
+(function(){
+  if(window.matchMedia('(min-width:1200px)').matches && localStorage.getItem('qi.sidebar.collapsed')==='1'){
+    document.body.classList.add('sidebar-collapsed');
+  }
+})();
+</script>
 
-  {% block content %}{% endblock %}
-  </div>
+{% include 'includes/_sidebar.html' %}
+<div class="app-main">
+  {% if user.is_authenticated %}
+    <header class="app-topbar">
+      <button class="btn qi-burger" type="button" id="appSidebarToggle"
+              aria-controls="appSidebar" aria-label="{% trans 'Toggle navigation' %}">
+        <span class="qi-burger-bars" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+      </button>
+
+      <h1 class="app-topbar-title mb-0">{% block page_title %}{% endblock %}</h1>
+      <div class="app-topbar-actions ms-auto d-flex align-items-center gap-3">
+        {% include 'includes/_notifications.html' %}
+      </div>
+    </header>
+  {% endif %}
+  <main class="app-content container-fluid px-3 px-lg-4 py-3">
+    {% bootstrap_messages %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
 <!-- Session Timeout Warning Modal -->
 <div class="modal fade" id="sessionTimeoutModal" tabindex="-1" aria-labelledby="sessionTimeoutLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -33,40 +59,95 @@
     </div>
   </div>
 </div>
-<!-- Hidden div to store translated texts -->
+
 <div id="translations"
      data-created="{% trans 'create' %}"
      data-updated="{% trans 'update' %}"
-     data-deleted="{% trans 'delete' %}">
-</div>
+     data-deleted="{% trans 'delete' %}"></div>
 <div id="models"
      data-litigationcases="{% trans 'Litigation Case' %}"
      data-task="{% trans 'Task' %}"
      data-hearing="{% trans 'Hearing' %}"
      data-notation="{% trans 'Notation' %}"
      data-administrativeinvestigation="{% trans 'Administrative Investigation' %}"
-     data-path="{% trans 'Path' %}"
->
-</div>
+     data-path="{% trans 'Path' %}"></div>
+
 {% include 'includes/_base_footer.html' %}
-    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-    <script src="{% static 'js/tinymce/tinymce.min.js' %}"></script>
-    <script src="{% static 'js/custom.js' %}?v=1.1"></script>
-    <script src="{% static 'js/swiper.min.js' %}"></script>
-    <script src="{% static 'js/jquery.magnific-popup.min.js' %}"></script>
-    <script src="{% static 'js/jquery.ajaxchimp.js' %}"></script>
-    <script src="{% static 'js/jquery.countTo.js' %}"></script>
-    <script src="{% static 'js/jquery.inview.min.js' %}"></script>
-    <script src="{% static 'js/jquery.easypiechart.min.js' %}"></script>
-    <script src="{% static 'js/jquery-ui.min.js' %}"></script>
-    <script src="{% static 'js/owl.carousel.min.js' %}"></script>
-    <script src="{% static 'js/isotope.min.js' %}"></script>
-    <script src="{% static 'js/aos.js' %}"></script>
+
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/tinymce/tinymce.min.js' %}"></script>
+<script src="{% static 'js/custom.js' %}?v=1.1"></script>
+<script src="{% static 'js/swiper.min.js' %}"></script>
+<script src="{% static 'js/jquery.magnific-popup.min.js' %}"></script>
+<script src="{% static 'js/jquery.ajaxchimp.js' %}"></script>
+<script src="{% static 'js/jquery.countTo.js' %}"></script>
+<script src="{% static 'js/jquery.inview.min.js' %}"></script>
+<script src="{% static 'js/jquery.easypiechart.min.js' %}"></script>
+<script src="{% static 'js/jquery-ui.min.js' %}"></script>
+<script src="{% static 'js/owl.carousel.min.js' %}"></script>
+<script src="{% static 'js/isotope.min.js' %}"></script>
+<script src="{% static 'js/aos.js' %}"></script>
 
 <script>
   {% include 'js/base.js' %}
 </script>
+
 <script>
+  // ── Sidebar toggle + persisted collapse state ────────────────
+  (function () {
+    const body = document.body;
+    const toggleBtn = document.getElementById('appSidebarToggle');
+    const sidebar = document.getElementById('appSidebar');
+    if (!toggleBtn || !sidebar) return;
+
+    const DESKTOP_MQ = window.matchMedia('(min-width: 1200px)');
+    const STORAGE_KEY = 'qi.sidebar.collapsed';
+
+    if (DESKTOP_MQ.matches && localStorage.getItem(STORAGE_KEY) === '1') {
+      body.classList.add('sidebar-collapsed');
+    }
+
+    // Tooltips on sidebar links — only active in collapsed (icon-rail) mode.
+    // We init/destroy based on the collapsed state so they don't interfere
+    // with normal clicks on mobile or expanded sidebar.
+    var sidebarTooltips = [];
+    function syncTooltips() {
+      sidebarTooltips.forEach(function(t) { t.dispose(); });
+      sidebarTooltips = [];
+      if (DESKTOP_MQ.matches && body.classList.contains('sidebar-collapsed') && bootstrap.Tooltip) {
+        var isRtl = document.documentElement.dir === 'rtl';
+        sidebar.querySelectorAll('.app-sidebar-nav .nav-link[title]').forEach(function(el) {
+          sidebarTooltips.push(new bootstrap.Tooltip(el, {
+            placement: isRtl ? 'left' : 'right',
+            container: 'body',
+            trigger: 'hover focus'
+          }));
+        });
+      }
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      if (DESKTOP_MQ.matches) {
+        body.classList.toggle('sidebar-collapsed');
+        localStorage.setItem(STORAGE_KEY,
+          body.classList.contains('sidebar-collapsed') ? '1' : '0');
+        toggleBtn.setAttribute('aria-expanded',
+          body.classList.contains('sidebar-collapsed') ? 'false' : 'true');
+        syncTooltips();
+      } else if (window.bootstrap) {
+        bootstrap.Offcanvas.getOrCreateInstance(sidebar).toggle();
+      }
+    });
+
+    sidebar.addEventListener('shown.bs.offcanvas',
+      () => toggleBtn.setAttribute('aria-expanded', 'true'));
+    sidebar.addEventListener('hidden.bs.offcanvas',
+      () => toggleBtn.setAttribute('aria-expanded', 'false'));
+
+    // Init tooltips if already collapsed on load.
+    syncTooltips();
+  })();
+
   function setTheme(theme) {
     if (['light', 'dark', 'auto'].includes(theme)) {
       document.body.setAttribute('data-bs-theme', theme);
@@ -74,7 +155,6 @@
     }
   }
 
-  // Load saved theme on page load
 
 </script>
 

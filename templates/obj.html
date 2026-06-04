@@ -7,56 +7,283 @@
 {% block content %}
 <link href="{% static 'css/select2.min.css' %}" rel="stylesheet">
 <link href="{% static 'css/select2-bootstrap-5-theme.min.css' %}" rel="stylesheet">
-<style>
-    input, select {
-        width: 100%
-    }
-</style>
-<div class="content m-5">
-  <div class="row mb-50">
-    <div class="col-sm-12 col-md-12 col-lg-4 mb-3">
-      <form method="post">
-            {% include "includes/_form_buttons.html" with obj_status=obj_status obj_create_url=obj_create.url obj_edit=obj_edit obj_id=obj.id objs_list=objs_list %}
-        {% csrf_token %}
-        <table class="form form-table">
-          <div class="card shadow-sm p-3" {% if user.enable_transition %} data-aos="zoom-in-left" {% endif %}>
-          <p class="pb-3"><i class="bi bi-info-circle"></i> {% trans 'Basic Information' %}</p>
-          {% bootstrap_form form %}
-          </div>
-        </table>
-      </form>
-    </div>
 
-    {% if mode == "edit" or mode == "view" %}
-      <div class="col-sm-12 col-md-12 col-lg-4">
-        {% if obj.ImportantDevelopment %}
-        {% include 'includes/_important_developments_list.html' with new_ImportantDevelopment=new_ImportantDevelopment obj_id=obj.id ImportantDevelopments=obj.ImportantDevelopment.all %}
-        {% endif %}
-      {% if obj.comments %}
-        {% include 'includes/_comments_list.html' with obj_new_comment=obj_new_comment obj_id=obj.id comments=obj.comments.all %}
-        {% endif %}
-      </div>
-      <div class="col-sm-12 col-md-12 col-lg-4">
-        {% if obj.paths %}
-        {% include "includes/_paths_obj_list.html" with new_path=new_path obj_id=obj.id paths=obj.paths.all user=user %}
-        {% endif %}
-        {% if obj.documents %}
-            {% include 'includes/_docs.html' with docs=obj.documents.all %}
-        {% endif %}
-      {% if obj.payments %}
-            {% include "includes/_payments.html" with payments=obj.payments.all user=user %}
-        {% endif %}
-      {% if obj.tasks %}
-            {% include "includes/_tasks.html" with obj=obj.tasks.all user=user %}
-        {% endif %}
+<div class="content py-3 py-lg-4">
+  <div class="obj-page" data-obj-shell>
+
+    {# ---------- Hero header ---------- #}
+    <div class="obj-hero">
+      <div class="obj-hero__top">
+        <div class="obj-hero__main">
+          <div class="obj-hero__crumb">
+            <a href="{% url objs_list %}">{{ module_label_plural|default:_('Records') }}</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>
+              {% if mode == 'create' %}{% trans 'New' %}
+              {% elif mode == 'edit' %}{% trans 'Editing' %} · #{{ obj.pk|default:'—' }}
+              {% else %}#{{ obj.pk|default:'—' }}{% endif %}
+            </span>
+          </div>
+          <h1 class="obj-hero__title">
+            <span class="obj-hero__title-text">
+              {% if mode == 'create' %}
+                {% blocktrans with m=module_label|default:_('Record') %}New {{ m }}{% endblocktrans %}
+              {% else %}
+                {{ obj|default:module_label }}
+              {% endif %}
+            </span>
+            {% if mode == 'edit' %}
+              <span class="obj-hero__mode"><i class="bi bi-pencil-fill"></i> {% trans 'Editing' %}</span>
+            {% elif mode == 'create' %}
+              <span class="obj-hero__mode obj-hero__mode--create"><i class="bi bi-plus-circle-fill"></i> {% trans 'New' %}</span>
+            {% endif %}
+          </h1>
+          <div class="obj-hero__chips">
+            {% if module_label %}
+            <span class="obj-pill-module"><i class="bi bi-folder2-open"></i> {{ module_label }}</span>
+            {% endif %}
+            {% if obj_status and mode != 'create' %}
+              {% include 'includes/_status_with_icon.html' with value=obj_status %}
+            {% endif %}
+            {% if obj.priorities and mode != 'create' %}
+              {% include 'includes/_priority_with_icon.html' with value=obj.priorities %}
+            {% endif %}
+          </div>
+        </div>
+        <div class="obj-hero__actions">
+          {% if mode == 'view' and obj.pk %}
+            <a href="{% url obj_edit obj.pk %}" class="obj-btn obj-btn--primary"
+               {% if user.enable_transition %} data-aos="fade-left"{% endif %}>
+              <i class="bi bi-pencil-square"></i> {% trans 'Edit' %}
+            </a>
+            <button type="button" class="obj-btn obj-btn--ghost"
+                    data-bs-toggle="modal" data-bs-target="#ObjHistory">
+              <i class="bi bi-clock-history"></i> {% trans 'History' %}
+            </button>
+          {% endif %}
+          <a href="{% url objs_list %}" class="obj-btn obj-btn--icon"
+             aria-label="{% trans 'Back to list' %}" title="{% trans 'Back to list' %}">
+            <i class="bi bi-arrow-left"></i>
+          </a>
         </div>
       </div>
+    </div>
+
+    {# ---------- Meta strip ---------- #}
+    {% if mode != 'create' and obj.pk %}
+    <div class="obj-meta">
+      {% if obj.created_by %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-person"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Created by' %}</div>
+          <div class="obj-meta__value">{{ obj.created_by }}</div>
+        </div>
+      </div>
+      {% endif %}
+      {% if obj.created_at %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-calendar-plus"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Created' %}</div>
+          <div class="obj-meta__value" title="{{ obj.created_at|date:'Y-m-d H:i' }}">{{ obj.created_at|naturaltime }}</div>
+        </div>
+      </div>
+      {% endif %}
+      {% if obj.modified_at %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-clock-history"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Last update' %}</div>
+          <div class="obj-meta__value" title="{{ obj.modified_at|date:'Y-m-d H:i' }}">{{ obj.modified_at|naturaltime }}</div>
+        </div>
+      </div>
+      {% endif %}
+      {% if obj.modified_by %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-person-check"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Modified by' %}</div>
+          <div class="obj-meta__value">{{ obj.modified_by }}</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
     {% endif %}
+
+    {# ---------- Form wrapper ---------- #}
+    <form method="post" data-obj-form
+          {% if mode == 'view' %}onsubmit="return false;"{% endif %}>
+      {% csrf_token %}
+      {% if formset %}{{ formset.management_form }}{% endif %}
+
+      {# ---------- Tabs ---------- #}
+      <div class="obj-tabs">
+        <div class="obj-tabs__list" role="tablist">
+          <button type="button" class="obj-tab" data-obj-tab="overview" role="tab">
+            <i class="bi bi-info-circle"></i> {% trans 'Overview' %}
+          </button>
+          {% if formset and module_key == 'contracts' and mode != 'view' %}
+          <button type="button" class="obj-tab" data-obj-tab="payments" role="tab">
+            <i class="bi bi-cash-coin"></i> {% trans 'Payments' %}
+          </button>
+          {% endif %}
+          {% if mode != 'create' and obj.pk %}
+            {% if obj.ImportantDevelopment %}
+            <button type="button" class="obj-tab" data-obj-tab="important" role="tab">
+              <i class="bi bi-megaphone"></i> {% trans 'Important Development' %}
+              <span class="obj-tab__count">{{ obj.ImportantDevelopment.count }}</span>
+            </button>
+            {% endif %}
+            {% if obj.comments %}
+            <button type="button" class="obj-tab" data-obj-tab="comments" role="tab">
+              <i class="bi bi-chat-left-text"></i> {% trans 'Comments' %}
+              <span class="obj-tab__count">{{ obj.comments.count }}</span>
+            </button>
+            {% endif %}
+            {% if obj.paths %}
+            <button type="button" class="obj-tab" data-obj-tab="paths" role="tab">
+              <i class="bi bi-diagram-3"></i> {% trans 'Paths' %}
+              <span class="obj-tab__count">{{ obj.paths.count }}</span>
+            </button>
+            {% endif %}
+            {% if obj.documents %}
+            <button type="button" class="obj-tab" data-obj-tab="documents" role="tab">
+              <i class="bi bi-paperclip"></i> {% trans 'Documents' %}
+              <span class="obj-tab__count">{{ obj.documents.count }}</span>
+            </button>
+            {% endif %}
+            {% if obj.payments and mode == 'view' %}
+            <button type="button" class="obj-tab" data-obj-tab="payments-view" role="tab">
+              <i class="bi bi-cash-coin"></i> {% trans 'Payments' %}
+              <span class="obj-tab__count">{{ obj.payments.count }}</span>
+            </button>
+            {% endif %}
+            {% if obj.tasks %}
+            <button type="button" class="obj-tab" data-obj-tab="tasks" role="tab">
+              <i class="bi bi-list-check"></i> {% trans 'Tasks' %}
+              <span class="obj-tab__count">{{ obj.tasks.count }}</span>
+            </button>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+
+      {# ---------- Panes ---------- #}
+      <div class="obj-panes">
+
+        <div class="obj-pane" data-obj-pane="overview">
+          <div class="obj-card">
+            <div class="obj-card__head">
+              <h2 class="obj-card__title"><i class="bi bi-info-circle"></i> {% trans 'Basic Information' %}</h2>
+              {% if mode == 'view' %}<span class="obj-card__hint"><i class="bi bi-eye"></i> {% trans 'Read-only' %}</span>{% endif %}
+            </div>
+            <div class="obj-form-grid">
+              {% bootstrap_form form %}
+            </div>
+          </div>
+        </div>
+
+        {% if formset and module_key == 'contracts' and mode != 'view' %}
+        <div class="obj-pane" data-obj-pane="payments">
+          <div class="obj-card">
+            <div class="obj-card__head">
+              <h2 class="obj-card__title"><i class="bi bi-cash-coin"></i> {% trans 'Payment information' %}</h2>
+            </div>
+            <div class="obj-payments" id="obj-payments-list">
+              {% for f in formset %}
+              <div class="obj-payments__row payment-form">
+                <div>
+                  <label class="form-label">{% trans 'Duration' %}</label>
+                  {{ f.duration }}{{ f.duration.errors }}
+                </div>
+                <div>
+                  <label class="form-label">{% trans 'Amount' %}</label>
+                  {{ f.amount }}{{ f.amount.errors }}
+                </div>
+                <div>
+                  <label class="form-label">{% trans 'Date' %}</label>
+                  {{ f.date }}{{ f.date.errors }}
+                </div>
+                <div>
+                  {% if f.DELETE %}<div style="display:none">{{ f.DELETE }}</div>{% endif %}
+                  <button type="button" class="obj-payments__remove" aria-label="{% trans 'Remove' %}"><i class="bi bi-x-lg"></i></button>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            <button type="button" class="obj-payments__add" id="obj-payments-add">
+              <i class="bi bi-plus-lg"></i> {% trans 'Add Payment' %}
+            </button>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if mode != 'create' and obj.pk %}
+          {% if obj.ImportantDevelopment %}
+          <div class="obj-pane" data-obj-pane="important">
+            {% include 'includes/_important_developments_list.html' with new_ImportantDevelopment=new_ImportantDevelopment obj_id=obj.id ImportantDevelopments=obj.ImportantDevelopment.all %}
+          </div>
+          {% endif %}
+          {% if obj.comments %}
+          <div class="obj-pane" data-obj-pane="comments">
+            {% include 'includes/_comments_list.html' with obj_new_comment=obj_new_comment obj_id=obj.id comments=obj.comments.all %}
+          </div>
+          {% endif %}
+          {% if obj.paths %}
+          <div class="obj-pane" data-obj-pane="paths">
+            {% include 'includes/_paths_obj_list.html' with new_path=new_path obj_id=obj.id paths=obj.paths.all user=user %}
+          </div>
+          {% endif %}
+          {% if obj.documents %}
+          <div class="obj-pane" data-obj-pane="documents">
+            {% include 'includes/_docs.html' with docs=obj.documents.all %}
+          </div>
+          {% endif %}
+          {% if obj.payments and mode == 'view' %}
+          <div class="obj-pane" data-obj-pane="payments-view">
+            {% include 'includes/_payments.html' with payments=obj.payments.all user=user %}
+          </div>
+          {% endif %}
+          {% if obj.tasks %}
+          <div class="obj-pane" data-obj-pane="tasks">
+            {% include 'includes/_tasks.html' with obj=obj.tasks.all user=user %}
+          </div>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      {# ---------- Sticky action bar (edit / create only) ---------- #}
+      {% if mode != 'view' %}
+      <div class="obj-action-bar" data-obj-actionbar>
+        <div class="obj-action-bar__inner">
+          <span class="obj-action-bar__status" data-obj-status
+                data-saved-label="{% trans 'All changes saved' %}"
+                data-unsaved-label="{% trans 'Unsaved changes' %}">
+            <i class="bi bi-check-circle-fill"></i>
+            <span data-obj-status-text>{% trans 'All changes saved' %}</span>
+          </span>
+          <a href="{% if obj.pk and mode == 'edit' %}{% url obj_edit obj.pk %}{% else %}{% url objs_list %}{% endif %}"
+             class="obj-btn obj-btn--ghost" data-obj-cancel
+             data-confirm="{% trans 'Discard changes?' %}">
+            <i class="bi bi-x-lg"></i> {% trans 'Cancel' %}
+          </a>
+          <button type="submit" class="obj-btn obj-btn--primary">
+            <i class="bi bi-floppy"></i> {% trans 'Save' %}
+          </button>
+        </div>
+      </div>
+      {% endif %}
+    </form>
   </div>
+</div>
 
-
+{% if mode != 'create' and obj.pk %}
 {% include "includes/_obj_history.html" with obj=obj logs=logs %}
+{% endif %}
+
 <script src="{% static 'js/jquery.min.js' %}"></script>
 <script src="{% static 'js/select2.min.js' %}"></script>
 <script src="{% static 'js/obj.js' %}"></script>
+<script src="{% static 'js/obj_shell.js' %}?v=0.1.0"></script>
 {% endblock %}

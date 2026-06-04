@@ -447,6 +447,8 @@ def contracts_list(request):
         'filter_query': filter_query,  # New variable for pagination links.
 
     }
+    from core.list_context import enrich_list_context
+    context = enrich_list_context(request, context, view_key='contracts', page_title=_('Contracts'), queryset=hearings_qs, kpi_kind='contracts')
     return render(request, 'objs_list.html', context)
 
 
@@ -508,6 +510,9 @@ def contract_view(request, contract_id=None, mode='view'):
         'obj_new_comment': 'new_contract_comment',
         'field_translations': field_translations,
         'operation_translations': OPERATION_TRANSLATIONS,
+        'module_key': 'contracts',
+        'module_label': _('Contract'),
+        'module_label_plural': _('Contracts'),
     }
     return render(request, 'obj.html', context)
 
@@ -559,7 +564,14 @@ def create_contract_with_payments(request):
         form = ContractForm()
         formset = PaymentFormSet(request.POST or None, prefix='payments')
 
-    return render(request, 'contracts/new_contract_form.html', {
+    return render(request, 'obj.html', {
         'form': form,
         'formset': formset,
+        'obj': form.instance,
+        'mode': 'create',
+        'obj_edit': 'contract_edit',
+        'objs_list': 'contracts_list',
+        'module_key': 'contracts',
+        'module_label': _('Contract'),
+        'module_label_plural': _('Contracts'),
     })

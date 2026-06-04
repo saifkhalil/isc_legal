@@ -1,0 +1,69 @@
+{% load i18n file_filters %}
+{% comment %}Enterprise list row — kebab in first column, row-click navigates to view.{% endcomment %}
+<tr class="ls-row" data-href="{% url obj_view obj.id %}"
+    {% if user.enable_transition %}data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}0" data-aos-duration="350"{% endif %}>
+  <td class="ls-cell-actions ls-cell-actions--lead" data-no-row-nav>
+    <div class="ls-row-actions">
+      {% include "includes/_action_buttons.html" with obj_edit=obj_edit obj_view=obj_view obj_id=obj.id user=user %}
+    </div>
+    {% if obj.child %}
+      <button type="button" data-bs-toggle="collapse" data-bs-target="#parent_case_{{ obj.id }}"
+              aria-expanded="false" aria-controls="parent_case_{{ obj.id }}"
+              class="btn btn-sm btn-link p-0 ms-1" data-no-row-nav>
+        <i class="fa fa-plus-circle text-warning" id="circle-{{ obj.id }}" aria-hidden="true"></i>
+      </button>
+    {% endif %}
+  </td>
+  {% for field in fields_to_show %}
+    <td data-col="{{ field }}" {% if field in hidden_cols %}class="is-hidden"{% endif %}>
+      {% with value=obj|attr:field %}
+        {% if field == 'name' or field == 'subject' or field == 'title' %}
+          <a {% if value|length > 30 %}data-bs-toggle="tooltip" data-bs-placement="left" title="{{ value }}"{% endif %}
+             href="{% url obj_view obj.id %}" class="fw-semibold text-decoration-none">{{ value|truncatechars:30 }}</a>
+        {% elif field == 'created_at' or field == 'start_date' or field == 'end_date' or field == 'end_time' or field == 'assign_date' or field == 'due_date' or field == 'hearing_date' %}
+          <span class="text-muted small">{{ value|date:"Y-m-d" }}</span>
+        {% elif field == 'case_category' %}
+          {% if value == "Public" %}
+            <div class="alert alert-light p-1 fs-8 mb-0 fw-normal rounded-pill border-success text-success">
+              <i class="bi bi-globe"></i><span> {% trans value %}</span>
+            </div>
+          {% elif value == "Private" %}
+            <div class="alert alert-light p-1 fs-8 mb-0 fw-normal rounded-pill border-danger text-danger">
+              <i class="bi bi-lock"></i><span> {% trans value %}</span>
+            </div>
+          {% endif %}
+        {% elif field == 'cases' %}
+          {% if value.all %}
+            {% for case in value.all %}
+              <a href="{% url 'case_view' case.id %}" data-no-row-nav>{{ case|truncatechars:40 }}</a>{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          {% endif %}
+        {% elif field == 'assignee' %}
+          {% if value.all %}
+            <div class="d-flex flex-wrap gap-1">
+              {% for assignee in value.all %}
+                {% include 'includes/_alert_user.html' with value=assignee %}
+              {% endfor %}
+            </div>
+          {% else %}
+            {% if value %}
+              {% include 'includes/_alert_user.html' with value=value %}
+            {% endif %}
+          {% endif %}
+        {% elif field == 'case_status' or field == 'hearing_status' or field == 'task_status' %}
+          {% if value %}{% include 'includes/_status_with_icon.html' with value=value %}{% endif %}
+        {% elif field == 'priority' %}
+          {% if value %}{% include 'includes/_priority_with_icon.html' with value=value %}{% endif %}
+        {% elif field == 'auto_renewal' %}
+          {% if value == False %}<i class="bi bi-x-circle-fill text-danger"></i>{% else %}<i class="bi bi-check-circle-fill text-success"></i>{% endif %}
+        {% else %}
+          {{ value|default:"" }}
+        {% endif %}
+      {% endwith %}
+    </td>
+  {% endfor %}
+</tr>
+
+{% for child in obj.get_children|dictsort:"id" %}
+  {% include 'includes/_obj_sub_record.html' with obj_view=obj_view obj_edit=obj_edit sub_obj=child user=user parent_id=obj.id %}
+{% endfor %}

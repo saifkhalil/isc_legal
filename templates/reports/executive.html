@@ -1,0 +1,79 @@
+{% extends "reports/base.html" %}
+{% load i18n humanize %}
+
+{% block rp_title %}{% trans 'Executive overview' %}{% endblock %}
+{% block rp_sub %}{% trans 'Firm-wide KPIs, trends and risk signals.' %}{% endblock %}
+
+{% block rp_body %}
+<div class="rp-grid rp-grid--2">
+  <section class="rp-card">
+    <header class="rp-card__head"><h3>{% trans 'Cases opened vs. closed (12 months)' %}</h3></header>
+    <div class="rp-chart"><canvas id="rpTrend"></canvas></div>
+  </section>
+  <section class="rp-card">
+    <header class="rp-card__head"><h3>{% trans 'Active cases by type' %}</h3></header>
+    <div class="rp-chart"><canvas id="rpType"></canvas></div>
+  </section>
+</div>
+
+<div class="rp-grid rp-grid--3">
+  <section class="rp-card">
+    <header class="rp-card__head"><h3>{% trans 'Case category mix' %}</h3></header>
+    <div class="rp-chart"><canvas id="rpCat"></canvas></div>
+  </section>
+  <section class="rp-card rp-card--risk">
+    <header class="rp-card__head"><h3>{% trans 'Risk signals' %}</h3></header>
+    <ul class="rp-stats">
+      <li><span>{% trans 'Overdue tasks' %}</span><strong class="text-danger">{{ data.risk.overdue_tasks|intcomma }}</strong></li>
+      <li><span>{% trans 'Contracts expiring 30d' %}</span><strong class="text-warning">{{ data.risk.expiring_contracts_30d|intcomma }}</strong></li>
+      <li><span>{% trans 'Auto-renewal active' %}</span><strong>{{ data.risk.auto_renewal|intcomma }}</strong></li>
+    </ul>
+  </section>
+  <section class="rp-card rp-card--risk">
+    <header class="rp-card__head"><h3>{% trans 'Capacity' %}</h3></header>
+    <ul class="rp-stats">
+      {% for t in data.tiles %}
+        {% if t.key == 'load' or t.key == 'overdue_pct' or t.key == 'active_cases' %}
+        <li><span>{{ t.label }}</span><strong>{{ t.value }}</strong></li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block rp_scripts %}
+<script>
+(function(){
+  if (!window.Chart) return;
+  const trend = {{ trend_js }};
+  new Chart(document.getElementById('rpTrend'), {
+    type: 'line',
+    data: {
+      labels: trend.map(t => t.label),
+      datasets: [
+        { label: '{% trans "Opened" %}', data: trend.map(t => t.opened), borderColor: '#4F758B', backgroundColor: 'rgba(79,117,139,.15)', tension: .3, fill: true, borderWidth: 2 },
+        { label: '{% trans "Closed" %}', data: trend.map(t => t.closed), borderColor: '#FFDD00', backgroundColor: 'rgba(255,221,0,.15)', tension: .3, fill: true, borderWidth: 2 }
+      ]
+    },
+    options: { interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+
+  const types = {{ by_type_js }};
+  new Chart(document.getElementById('rpType'), {
+    type: 'bar',
+    data: { labels: types.map(t => t.case_type__type || '{% trans "Unspecified" %}'),
+            datasets: [{ data: types.map(t => t.n), backgroundColor: '#4F758B', borderRadius: 4 }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+
+  const cats = {{ by_category_js }};
+  new Chart(document.getElementById('rpCat'), {
+    type: 'doughnut',
+    data: { labels: cats.map(c => c.case_category || '{% trans "Unspecified" %}'),
+            datasets: [{ data: cats.map(c => c.n), backgroundColor: ['#4F758B','#FFDD00','#6FA0BC','#C0392B'], borderWidth: 0 }] },
+    options: { plugins: { legend: { position: 'bottom' } }, cutout: '60%' }
+  });
+})();
+</script>
+{% endblock %}

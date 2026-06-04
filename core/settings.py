@@ -105,6 +105,7 @@ INSTALLED_APPS = [
     'cases',
     'activities',
     'contract',
+    'reports',
     'logentry_admin',
     'celery',
     'django_celery_beat',
@@ -156,6 +157,11 @@ ACCOUNT_DEFAULT_HTTP_PROTOCOL = env(envr+'_HTTP_PROTOCOL')
 ACCOUNT_CHANGE_EMAIL = False
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_ONLY  = False
+SOCIALACCOUNT_LOGIN_ON_GET = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+SOCIALACCOUNT_AUTO_SIGNUP = False
+SOCIALACCOUNT_ADAPTER = 'accounts.adapters.AutoConnectByEmailAdapter'
 ACCOUNT_MAX_EMAIL_ADDRESSES = 1
 MICROSOFT_AUTHORIZATION_URL = f"https://login.microsoftonline.com/{env('MICROSOFT_TENANT')}/oauth2/v2.0/authorize"
 MICROSOFT_TOKEN_URL = f"https://login.microsoftonline.com/{env('MICROSOFT_TENANT')}/oauth2/v2.0/token"
@@ -278,6 +284,10 @@ if USE_S3_MEDIA:
     DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
     AWS_QUERYSTRING_AUTH = True
     MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.eu-central-1.amazonaws.com/"
+else:
+    # Local filesystem media — MUST be set, otherwise `{{ obj.photo.url }}`
+    # resolves to an empty/invalid path and every user image returns 404.
+    MEDIA_URL = "/media/"
 
 AWS_DEFAULT_ACL = None
 AWS_QUERYSTRING_AUTH = False
@@ -288,7 +298,10 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STATICFILES_STORAGE = "core.storage.ForgivingCompressedManifestStaticFilesStorage"
+# Don't fail collectstatic if a CSS/JS file references something that wasn't
+# collected (e.g. .map sourcemap pointers in vendored bootstrap files).
+WHITENOISE_MANIFEST_STRICT = False
 
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -542,7 +555,7 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [f"redis://{env('REDIS_HOST')}:6379/0"],
+            "hosts": [REDIS_URL],
         },
     },
 }

@@ -1,0 +1,14 @@
+{% load i18n %}
+{% if kpis %}
+  <div class="ls-kpis">
+    {% for k in kpis %}
+      <div class="ls-kpi ls-kpi--{{ k.tone|default:'accent' }}">
+        <div class="ls-kpi__icon"><i class="bi {{ k.icon|default:'bi-bar-chart-fill' }}"></i></div>
+        <div class="ls-kpi__body">
+          <div class="ls-kpi__label">{{ k.label }}</div>
+          <div class="ls-kpi__value">{{ k.value }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -7,29 +7,22 @@
 {% block content %}
 <link href="{% static 'css/select2.min.css' %}" rel="stylesheet">
 <link href="{% static 'css/select2-bootstrap-5-theme.min.css' %}" rel="stylesheet">
-<style>
-    input, select {
-        width: 100%
-    }
-</style>
-<div class="content m-5">
-  <div class="row mb-50">
-    <div class="col-sm-12 col-md-12 col-lg-4 mb-3">
+<div class="content py-3 py-lg-4">
+  <div class="row g-3 g-lg-4 mb-4 mb-lg-5">
+    <div class="col-12 col-lg-4 mb-3">
       <form method="post">
             {% include "includes/_form_buttons.html" with obj_status=obj_status obj_create_url=obj_create.url obj_edit=obj_edit obj_id=obj.id objs_list=objs_list %}
         {% csrf_token %}
-        <table class="form form-table">
-          <div class="card shadow-sm p-3" {% if user.enable_transition %} data-aos="zoom-in-left" {% endif %}>
+        <div class="card shadow-sm p-3" {% if user.enable_transition %} data-aos="zoom-in-left" {% endif %}>
           <p class="pb-3"><i class="bi bi-info-circle"></i> {% trans 'Basic Information' %}</p>
           {% bootstrap_form form %}
-          </div>
-        </table>
+        </div>
       </form>
     </div>
 
     {% if mode == "edit" or mode == "view" %}
-      <div class="col-sm-12 col-md-12 col-lg-4">
-        <ul class="nav nav-tabs">
+      <div class="col-12 col-lg-8">
+        <ul class="nav nav-tabs nav-scrollable">
           {% if obj.ImportantDevelopment %}
           <li class="nav-item">
             <a class="nav-link active" data-bs-toggle="tab" href="#ImportantDevelopment">{% trans 'Important Development' %}</a>

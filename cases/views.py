@@ -235,13 +235,13 @@ def cases_list(request):
     filter_query = urlencode(filter_params)
     fields_to_show = [
         'id', 'name', 'case_type', 'Stage', 'court', 'case_status',
-        'assignee', 'created_at', 'case_category', 'characteristic',
+        'assignee', 'case_category', 'characteristic',
         'priority', 'case_close_status'
     ]
 
     headers = [
         _("Number"), _("Subject"), _("Type"), _("Stage"), _("Court"),
-        _("Status"), _("Assignee"), _("Created At"), _("Category"),
+        _("Status"), _("Assignee"), _("Category"),
         _("Characteristic"), _("Priority"), _("Outcome"), _("Actions")
     ]
     filter_fields = [
@@ -295,6 +295,8 @@ def cases_list(request):
         'filter_fields': filter_fields,
         'filter_query': filter_query,  # New variable for pagination links.
     }
+    from core.list_context import enrich_list_context
+    context = enrich_list_context(request, context, view_key='cases', page_title=_('Cases'), queryset=queryset, kpi_kind='cases')
     return render(request, 'objs_list.html', context)
 
 
@@ -359,6 +361,9 @@ def case_view(request, case_id=None, mode='view'):
         'obj_status': instance.case_status,
         'field_translations': field_translations,
         'operation_translations': OPERATION_TRANSLATIONS,
+        'module_key': 'cases',
+        'module_label': _('Case'),
+        'module_label_plural': _('Cases'),
     }
     return render(request, 'obj.html', context)
 
@@ -571,6 +576,8 @@ def notations_list(request):
         'filter_fields': filter_fields,
         'filter_query': filter_query,  # New variable for pagination links.
     }
+    from core.list_context import enrich_list_context
+    context = enrich_list_context(request, context, view_key='notations', page_title=_('Notations'), queryset=notations_qs, kpi_kind='notations')
     return render(request, 'objs_list.html', context)
 
 
@@ -656,6 +663,9 @@ def notation_view(request, notation_id=None, mode='view'):
         'obj_new_comment': 'new_notation_comment',
         'field_translations': field_translations,
         'operation_translations': OPERATION_TRANSLATIONS,
+        'module_key': 'notations',
+        'module_label': _('Notation'),
+        'module_label_plural': _('Notations'),
     }
     return render(request, 'obj.html', context)
 
@@ -805,6 +815,8 @@ def AdministrativeInvestigations_list(request):
         'filter_fields': filter_fields,
         'filter_query': filter_query,  # New variable for pagination links.
     }
+    from core.list_context import enrich_list_context
+    context = enrich_list_context(request, context, view_key='admin_inv', page_title=_('Administrative Investigations'), queryset=AdministrativeInvestigations_qs, kpi_kind='admin_inv')
     return render(request, 'objs_list.html', context)
 
 
@@ -865,6 +877,9 @@ def AdministrativeInvestigations_view(request, administrative_investigation_id=N
         'new_ImportantDevelopment': 'new_AdministrativeInvestigation_ImportantDevelopment',
         'field_translations': field_translations,
         'operation_translations': OPERATION_TRANSLATIONS,
+        'module_key': 'admin_inv',
+        'module_label': _('Administrative Investigation'),
+        'module_label_plural': _('Administrative Investigations'),
     }
     return render(request, 'obj.html', context)
 

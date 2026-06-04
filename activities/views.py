@@ -892,6 +892,8 @@ def tasks_list(request):
         'filter_fields': filter_fields,
         'filter_query': filter_query,  # New variable for pagination links.
     }
+    from core.list_context import enrich_list_context
+    context = enrich_list_context(request, context, view_key='tasks', page_title=_('Tasks'), queryset=tasks_qs, kpi_kind='tasks')
     return render(request, 'objs_list.html', context)
 
 @require_GET
@@ -964,6 +966,9 @@ def task_view(request, task_id=None,mode='view'):
         'obj_new_comment':'new_task_comment',
         'field_translations': field_translations,
         'operation_translations': OPERATION_TRANSLATIONS,
+        'module_key': 'tasks',
+        'module_label': _('Task'),
+        'module_label_plural': _('Tasks'),
     }
     return render(request, 'obj.html', context=context)
 
@@ -1150,6 +1155,8 @@ def hearings_list(request):
         'filter_fields': filter_fields,
         'filter_query': filter_query,  # New variable for pagination links.
     }
+    from core.list_context import enrich_list_context
+    context = enrich_list_context(request, context, view_key='hearings', page_title=_('Hearings'), queryset=hearings_qs, kpi_kind='hearings')
     return render(request, 'objs_list.html', context)
 
 def hearing_view(request, hearing_id=None,mode='view'):
@@ -1220,6 +1227,9 @@ def hearing_view(request, hearing_id=None,mode='view'):
         'obj_new_comment':'new_hearing_comment',
         'field_translations': field_translations,
         'operation_translations': OPERATION_TRANSLATIONS,
+        'module_key': 'hearings',
+        'module_label': _('Hearing'),
+        'module_label_plural': _('Hearings'),
     }
     return render(request, 'obj.html', context)
 

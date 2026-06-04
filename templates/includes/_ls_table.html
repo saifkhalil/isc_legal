@@ -1,0 +1,46 @@
+{% load i18n file_filters %}
+<div class="ls-table-card" {% if user.enable_transition %}data-aos="fade-up"{% endif %}>
+  <div class="ls-table-wrap">
+    <table class="ls-table" id="lsTable">
+      <thead>
+        <tr>
+          <th class="ls-th-actions" aria-label="{% trans 'Actions' %}"></th>
+          {% for header in headers %}
+            {% if not forloop.last %}
+              {% with field_name=fields_to_show|index:forloop.counter0 %}
+                {% with check_order=request.get_full_path|same_order:field_name %}
+                  <th data-col="{{ field_name }}" {% if field_name in hidden_cols %}class="is-hidden"{% endif %}>
+                    <a href="{{ request.get_full_path|set_orderby:field_name }}">
+                      <span class="ls-sort-icons {% if check_order == 'same' %}is-asc{% elif check_order == 'reverse' %}is-desc{% endif %}">
+                        <i class="bi bi-caret-up-fill"></i>
+                        <i class="bi bi-caret-down-fill"></i>
+                      </span>
+                      <span>{{ header }}</span>
+                    </a>
+                  </th>
+                {% endwith %}
+              {% endwith %}
+            {% endif %}
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% if objs|length <= 0 %}
+          <tr>
+            <td colspan="{{ headers|length|add:1 }}">
+              <div class="ls-empty">
+                <div class="ls-empty__icon"><i class="bi bi-inboxes"></i></div>
+                <div class="ls-empty__title">{% trans 'No rows match your filters' %}</div>
+                <div class="ls-empty__hint">{% trans 'Try adjusting filters or clearing the search.' %}</div>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          {% for obj in objs %}
+            {% include 'includes/_ls_row.html' with obj=obj obj_view=obj_view obj_edit=obj_edit fields_to_show=fields_to_show hidden_cols=hidden_cols user=user %}
+          {% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,70 +1,480 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% get_current_language as CURRENT_LANGUAGE %}
-{% get_available_languages as AVAILABLE_LANGUAGES %}
-{% get_language_info_list for AVAILABLE_LANGUAGES as languages %}
 {% block content %}
-{% load static %}
 <link href="{% static 'css/cal.css' %}" rel="stylesheet">
-<div class="main">
-    <h5 class="fs-3 text-center qi-text-primary">
-      {% trans 'Calendar' %}
-    </h5>
-    <div class="card shadow-sm p-3 m-3">
-        <form method="GET">
-        <div class="row m-3">
-        <div class="col-12 col-sm-12 col-md-6 col-lg-6">
-        <div class="row mb-3">
-          <div class="w-18">
-              <a class="btn qi-primary" href="{% url 'home' %}?{{ prev_month }}"><i class="bi bi-arrow-left-circle-fill"></i></a>
-          </div>
-          <div class="w-36 m-0 px-1">
-            <select name="month" class="form-select" id="month" aria-label="Default select" onchange="this.form.submit()">
-          {% for month in months %}
-              <option {% if month.number == selected_month %} selected {% endif %} value="{{ month.number }}">{{ month.name }}</option>
-          {% endfor %}
-          </select>
-          </div>
-          <div class="w-36 m-0 px-1">
-            <select name="year" class="form-select" id="year" aria-label="Default select" onchange="this.form.submit()">
-          {% for year in years %}
-              <option {% if year == selected_year %} selected {% endif %} value="{{ year }}">{{ year }}</option>
-          {% endfor %}
-          </select>
-          </div>
-          <div class="w-18">
-            <a class="btn qi-primary" href="{% url 'home' %}?{{ next_month }}"><i class="bi bi-arrow-right-circle-fill"></i></a>
-          </div>
-        </div>
-        </div>
-          <div class="col-12 col-sm-12 col-md-3 col-lg-3 ms-auto">
-            <div class="row ">
-              <div class="col model-type">
-              <div data-bs-html="true" class="day-data day-data-warning" >
-                  <i class="fa fa-gavel" aria-hidden="true"></i>
-                  <span>{% trans 'Hearings' %}</span>
-                </div>
-            </div>
-            <div class="col model-type">
-              <div data-bs-html="true" class="day-data day-data-primary" >
-                  <i class="bi bi-briefcase"></i>
-                  <span>{% trans 'Cases' %}</span>
-                </div>
-            </div>
-              <div class="col model-type">
-                <div data-bs-html="true" class="day-data day-data-dark" >
-                  <i class="bi bi-list-task"></i>
-                  <span>{% trans 'Tasks' %}</span>
-                </div>
-              </div>
-            </div>
-            </div>
-            </div>
-        </form>
-        <div class="table-responsive">
-          {{ calendar }}
-        </div>
+
+<div class="qi-cal-page container-fluid px-3 px-md-4 py-3">
+
+  <header class="qi-cal-header">
+    <div class="qi-cal-header__title">
+      <h1 class="qi-cal-h1">{% trans 'Calendar' %}</h1>
     </div>
+  </header>
+
+  <section class="qi-kpi-grid" aria-label="{% trans 'Calendar summary' %}">
+    <article class="qi-kpi qi-kpi--cases">
+      <div class="qi-kpi__icon"><i class="bi bi-briefcase"></i></div>
+      <div class="qi-kpi__body">
+        <p class="qi-kpi__label">{% trans 'Cases' %}</p>
+        <p class="qi-kpi__value" id="qiKpiCases">{{ kpis.cases }}</p>
+        <p class="qi-kpi__hint" id="qiKpiCasesHint">{% trans 'This month' %}</p>
+      </div>
+    </article>
+    <article class="qi-kpi qi-kpi--hearings">
+      <div class="qi-kpi__icon"><i class="fa fa-gavel" aria-hidden="true"></i></div>
+      <div class="qi-kpi__body">
+        <p class="qi-kpi__label">{% trans 'Hearings' %}</p>
+        <p class="qi-kpi__value" id="qiKpiHearings">{{ kpis.hearings }}</p>
+        <p class="qi-kpi__hint" id="qiKpiHearingsHint">{% trans 'This month' %}</p>
+      </div>
+    </article>
+    <article class="qi-kpi qi-kpi--tasks">
+      <div class="qi-kpi__icon"><i class="bi bi-list-task"></i></div>
+      <div class="qi-kpi__body">
+        <p class="qi-kpi__label">{% trans 'Tasks' %}</p>
+        <p class="qi-kpi__value" id="qiKpiTasks">{{ kpis.tasks }}</p>
+        <p class="qi-kpi__hint" id="qiKpiTasksHint">{% trans 'Due this month' %}</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="qi-cal-shell">
+    <aside class="qi-cal-rail" aria-label="{% trans 'Filters' %}">
+      <div class="qi-rail-card">
+        <h2 class="qi-rail-title">{% trans 'Filter' %}</h2>
+        <div class="qi-chip-stack" role="group" aria-label="{% trans 'Event types' %}">
+          <label class="qi-chip qi-chip--case">
+            <input type="checkbox" data-qi-filter="case" checked>
+            <span class="qi-chip__dot" aria-hidden="true"></span>
+            <span class="qi-chip__label">{% trans 'Cases' %}</span>
+          </label>
+          <label class="qi-chip qi-chip--hearing">
+            <input type="checkbox" data-qi-filter="hearing" checked>
+            <span class="qi-chip__dot" aria-hidden="true"></span>
+            <span class="qi-chip__label">{% trans 'Hearings' %}</span>
+          </label>
+          <label class="qi-chip qi-chip--task">
+            <input type="checkbox" data-qi-filter="task" checked>
+            <span class="qi-chip__dot" aria-hidden="true"></span>
+            <span class="qi-chip__label">{% trans 'Tasks' %}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="qi-rail-card">
+        <h2 class="qi-rail-title">{% trans 'Jump to date' %}</h2>
+        <div class="d-flex gap-2">
+          <select id="qiCalMonth" class="form-select form-select-sm" aria-label="{% trans 'Month' %}">
+            {% for m in months %}
+              <option value="{{ m.number }}" {% if m.number == selected_month %}selected{% endif %}>{{ m.name }}</option>
+            {% endfor %}
+          </select>
+          <select id="qiCalYear" class="form-select form-select-sm" aria-label="{% trans 'Year' %}">
+            {% for y in years %}
+              <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="qi-rail-card qi-rail-card--legend">
+        <h2 class="qi-rail-title">{% trans 'Legend' %}</h2>
+        <ul class="qi-legend">
+          <li><span class="qi-legend__swatch qi-legend__swatch--case"></span>{% trans 'Cases' %}</li>
+          <li><span class="qi-legend__swatch qi-legend__swatch--hearing"></span>{% trans 'Hearings' %}</li>
+          <li><span class="qi-legend__swatch qi-legend__swatch--task"></span>{% trans 'Tasks' %}</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="qi-cal-main">
+      <div class="qi-cal-toolbar">
+        <div class="qi-cal-nav">
+          <button type="button" class="qi-cal-iconbtn" id="qiCalPrev" aria-label="{% trans 'Previous month' %}">
+            <i class="bi {% if CURRENT_LANGUAGE == 'en' %}bi-chevron-left{% else %}bi-chevron-right{% endif %}"></i>
+          </button>
+          <h2 class="qi-cal-period" id="qiCalPeriod"></h2>
+          <button type="button" class="qi-cal-iconbtn" id="qiCalNext" aria-label="{% trans 'Next month' %}">
+            <i class="bi {% if CURRENT_LANGUAGE == 'en' %}bi-chevron-right{% else %}bi-chevron-left{% endif %}"></i>
+          </button>
+          <button type="button" class="btn qi-cal-btn qi-cal-btn--ghost qi-cal-today" id="qiCalToday">
+            <i class="bi bi-bullseye" aria-hidden="true"></i>
+            <span>{% trans 'Today' %}</span>
+          </button>
+        </div>
+        <div class="qi-cal-views" role="tablist" aria-label="{% trans 'Calendar views' %}">
+          <button type="button" class="qi-view-btn is-active" data-qi-view="dayGridMonth">{% trans 'Month' %}</button>
+          <button type="button" class="qi-view-btn" data-qi-view="timeGridWeek">{% trans 'Week' %}</button>
+          <button type="button" class="qi-view-btn" data-qi-view="timeGridDay">{% trans 'Day' %}</button>
+          <button type="button" class="qi-view-btn" data-qi-view="listWeek">{% trans 'Agenda' %}</button>
+        </div>
+      </div>
+
+      <div id="qi-calendar" class="qi-cal-grid"
+           data-locale="{{ CURRENT_LANGUAGE }}"
+           data-direction="{% if CURRENT_LANGUAGE == 'en' %}ltr{% else %}rtl{% endif %}"
+           data-initial-date="{{ initial_date }}"
+           data-events-url="{% url 'calendar_events' %}"
+           data-task-url="{% url 'task_create' mode='create' %}"
+           data-hearing-url="{% url 'hearing_create' mode='create' %}"
+           aria-label="{% trans 'Calendar' %}"></div>
+
+      <div id="qiDayMenu" class="qi-daymenu" hidden role="menu" aria-label="{% trans 'Create on this day' %}">
+        <p class="qi-daymenu__title" id="qiDayMenuTitle">—</p>
+        <a href="#" class="qi-daymenu__item" data-qi-action="task" role="menuitem">
+          <i class="bi bi-list-task"></i><span>{% trans 'New Task' %}</span>
+        </a>
+        <a href="#" class="qi-daymenu__item" data-qi-action="hearing" role="menuitem">
+          <i class="bi bi-hammer"></i><span>{% trans 'New Hearing' %}</span>
+        </a>
+      </div>
+    </main>
+  </section>
 </div>
 
+<div class="offcanvas offcanvas-end qi-evt-panel" tabindex="-1" id="qiEventPanel"
+     aria-labelledby="qiEventPanelTitle" data-qi-type="case">
+  <div class="qi-evt-panel__accent" aria-hidden="true"></div>
+  <div class="offcanvas-header qi-evt-panel__head">
+    <div class="qi-evt-panel__head-text">
+      <div class="qi-evt-panel__chiprow">
+        <span class="qi-evt-panel__chip" id="qiEventPanelChip">{% trans 'Event' %}</span>
+        <span class="qi-evt-panel__ref" id="qiEventPanelRef" hidden></span>
+      </div>
+      <h3 class="offcanvas-title qi-evt-panel__title" id="qiEventPanelTitle">—</h3>
+      <p class="qi-evt-panel__sub" id="qiEventPanelSub">—</p>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{% trans 'Close' %}"></button>
+  </div>
+  <div class="offcanvas-body qi-evt-panel__body">
+    <div class="qi-evt-hero">
+      <div class="qi-evt-hero__when">
+        <span class="qi-evt-hero__date" id="qiEventPanelDate">—</span>
+        <span class="qi-evt-hero__time" id="qiEventPanelTime"></span>
+        <span class="qi-evt-hero__rel" id="qiEventPanelRel"></span>
+      </div>
+      <span class="qi-evt-status" id="qiEventPanelStatus" hidden>—</span>
+    </div>
+
+    <dl class="qi-evt-meta">
+      <div class="qi-evt-meta__item" data-key="court">
+        <dt><i class="bi bi-building" aria-hidden="true"></i>{% trans 'Court' %}</dt>
+        <dd id="qiEventPanelCourt">—</dd>
+      </div>
+      <div class="qi-evt-meta__item" data-key="stage" hidden>
+        <dt><i class="bi bi-diagram-3" aria-hidden="true"></i>{% trans 'Stage' %}</dt>
+        <dd id="qiEventPanelStage">—</dd>
+      </div>
+      <div class="qi-evt-meta__item" data-key="priority" hidden>
+        <dt><i class="bi bi-flag" aria-hidden="true"></i>{% trans 'Priority' %}</dt>
+        <dd id="qiEventPanelPriority">—</dd>
+      </div>
+      <div class="qi-evt-meta__item" data-key="assignee" hidden>
+        <dt><i class="bi bi-person" aria-hidden="true"></i>{% trans 'Assignee' %}</dt>
+        <dd id="qiEventPanelAssignee">—</dd>
+      </div>
+    </dl>
+
+    <section class="qi-evt-section" id="qiEventPanelDescWrap" hidden>
+      <h4 class="qi-evt-section__title">{% trans 'Details' %}</h4>
+      <p class="qi-evt-panel__desc" id="qiEventPanelDesc"></p>
+    </section>
+  </div>
+  <div class="qi-evt-panel__footer">
+    <button type="button" id="qiEventPanelCopy" class="btn qi-cal-btn qi-cal-btn--ghost">
+      <i class="bi bi-link-45deg me-1"></i><span>{% trans 'Copy link' %}</span>
+    </button>
+    <a href="#" id="qiEventPanelOpen" class="btn qi-cal-btn qi-cal-btn--primary">
+      <i class="bi bi-box-arrow-up-right me-1"></i>{% trans 'Open record' %}
+    </a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales-all.global.min.js"></script>
+<script>
+(function(){
+  function init(){
+  const el = document.getElementById('qi-calendar');
+  if (!el || typeof FullCalendar === 'undefined') return;
+
+  const eventsUrl = el.dataset.eventsUrl;
+  const locale    = el.dataset.locale || 'en';
+  const direction = el.dataset.direction || 'ltr';
+  const initialDate = el.dataset.initialDate;
+
+  const periodEl = document.getElementById('qiCalPeriod');
+  const filters  = { case: true, hearing: true, task: true };
+
+  const panel = document.getElementById('qiEventPanel');
+  const bsPanel = (panel && window.bootstrap && bootstrap.Offcanvas) ? new bootstrap.Offcanvas(panel) : null;
+
+  const taskUrl    = el.dataset.taskUrl;
+  const hearingUrl = el.dataset.hearingUrl;
+  const dayMenu    = document.getElementById('qiDayMenu');
+  const dayMenuTitle = document.getElementById('qiDayMenuTitle');
+  function hideDayMenu(){ if (dayMenu) dayMenu.hidden = true; }
+  document.addEventListener('click', (e) => {
+    if (dayMenu && !dayMenu.hidden && !dayMenu.contains(e.target)) hideDayMenu();
+  });
+
+  const monthSel = document.getElementById('qiCalMonth');
+  const yearSel  = document.getElementById('qiCalYear');
+  let suppressJump = false;
+  function syncJumpSelects(d) {
+    if (!d || !monthSel || !yearSel) return;
+    suppressJump = true;
+    const y = String(d.getFullYear());
+    const m = String(d.getMonth() + 1);
+    if (![...yearSel.options].some(o => o.value === y)) {
+      const opt = document.createElement('option');
+      opt.value = y; opt.textContent = y;
+      yearSel.appendChild(opt);
+    }
+    yearSel.value = y;
+    monthSel.value = m;
+    suppressJump = false;
+  }
+  const hintsByView = {
+    dayGridMonth:  '{% trans "This month" %}',
+    timeGridWeek:  '{% trans "This week" %}',
+    timeGridDay:   '{% trans "This day" %}',
+    listWeek:      '{% trans "This week" %}'
+  };
+  const kpiEls = {
+    case:    document.getElementById('qiKpiCases'),
+    hearing: document.getElementById('qiKpiHearings'),
+    task:    document.getElementById('qiKpiTasks')
+  };
+  const kpiHints = [
+    document.getElementById('qiKpiCasesHint'),
+    document.getElementById('qiKpiHearingsHint'),
+    document.getElementById('qiKpiTasksHint')
+  ];
+  let currentRange = null;
+  function updateKpiHints(viewType) {
+    const txt = hintsByView[viewType] || '';
+    kpiHints.forEach(el => { if (el) el.textContent = txt; });
+  }
+  let _calendarRef = null;
+  function recomputeKpis() {
+    if (!currentRange || !_calendarRef) return;
+    const counts = { case: 0, hearing: 0, task: 0 };
+    _calendarRef.getEvents().forEach(ev => {
+      const t = ev.extendedProps && ev.extendedProps.type;
+      if (!t || !(t in counts)) return;
+      if (!filters[t]) return;
+      if (!ev.start) return;
+      if (ev.start >= currentRange.end || (ev.end || ev.start) < currentRange.start) return;
+      counts[t] += 1;
+    });
+    Object.keys(counts).forEach(k => {
+      if (kpiEls[k]) kpiEls[k].textContent = counts[k];
+    });
+  }
+
+  const calendar = new FullCalendar.Calendar(el, {
+    initialView: window.matchMedia('(max-width: 640px)').matches ? 'listWeek' : 'dayGridMonth',
+    initialDate: initialDate,
+    locale: locale,
+    direction: direction,
+    firstDay: locale === 'ar' ? 6 : 0,
+    headerToolbar: false,
+    height: 'auto',
+    expandRows: true,
+    nowIndicator: true,
+    weekNumbers: false,
+    dayMaxEvents: 3,
+    fixedWeekCount: false,
+    navLinks: true,
+    eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+    events: function(info, success, failure) {
+      fetch(`${eventsUrl}?start=${encodeURIComponent(info.startStr)}&end=${encodeURIComponent(info.endStr)}`, {
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json' }
+      })
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(success)
+        .catch(failure);
+    },
+    eventDidMount: function(info) {
+      const t = info.event.extendedProps.type;
+      if (t && !filters[t]) info.el.style.display = 'none';
+    },
+    datesSet: function(arg) {
+      if (periodEl) periodEl.textContent = arg.view.title;
+      syncJumpSelects(arg.view.currentStart);
+      currentRange = { start: arg.view.currentStart, end: arg.view.currentEnd, viewType: arg.view.type };
+      updateKpiHints(arg.view.type);
+      recomputeKpis();
+    },
+    eventsSet: function() { recomputeKpis(); },
+    eventClick: function(info) {
+      if (!bsPanel) return;
+      info.jsEvent.preventDefault();
+      const e = info.event;
+      const p = e.extendedProps || {};
+      const type = p.type || 'case';
+      const panelEl = document.getElementById('qiEventPanel');
+      panelEl.dataset.qiType = type;
+
+      document.getElementById('qiEventPanelTitle').textContent = e.title || '—';
+      const chip = document.getElementById('qiEventPanelChip');
+      chip.textContent = p.typeLabel || '';
+      chip.className = 'qi-evt-panel__chip qi-evt-panel__chip--' + type;
+
+      const refEl = document.getElementById('qiEventPanelRef');
+      if (p.reference) { refEl.textContent = p.reference; refEl.hidden = false; }
+      else { refEl.hidden = true; }
+
+      const subEl = document.getElementById('qiEventPanelSub');
+      subEl.textContent = p.court || p.assignee || p.typeLabel || '';
+
+      const dateEl = document.getElementById('qiEventPanelDate');
+      const timeEl = document.getElementById('qiEventPanelTime');
+      const relEl  = document.getElementById('qiEventPanelRel');
+      if (e.start) {
+        dateEl.textContent = e.start.toLocaleDateString(locale, {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+        timeEl.textContent = e.allDay ? '' : e.start.toLocaleTimeString(locale, {
+          hour: '2-digit', minute: '2-digit', hour12: false
+        });
+        const diffDays = Math.round((e.start - new Date()) / 86400000);
+        let rel = '';
+        if (p.overdue) rel = '{% trans "Overdue" %}';
+        else if (diffDays === 0) rel = '{% trans "Today" %}';
+        else if (diffDays === 1) rel = '{% trans "Tomorrow" %}';
+        else if (diffDays === -1) rel = '{% trans "Yesterday" %}';
+        else if (diffDays > 1) rel = '{% trans "in" %} ' + diffDays + ' {% trans "days" %}';
+        else if (diffDays < -1) rel = Math.abs(diffDays) + ' {% trans "days ago" %}';
+        relEl.textContent = rel;
+        relEl.className = 'qi-evt-hero__rel' + (p.overdue ? ' is-overdue' : '');
+      } else {
+        dateEl.textContent = '—'; timeEl.textContent = ''; relEl.textContent = '';
+      }
+
+      const statusEl = document.getElementById('qiEventPanelStatus');
+      if (p.status) { statusEl.textContent = p.status; statusEl.hidden = false; }
+      else { statusEl.hidden = true; }
+
+      function setMeta(key, value, elId) {
+        const row = panelEl.querySelector('[data-key="' + key + '"]');
+        const el = document.getElementById(elId);
+        if (value) { el.textContent = value; if (row) row.hidden = false; }
+        else if (row) { row.hidden = true; }
+      }
+      setMeta('court', p.court, 'qiEventPanelCourt');
+      setMeta('stage', p.stage, 'qiEventPanelStage');
+      setMeta('priority', p.priority, 'qiEventPanelPriority');
+      setMeta('assignee', p.assignee, 'qiEventPanelAssignee');
+
+      const descWrap = document.getElementById('qiEventPanelDescWrap');
+      const descEl = document.getElementById('qiEventPanelDesc');
+      if (p.description) { descEl.textContent = p.description; descWrap.hidden = false; }
+      else { descWrap.hidden = true; }
+
+      const openBtn = document.getElementById('qiEventPanelOpen');
+      if (e.url) { openBtn.href = e.url; openBtn.style.display = ''; }
+      else { openBtn.style.display = 'none'; }
+
+      const copyBtn = document.getElementById('qiEventPanelCopy');
+      copyBtn.onclick = function() {
+        if (!e.url) return;
+        const abs = new URL(e.url, window.location.origin).href;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(abs).then(() => {
+            const span = copyBtn.querySelector('span');
+            const prev = span.textContent;
+            span.textContent = '{% trans "Copied" %}';
+            setTimeout(() => { span.textContent = prev; }, 1500);
+          });
+        }
+      };
+
+      bsPanel.show();
+    },
+    dateClick: function(info) {
+      if (!dayMenu) return;
+      const iso = info.dateStr.slice(0, 10);
+      dayMenuTitle.textContent = info.date.toLocaleDateString(locale, {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+      dayMenu.querySelectorAll('[data-qi-action]').forEach(a => {
+        const base = a.dataset.qiAction === 'task' ? taskUrl : hearingUrl;
+        a.href = base + (base.includes('?') ? '&' : '?') + 'date=' + encodeURIComponent(iso);
+      });
+      const rect = info.dayEl.getBoundingClientRect();
+      const scrollY = window.scrollY || document.documentElement.scrollTop;
+      const scrollX = window.scrollX || document.documentElement.scrollLeft;
+      dayMenu.hidden = false;
+      const menuW = dayMenu.offsetWidth;
+      const menuH = dayMenu.offsetHeight;
+      let top = rect.top + scrollY + 6;
+      let left = (direction === 'rtl')
+        ? rect.right + scrollX - menuW
+        : rect.left + scrollX;
+      if (left + menuW > scrollX + window.innerWidth - 8) {
+        left = scrollX + window.innerWidth - menuW - 8;
+      }
+      if (left < scrollX + 8) left = scrollX + 8;
+      if (top + menuH > scrollY + window.innerHeight - 8) {
+        top = rect.bottom + scrollY - menuH - 6;
+      }
+      dayMenu.style.top = top + 'px';
+      dayMenu.style.left = left + 'px';
+    }
+  });
+
+  calendar.render();
+  _calendarRef = calendar;
+  recomputeKpis();
+
+  document.getElementById('qiCalPrev').addEventListener('click', () => calendar.prev());
+  document.getElementById('qiCalNext').addEventListener('click', () => calendar.next());
+  document.getElementById('qiCalToday').addEventListener('click', () => calendar.today());
+
+  document.querySelectorAll('[data-qi-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-qi-view]').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      calendar.changeView(btn.dataset.qiView);
+    });
+  });
+
+  document.querySelectorAll('[data-qi-filter]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      filters[cb.dataset.qiFilter] = cb.checked;
+      cb.closest('.qi-chip').classList.toggle('is-off', !cb.checked);
+      calendar.refetchEvents();
+      recomputeKpis();
+    });
+  });
+
+  const jump = () => {
+    if (suppressJump) return;
+    const y = parseInt(yearSel.value, 10);
+    const m = parseInt(monthSel.value, 10) - 1;
+    calendar.gotoDate(new Date(y, m, 1));
+  };
+  monthSel.addEventListener('change', jump);
+  yearSel.addEventListener('change', jump);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, select, textarea')) return;
+    if (e.key === 't' || e.key === 'T') calendar.today();
+    else if (e.key === 'm' || e.key === 'M') calendar.changeView('dayGridMonth');
+    else if (e.key === 'w' || e.key === 'W') calendar.changeView('timeGridWeek');
+    else if (e.key === 'd' || e.key === 'D') calendar.changeView('timeGridDay');
+    else if (e.key === 'a' || e.key === 'A') calendar.changeView('listWeek');
+  });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    window.addEventListener('load', init);
+  }
+})();
+</script>
 {% endblock %}

@@ -1,0 +1,108 @@
+{% load i18n static file_filters %}
+{# Enterprise list-page shell. Renders header → KPI strip → toolbar → chips → table → pagination. #}
+<section class="ls-page px-2 px-md-3 px-lg-4 py-3">
+
+  <header class="ls-header">
+    <div class="ls-header__titles">
+      <div class="ls-breadcrumb">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <i class="bi bi-chevron-right mx-1" style="font-size:10px;"></i>
+        <span>{{ page_title|default:_('List') }}</span>
+      </div>
+      <h1 class="ls-title">
+        {{ page_title|default:_('Records') }}
+        {% if objs_count is not None %}
+          <span class="text-muted fs-6 fw-normal ms-2">({{ objs_count }})</span>
+        {% endif %}
+      </h1>
+      {% if page_subtitle %}<p class="ls-subtitle">{{ page_subtitle }}</p>{% endif %}
+    </div>
+    <div class="ls-header__actions">
+      {% if obj_create %}
+        <a href="{% url obj_create.url %}" class="ls-btn-primary">
+          <i class="bi bi-plus-lg"></i>
+          <span>{{ obj_create.name }}</span>
+        </a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% include 'includes/_ls_kpis.html' with kpis=kpis %}
+
+  {% include 'includes/_ls_toolbar.html' with filters=filter_fields columns=columns hidden_cols=hidden_cols view_key=view_key active_filters_count=active_filters_count keywords_value=keywords_value preserve_params=preserve_params %}
+
+  {% include 'includes/_ls_active_chips.html' with active_filters=active_filters %}
+
+  {% include 'includes/_ls_drawer.html' with filters=filter_fields session=session %}
+
+  {% include 'includes/_ls_table.html' with objs=objs headers=headers fields_to_show=fields_to_show hidden_cols=hidden_cols obj_view=obj_view obj_edit=obj_edit user=user %}
+
+  {% include 'includes/_pagination.html' with objs=objs filter_query=filter_query %}
+
+</section>
+
+<script type="text/javascript">
+  {% include 'js/objs_list.js' %}
+</script>
+<script type="text/javascript">
+(function () {
+  // Row click → navigate to obj_view, unless click landed on an interactive element.
+  document.querySelectorAll('#lsTable tbody tr.ls-row').forEach(function (row) {
+    row.addEventListener('click', function (e) {
+      var target = e.target;
+      if (target.closest('a, button, input, select, textarea, label, .dropdown-menu, [data-no-row-nav]')) return;
+      var href = row.getAttribute('data-href');
+      if (href) window.location.href = href;
+    });
+  });
+
+  // Density toggle (persists in localStorage per view).
+  var key = 'ls-density:{{ view_key|default:"default" }}';
+  var table = document.getElementById('lsTable');
+  var segment = document.getElementById('lsDensity');
+  function applyDensity(mode) {
+    if (!table) return;
+    table.classList.toggle('ls-table--compact', mode === 'compact');
+    if (!segment) return;
+    segment.querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-density') === mode);
+    });
+  }
+  applyDensity(localStorage.getItem(key) || 'comfortable');
+  if (segment) {
+    segment.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-density]');
+      if (!btn) return;
+      var mode = btn.getAttribute('data-density');
+      localStorage.setItem(key, mode);
+      applyDensity(mode);
+    });
+  }
+
+  // Columns form → POST then reload current page.
+  var colsForm = document.getElementById('lsColsForm');
+  if (colsForm) {
+    colsForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = new FormData(colsForm);
+      fetch(colsForm.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        credentials: 'same-origin'
+      }).then(function () { window.location.reload(); });
+    });
+  }
+
+  // Search box submits the form on Enter (default), plus debounce-submit on input.
+  var searchForm = document.getElementById('lsSearchForm');
+  var searchInput = document.getElementById('lsSearch');
+  if (searchForm && searchInput) {
+    var t;
+    searchInput.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { searchForm.submit(); }, 450);
+    });
+  }
+})();
+</script>

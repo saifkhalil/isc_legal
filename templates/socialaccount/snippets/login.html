@@ -4,8 +4,9 @@
 {% get_providers as socialaccount_providers %}
 {% if socialaccount_providers %}
     {% if not SOCIALACCOUNT_ONLY %}
-        <hr>
-        <h2 class="text-white mb-3 mt-3">{% translate "Or use a third-party" %}</h2>
+        <div class="d-flex align-items-center my-4 text-secondary small">
+            <hr class="flex-grow-1 my-0"><span class="mx-3">{% translate "or" %}</span><hr class="flex-grow-1 my-0">
+        </div>
     {% endif %}
     {% include "socialaccount/snippets/provider_list.html" with process="login" %}
     {% include "socialaccount/snippets/login_extra.html" %}

@@ -1,7 +1,7 @@
-<div
-  class="alert alert-{{ value.color }} p-1 fs-8 mb-0 fw-normal rounded-pill">
-  <span
-        class="{{ value.icon }}"
-        role="status" aria-hidden="true"></span>
+{% load i18n %}
+{% with icon=value.icon|default:"bi bi-flag-fill" %}
+<div class="alert alert-{{ value.color|default:'secondary' }} p-1 px-2 fs-8 mb-0 fw-normal rounded-pill d-inline-flex align-items-center gap-1">
+  <i class="{% if 'bi-' in icon and 'bi ' not in icon %}bi {% endif %}{{ icon }}" aria-hidden="true"></i>
   <span>{{ value.get_priority_display }}</span>
 </div>
+{% endwith %}

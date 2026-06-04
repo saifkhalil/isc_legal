@@ -1,0 +1,41 @@
+{% load i18n %}
+{% comment %}Recursive MPTT tree for the file-explorer left pane. Expects: paths (queryset), level (int), max_level (int).{% endcomment %}
+
+{% for path in paths %}
+  {% if not path.is_deleted %}
+    {% with doc_count=path.documents.count child_count=path.children.count %}
+      <li class="path-tree-row" data-tree-level="{{ level|default:0 }}">
+        <button type="button"
+                class="path-tree-item"
+                role="treeitem"
+                data-path-id="{{ path.id }}"
+                data-path-name="{{ path.name }}"
+                aria-expanded="false">
+          {% if child_count and level|default:0 < max_level|default:1 %}
+            <span class="path-tree-toggle" data-tree-toggle aria-hidden="true">
+              <i class="bi bi-chevron-right"></i>
+            </span>
+          {% else %}
+            <span class="path-tree-toggle path-tree-toggle--leaf" aria-hidden="true"></span>
+          {% endif %}
+
+          <span class="path-tree-icon" aria-hidden="true">
+            <i class="bi bi-folder-fill"></i>
+          </span>
+
+          <span class="path-tree-name" title="{{ path.name }}">{{ path.name }}</span>
+
+          {% if doc_count %}
+            <span class="path-tree-badge">{{ doc_count }}</span>
+          {% endif %}
+        </button>
+
+        {% if child_count and level|default:0 < max_level|default:1 %}
+          <ul class="path-tree-children" role="group" hidden>
+            {% include 'includes/_path_explorer_tree.html' with paths=path.children.all level=level|default:0|add:1 max_level=max_level|default:1 %}
+          </ul>
+        {% endif %}
+      </li>
+    {% endwith %}
+  {% endif %}
+{% endfor %}

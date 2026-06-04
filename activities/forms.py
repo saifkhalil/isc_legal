@@ -9,7 +9,7 @@ class TaskForm(ModelForm):
         widgets = {
             'due_date': DateInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'assign_date': DateInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
-            'assignee': Select(attrs={'class': 'form-select select2'}),
+            'assignee': SelectMultiple(attrs={'class': 'form-select select2'}),
             'shared_with': SelectMultiple(attrs={'class': 'form-select select2'}),
             'task_status': Select(attrs={'class': 'form-check', 'disabled': True}),
         }
@@ -35,7 +35,7 @@ class HearingForm(ModelForm):
         model = hearing
         widgets = {
             'hearing_date': DateInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
-            'assignee': Select(attrs={'class': 'form-select select2'}),
+            'assignee': SelectMultiple(attrs={'class': 'form-select select2'}),
             'court': Select(attrs={'class': 'form-select select2'}),
             'priority': Select(attrs={'class': 'form-select select2'}),
             'hearing_status': Select(attrs={'class': 'form-check', 'disabled': True}),

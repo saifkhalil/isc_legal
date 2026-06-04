@@ -1,5 +1,5 @@
 {% load i18n file_filters %}
-<tr class="table-row bg-white" {% if user.enable_transition %}data-aos="zoom-in" data-aos-delay="{{ forloop.counter }}00"{% endif %}>
+<tr class="table-row bg-white" {% if user.enable_transition %}data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}0" data-aos-duration="400"{% endif %}>
     <td class="p-4">
     <button data-bs-toggle="collapse" data-bs-target="#parent_case_{{ obj.id }}" aria-expanded="false"
             aria-controls="parent_case_{{ obj.id }}" style="cursor: pointer" class="fs-6 bg-transparent"><i class="{% if obj.child %}fa fa-plus-circle icon-transition text-warning{% endif %}"

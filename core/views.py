@@ -44,7 +44,7 @@ from accounts.models import User
 from activities.models import task, hearing
 from cases.models import LitigationCases, Folder, AdministrativeInvestigation, Notation
 from cases.permissions import Manager_SuperUser
-from cases.utils import Calendar
+from cases.utils import Calendar, get_calendar_events, get_calendar_kpis
 from contract.models import Contract
 from core.classes import StandardResultsSetPagination
 from core.models import comments, replies, priorities, contracts, documents, Status, Path, Notification
@@ -136,21 +136,42 @@ def get_date(month,year):
 def myhome(request):
     month = request.GET.get('month', None)
     year = request.GET.get('year', None)
-    d = get_date(month,year)
-    pre_month = prev_month(d)
-    nex_month = next_month(d)
-    cal = Calendar(d.year, d.month)
-    html_cal = cal.formatmonth(withyear=True)
+    d = get_date(month, year)
+    kpis = get_calendar_kpis(d.year, d.month)
     context = {
-        'calendar': mark_safe(html_cal),
-        'prev_month': pre_month,
-        'next_month': nex_month,
-        'selected_year':d.year,
-        'selected_month':d.month,
-        'years':years_list(),
-        'months':month_list(),
+        'selected_year': d.year,
+        'selected_month': d.month,
+        'years': years_list(),
+        'months': month_list(),
+        'kpis': kpis,
+        'initial_date': d.strftime('%Y-%m-%d'),
     }
     return render(request, 'index.html', context=context)
+
+
+@never_cache
+@login_required
+def calendar_events_view(request):
+    """JSON endpoint consumed by FullCalendar. Accepts `start` / `end` ISO params."""
+    from django.utils.dateparse import parse_datetime, parse_date
+
+    raw_start = request.GET.get('start')
+    raw_end = request.GET.get('end')
+    start = parse_datetime(raw_start or '') or parse_date(raw_start or '')
+    end = parse_datetime(raw_end or '') or parse_date(raw_end or '')
+    if not start or not end:
+        today = timezone.localdate()
+        start = datetime.combine(today.replace(day=1), datetime.min.time())
+        end = start + timedelta(days=42)
+    if isinstance(start, date) and not isinstance(start, datetime):
+        start = datetime.combine(start, datetime.min.time())
+    if isinstance(end, date) and not isinstance(end, datetime):
+        end = datetime.combine(end, datetime.min.time())
+    if timezone.is_naive(start):
+        start = timezone.make_aware(start, timezone.get_current_timezone())
+    if timezone.is_naive(end):
+        end = timezone.make_aware(end, timezone.get_current_timezone())
+    return JsonResponse(get_calendar_events(start, end), safe=False)
 
 
 @login_required
@@ -203,6 +224,26 @@ def set_grid_view(request):
             request.user.save()
             return JsonResponse({'status': 'success', 'view': is_grid})
     return JsonResponse({'status': 'error'}, status=400)
+
+
+@login_required
+def set_list_columns(request):
+    """Persist per-view hidden column preferences in the session."""
+    if request.method == "POST":
+        view_key = request.POST.get("view_key") or ""
+        visible = set(request.POST.getlist("visible"))
+        all_cols = request.POST.getlist("all") if "all" in request.POST else None
+        prefs = request.session.get("list_columns", {}) or {}
+        if all_cols is not None:
+            hidden = [c for c in all_cols if c not in visible]
+        else:
+            hidden = prefs.get(view_key, [])
+            hidden = [c for c in hidden if c not in visible]
+        prefs[view_key] = hidden
+        request.session["list_columns"] = prefs
+        request.session.modified = True
+        return JsonResponse({"status": "success", "hidden": hidden})
+    return JsonResponse({"status": "error"}, status=400)
 
 @login_required
 def set_language(request):
@@ -1357,6 +1398,7 @@ def Paths_list(request):
         'objs_count': objs_count,
         'page_range': page_range,
         'session': json.dumps(session_info),
+        'keywords': keywords or '',
         'filter_fields': filter_fields,
         'filter_query': filter_query,  # New variable for pagination links.
     }
@@ -1390,6 +1432,88 @@ def delete_path(request, path_id=None):
     instance.modified_at = timezone.now()
     instance.save()
     return JsonResponse({'success': True, 'message': _('Path has been deleted successfully.')}, status=200)
+
+
+def path_detail_panel(request, path_id=None):
+    """Return an HTML partial describing a single Path (used by the file
+    explorer redesign on the paths page). Requires an authenticated user."""
+    path = get_object_or_404(Path, pk=path_id, is_deleted=False)
+    user = request.user
+
+    # Linked entity (only one of these will resolve)
+    linked = None
+    case_qs = path.cases.all()
+    if case_qs.exists():
+        c = case_qs.first()
+        linked = {
+            'kind': 'case',
+            'label': _('Case'),
+            'icon': 'bi-briefcase',
+            'name': c.name,
+            'url': '',
+            'detail_url_name': 'case_view',
+            'detail_id': c.id,
+        }
+    if not linked:
+        admins_qs = path.AdministrativeInvestigations.all()
+        if admins_qs.exists():
+            a = admins_qs.first()
+            linked = {
+                'kind': 'admin',
+                'label': _('Administrative Investigation'),
+                'icon': 'fa-eercast',
+                'name': a.subject,
+                'detail_url_name': 'administrative_investigation_view',
+                'detail_id': a.id,
+            }
+    if not linked:
+        notation_qs = path.notations.all()
+        if notation_qs.exists():
+            n = notation_qs.first()
+            linked = {
+                'kind': 'notation',
+                'label': _('Notation'),
+                'icon': 'bi-pen',
+                'name': n.subject,
+                'detail_url_name': 'notation_view',
+                'detail_id': n.id,
+            }
+    if not linked:
+        contract_qs = path.contracts.all()
+        if contract_qs.exists():
+            ct = contract_qs.first()
+            linked = {
+                'kind': 'contract',
+                'label': _('Contract'),
+                'icon': 'fa-file-text-o',
+                'name': ct.name,
+                'detail_url_name': 'contract_view',
+                'detail_id': ct.id,
+            }
+
+    # Ancestors (excluding the path itself) for breadcrumb
+    try:
+        ancestors = list(path.get_ancestors())
+    except Exception:
+        ancestors = []
+
+    children = path.children.filter(is_deleted=False).order_by('name')
+    docs = path.documents.filter(is_deleted=False).order_by('-created_at')
+
+    can_delete = bool(user.is_manager or user.is_superuser)
+    can_upload = True
+
+    context = {
+        'path': path,
+        'ancestors': ancestors,
+        'children': children,
+        'docs': docs,
+        'linked': linked,
+        'can_delete': can_delete,
+        'can_upload': can_upload,
+    }
+    return render(request, 'includes/_path_detail_panel.html', context)
+
 
 @require_POST
 def delete_document(request, doc_id=None):

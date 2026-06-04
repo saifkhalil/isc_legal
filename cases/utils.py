@@ -1,11 +1,141 @@
 from calendar import HTMLCalendar
+from datetime import date, datetime, time, timedelta
+
 from django.urls import reverse
-from django.shortcuts import redirect
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from activities.models import hearing,task
+
+from activities.models import hearing, task
 from .models import LitigationCases
 from urllib.parse import urlencode
-from datetime import date
+
+
+def get_calendar_events(start, end):
+    """Return FullCalendar-compatible event dicts for the given datetime range.
+
+    `start` and `end` are timezone-aware datetimes (inclusive start, exclusive end).
+    """
+    end_date = end.date() if hasattr(end, "date") else end
+    start_date = start.date() if hasattr(start, "date") else start
+    today = timezone.localdate()
+    events = []
+
+    cases_qs = (
+        LitigationCases.objects
+        .filter(start_time__gte=start, start_time__lt=end)
+        .select_related("court", "Stage", "priority", "assignee", "case_status")
+    )
+    for c in cases_qs:
+        events.append({
+            "id": f"case-{c.id}",
+            "title": c.name or "—",
+            "start": c.start_time.isoformat(),
+            "allDay": False,
+            "url": c.get_html_url,
+            "extendedProps": {
+                "type": "case",
+                "typeLabel": str(_("Case")),
+                "icon": "bi-briefcase",
+                "court": str(c.court) if c.court_id else "",
+                "stage": str(c.Stage) if c.Stage_id else "",
+                "status": str(c.case_status) if c.case_status_id else "",
+                "priority": str(c.priority) if c.priority_id else "",
+                "assignee": str(c.assignee) if c.assignee_id else "",
+                "reference": c.internal_ref_number or "",
+                "description": (c.description or "")[:280],
+            },
+            "classNames": ["qi-evt", "qi-evt--case"],
+        })
+
+    hearings_qs = (
+        hearing.objects
+        .filter(hearing_date__gte=start, hearing_date__lt=end, latest=True)
+        .select_related("court", "hearing_status", "priority")
+        .prefetch_related("assignee")
+    )
+    for h in hearings_qs:
+        assignees = ", ".join(str(u) for u in h.assignee.all()[:3])
+        events.append({
+            "id": f"hearing-{h.id}",
+            "title": h.name or "—",
+            "start": h.hearing_date.isoformat(),
+            "allDay": False,
+            "url": h.get_html_url,
+            "extendedProps": {
+                "type": "hearing",
+                "typeLabel": str(_("Hearing")),
+                "icon": "fa-gavel",
+                "court": str(h.court) if h.court_id else "",
+                "status": str(h.hearing_status) if h.hearing_status_id else "",
+                "priority": str(h.priority) if h.priority_id else "",
+                "assignee": assignees,
+                "reference": f"#{h.id}",
+                "description": (h.comments_by_lawyer or "")[:280],
+            },
+            "classNames": ["qi-evt", "qi-evt--hearing"],
+        })
+
+    tasks_qs = (
+        task.objects
+        .filter(due_date__gte=start_date, due_date__lt=end_date, is_deleted=False)
+        .select_related("task_status")
+        .prefetch_related("assignee")
+    )
+    for t in tasks_qs:
+        is_overdue = bool(t.due_date and t.due_date < today)
+        classes = ["qi-evt", "qi-evt--task"]
+        if is_overdue:
+            classes.append("qi-evt--overdue")
+        assignees = ", ".join(str(u) for u in t.assignee.all()[:3])
+        events.append({
+            "id": f"task-{t.id}",
+            "title": t.title,
+            "start": t.due_date.isoformat(),
+            "allDay": True,
+            "url": t.get_html_url,
+            "extendedProps": {
+                "type": "task",
+                "typeLabel": str(_("Task")),
+                "icon": "bi-list-task",
+                "court": "",
+                "status": str(t.task_status) if t.task_status_id else "",
+                "priority": "",
+                "assignee": assignees,
+                "reference": f"#{t.id}",
+                "description": (t.description or "")[:280],
+                "overdue": is_overdue,
+            },
+            "classNames": classes,
+        })
+
+    return events
+
+
+def get_calendar_kpis(year, month):
+    """Counts for the KPI strip on the calendar home page."""
+    today = timezone.localdate()
+    month_start = date(year, month, 1)
+    if month == 12:
+        next_month_start = date(year + 1, 1, 1)
+    else:
+        next_month_start = date(year, month + 1, 1)
+
+    return {
+        "cases": LitigationCases.objects.filter(
+            start_time__year=year, start_time__month=month
+        ).count(),
+        "hearings": hearing.objects.filter(
+            hearing_date__year=year, hearing_date__month=month, latest=True
+        ).count(),
+        "tasks": task.objects.filter(
+            due_date__gte=month_start, due_date__lt=next_month_start, is_deleted=False
+        ).count(),
+        "overdue": task.objects.filter(
+            due_date__lt=today, is_deleted=False
+        ).exclude(task_status__status__iexact="done")
+         .exclude(task_status__status__iexact="closed")
+         .exclude(task_status__status__iexact="resolved").count(),
+    }
 
 
 class Calendar(HTMLCalendar):

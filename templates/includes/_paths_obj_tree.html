@@ -1,0 +1,137 @@
+{% load i18n file_filters static %}
+{% comment %}
+Folder tree for Path sub-object. Recursive via {% include 'self' %}.
+Required ctx: paths (queryset of Path), user, csrf_token (page-level), obj_id (optional)
+Optional ctx: depth (default 0)
+{% endcomment %}
+
+{% if paths %}
+<ul class="so-tree {% if depth %}so-tree--nested{% endif %}" {% if not depth %}data-so-tree-root{% endif %}>
+  {% for path in paths %}
+    {% if not path.is_deleted %}
+      {% with doc_count=path.documents.all|length subs=path.children.all %}
+      <li class="so-tree__node" data-path-node>
+        <div class="so-tree__row {% if doc_count == 0 and not subs %}is-empty{% endif %}">
+          <button type="button" class="so-tree__toggle"
+                  aria-expanded="false"
+                  data-so-tree-toggle="{{ path.id }}"
+                  {% if doc_count == 0 and not subs %}disabled aria-disabled="true"{% endif %}
+                  aria-label="{% trans 'Toggle' %}">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+
+          <span class="so-tree__folder {% if doc_count > 0 %}so-tree__folder--full{% endif %}"
+                aria-hidden="true">
+            <i class="bi bi-folder-fill so-tree__folder-closed"></i>
+            <i class="bi bi-folder2-open so-tree__folder-open"></i>
+          </span>
+
+          <div class="so-tree__name"
+               {% if path.name|length > 32 %}data-bs-toggle="tooltip" data-bs-placement="top" title="{{ path.name }}"{% endif %}>
+            {{ path.name|truncatechars:36 }}
+          </div>
+
+          <div class="so-tree__meta">
+            {% if subs %}
+              <span class="so-tree__chip so-tree__chip--folders" title="{% trans 'Subfolders' %}">
+                <i class="bi bi-diagram-2"></i>{{ subs|length }}
+              </span>
+            {% endif %}
+            <span class="so-tree__chip {% if doc_count > 0 %}so-tree__chip--docs{% endif %}"
+                  title="{% trans 'Document Count' %}">
+              <i class="bi bi-file-earmark-text"></i>{{ doc_count }}
+            </span>
+          </div>
+
+          <div class="so-tree__actions">
+            <button type="button" class="so-tree__act so-tree__act--primary"
+                    data-path-id="{{ path.id }}" id="upload-files"
+                    title="{% trans 'Upload Documents' %}" aria-label="{% trans 'Upload Documents' %}">
+              <i class="bi bi-cloud-arrow-up-fill"></i>
+            </button>
+            {% if user.is_manager or user.is_superuser %}
+              <button type="button" class="so-tree__act so-tree__act--danger delete-path"
+                      data-path-id="{{ path.id }}"
+                      title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}">
+                <i class="bi bi-trash3"></i>
+              </button>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if subs or doc_count %}
+          <div class="so-tree__body" id="so_tree_body_{{ path.id }}" hidden>
+            {% if subs %}
+              {% include 'includes/_paths_obj_tree.html' with paths=subs depth=depth|add:1 obj_id=obj_id %}
+            {% endif %}
+            {% with docs=path|preferred_documents %}
+              {% if docs %}
+                {% if user.is_grid %}
+                  <div class="so-tree__docs so-tree__docs--grid">
+                    {% for doc in docs %}
+                      {% if not doc.is_deleted %}
+                        <a class="so-tree__tile" href="{{ doc.attachment.url }}" target="_blank"
+                           {% if doc.first_image %}data-bs-toggle="tooltip" data-bs-html="true"
+                           title="<img src='{{ doc.first_image.url }}' style='max-width:300px;max-height:300px'>"{% endif %}>
+                          <div class="so-tree__tile-thumb">
+                            {% if doc.first_image %}
+                              <img src="{{ doc.first_image.url }}" alt="{{ doc.name }}">
+                            {% else %}
+                              <i class="bi {{ doc.attachment.url|file_icon }}"></i>
+                            {% endif %}
+                          </div>
+                          <div class="so-tree__tile-name">{{ doc.name|truncatechars:18 }}</div>
+                          <div class="so-tree__tile-date">{{ doc.created_at|date:"Y-m-d" }}</div>
+                          {% if user.is_manager or user.is_superuser %}
+                            <button type="button" class="so-tree__tile-del delete-task"
+                                    data-task-id="{{ doc.id }}"
+                                    onclick="event.preventDefault();event.stopPropagation();"
+                                    title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}">
+                              <i class="bi bi-x"></i>
+                            </button>
+                          {% endif %}
+                        </a>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  <ul class="so-tree__docs so-tree__docs--list">
+                    {% for doc in docs %}
+                      {% if not doc.is_deleted %}
+                        <li class="so-tree__doc">
+                          <a class="so-tree__doc-main" href="{{ doc.attachment.url }}" target="_blank"
+                             data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true"
+                             title="{{ doc.name }}{% if doc.first_image %}<br><img src='{{ doc.first_image.url }}' class='img-thumbnail'>{% endif %}">
+                            <span class="so-tree__doc-icon"><i class="bi {{ doc.attachment.url|file_icon }}"></i></span>
+                            <span class="so-tree__doc-name">{{ doc.name|truncatechars:48 }}</span>
+                          </a>
+                          <span class="so-tree__doc-date">{{ doc.created_at|date:"Y-m-d" }}</span>
+                          {% if user.is_manager or user.is_superuser %}
+                            <button type="button" class="so-tree__act so-tree__act--danger delete-task"
+                                    data-task-id="{{ doc.id }}"
+                                    title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}">
+                              <i class="bi bi-trash3"></i>
+                            </button>
+                          {% endif %}
+                        </li>
+                      {% endif %}
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              {% endif %}
+            {% endwith %}
+          </div>
+        {% endif %}
+      </li>
+      {% endwith %}
+    {% endif %}
+  {% endfor %}
+</ul>
+{% else %}
+  {% if not depth %}
+    <div class="so-empty">
+      <i class="bi bi-folder2-open"></i>
+      <span class="so-empty__label">{% trans 'No data available in table' %}</span>
+    </div>
+  {% endif %}
+{% endif %}

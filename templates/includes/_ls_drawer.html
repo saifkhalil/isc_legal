@@ -1,0 +1,60 @@
+{% load i18n static %}
+{# Off-canvas advanced filters. Mirrors automatically in RTL via -end. #}
+<div class="offcanvas offcanvas-end ls-drawer" tabindex="-1" id="lsFilterDrawer"
+     aria-labelledby="lsFilterDrawerLabel">
+  <div class="offcanvas-header">
+    <div>
+      <h5 class="offcanvas-title" id="lsFilterDrawerLabel">
+        <i class="bi bi-funnel-fill text-primary me-1"></i> {% trans 'Filter' %}
+      </h5>
+      <div class="small text-muted">{% trans 'Refine the list with advanced filters.' %}</div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{% trans 'Close' %}"></button>
+  </div>
+
+  <form method="GET" id="lsFilterForm">
+    <div class="offcanvas-body">
+      {% for field in filters %}
+        <div class="ls-field">
+          {% if field.type == "text" %}
+            <label for="ls_{{ field.name }}" class="form-label">{{ field.label }}</label>
+            <input type="text" class="form-control"
+                   id="ls_{{ field.name }}" name="{{ field.name }}"
+                   value="{{ field.value|default:'' }}"
+                   placeholder="{{ field.label }}">
+          {% elif field.type == "select" %}
+            <label for="ls_{{ field.name }}" class="form-label">{{ field.label }}</label>
+            <select class="form-select" id="ls_{{ field.name }}" name="{{ field.name }}">
+              <option value="0">{% trans 'All' %}</option>
+              {% for option in field.options %}
+                <option value="{{ option.id }}"
+                  {% if option.id|stringformat:"s" == field.value|stringformat:"s" %}selected{% endif %}>
+                  {{ option.name }}
+                </option>
+              {% endfor %}
+            </select>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="ls-field">
+        <label for="ls_number_of_records" class="form-label">{% trans 'Rows per page' %}</label>
+        <select class="form-select" id="ls_number_of_records" name="number_of_records">
+          <option value="10"  {% if session.number_of_records == 10 %}selected{% endif %}>10</option>
+          <option value="25"  {% if session.number_of_records == 25 %}selected{% endif %}>25</option>
+          <option value="50"  {% if session.number_of_records == 50 %}selected{% endif %}>50</option>
+          <option value="100" {% if session.number_of_records == 100 %}selected{% endif %}>100</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="offcanvas-footer">
+      <button type="submit" name="clear" value="clear" class="ls-btn-ghost">
+        <i class="bi bi-x-circle"></i> {% trans 'Clear' %}
+      </button>
+      <button type="submit" name="search" value="search" class="ls-btn-primary">
+        <i class="bi bi-check2-circle"></i> {% trans 'Apply filters' %}
+      </button>
+    </div>
+  </form>
+</div>

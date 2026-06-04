@@ -23,6 +23,7 @@ class BaseModel(models.Model):
     # Apply the custom manager to all child models
     objects = DefaultManager()
     all_objects = models.Manager()  # Keep default manager to access all records
+    is_deleted = models.BooleanField(default=False, verbose_name=_("Is Deleted"))
 
     class Meta:
         abstract = True  # Ensures this model is not created in the database

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static i18n humanize %}
+
+{% block page_title %}{% trans 'Reports' %}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/reports.css' %}">
+<section class="rp-page" data-role="{{ active_role }}">
+  <header class="rp-header">
+    <div class="rp-header__left">
+      <h2 class="rp-header__title">{% block rp_title %}{% trans 'Reports' %}{% endblock %}</h2>
+      <p class="rp-header__sub">{% block rp_sub %}{% endblock %}</p>
+    </div>
+    <nav class="rp-tabs" aria-label="{% trans 'Report views' %}">
+      <a href="{% url 'reports_lawyer' %}" class="rp-tab {% if active_role == 'lawyer' %}is-active{% endif %}">
+        <i class="bi bi-person-badge"></i>{% trans 'My day' %}
+      </a>
+      {% if role == 'manager' or role == 'executive' %}
+      <a href="{% url 'reports_manager' %}" class="rp-tab {% if active_role == 'manager' %}is-active{% endif %}">
+        <i class="bi bi-people"></i>{% trans 'Team' %}
+      </a>
+      {% endif %}
+      {% if role == 'executive' %}
+      <a href="{% url 'reports_executive' %}" class="rp-tab {% if active_role == 'executive' %}is-active{% endif %}">
+        <i class="bi bi-graph-up-arrow"></i>{% trans 'Executive' %}
+      </a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% block rp_filters %}{% endblock %}
+
+  <div class="rp-tiles">
+    {% for t in data.tiles %}
+    <article class="rp-tile rp-tile--{{ t.tone|default:'neutral' }}">
+      <div class="rp-tile__icon"><i class="bi {{ t.icon }}"></i></div>
+      <div class="rp-tile__body">
+        <div class="rp-tile__value">{{ t.value }}</div>
+        <div class="rp-tile__label">{{ t.label }}</div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  {% block rp_body %}{% endblock %}
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  // Shared chart defaults aligned with QI tokens.
+  if (window.Chart) {
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
+    Chart.defaults.color = getComputedStyle(document.body).getPropertyValue('--bs-body-color').trim() || '#0f172a';
+    Chart.defaults.plugins.legend.labels.boxWidth = 12;
+    Chart.defaults.plugins.legend.position = 'bottom';
+  }
+</script>
+{% block rp_scripts %}{% endblock %}
+{% endblock %}

@@ -1,8 +1,14 @@
 {% load i18n %}
-<form action="{% url 'set_animation' %}" method="post" class="d-flex">
+<form action="{% url 'set_animation' %}" method="post" class="d-inline-flex">
   {% csrf_token %}
-  <div class="form-check form-switch">
-  <input class="form-check-input" type="checkbox" role="switch" id="animation" name="animation" onchange="this.form.submit()" {% if user.enable_transition %}checked{% endif %}>
-  <label class="form-check-label" for="animation"></label>
-</div>
+  <div class="profile-segmented" role="radiogroup" aria-label="{% trans 'Animations' %}">
+    <label class="profile-seg-option{% if user.enable_transition %} active{% endif %}">
+      <input type="radio" name="animation" value="on"{% if user.enable_transition %} checked{% endif %} onchange="this.form.submit()">
+      <span><i class="bi bi-stars" aria-hidden="true"></i>{% trans 'On' %}</span>
+    </label>
+    <label class="profile-seg-option{% if not user.enable_transition %} active{% endif %}">
+      <input type="radio" name="animation" value="off"{% if not user.enable_transition %} checked{% endif %} onchange="this.form.submit()">
+      <span><i class="bi bi-slash-circle" aria-hidden="true"></i>{% trans 'Off' %}</span>
+    </label>
+  </div>
 </form>

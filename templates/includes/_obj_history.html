@@ -2,108 +2,122 @@
 {% load static %}
 {% load file_filters %}
 {% load humanize %}
-<div class="modal fade modal-lg" id="ObjHistory" tabindex="-1" aria-labelledby="ObjHistory" aria-hidden="true">
-  <div class="modal-dialog">
+
+<div class="modal fade" id="ObjHistory" tabindex="-1" aria-labelledby="ObjHistoryLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="ObjHistory">{% trans 'History' %}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div class="row">
-          <div class="panel-inner-container text-sm flex justify-between items-center flex-col gap-5 sm:flex-row sm:gap-0 text-right">
-            <div class="created-info flex justify-center flex-col gap-3">
-              <div>
-                <span>{% trans 'Created by' %}: </span>
-                <span class="mx-2 fw-bold">{% include 'includes/_user_with_photo.html' with value=obj.created_by %}</span>
-              </div>
-              <div>
-                <span>{% trans 'Created at' %}: </span>
-                <span class="mx-2 fw-bold">{{ obj.created_at|date:"Y-m-d h:i a" }}</span>
+      <div class="obj-hist" data-obj-hist>
+
+        {# ---------- Hero ---------- #}
+        <div class="obj-hist__hero">
+          <button type="button" class="obj-hist__close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}">
+            <i class="bi bi-x-lg"></i>
+          </button>
+          <div class="obj-hist__eyebrow">
+            <i class="bi bi-shield-check"></i> {% trans 'Audit trail' %}
+          </div>
+          <h2 class="obj-hist__title" id="ObjHistoryLabel">
+            <i class="bi bi-clock-history"></i> {% trans 'History' %}
+          </h2>
+          <div class="obj-hist__subtitle">{% trans 'sorted from newest to oldest' %}</div>
+
+          <div class="obj-hist__people">
+            <div class="obj-hist__person">
+              <div class="obj-hist__person-icon"><i class="bi bi-plus-circle"></i></div>
+              <div class="obj-hist__person-body">
+                <div class="obj-hist__person-label">{% trans 'Created by' %}</div>
+                <div class="obj-hist__person-value">
+                  {% include 'includes/_user_with_photo.html' with value=obj.created_by %}
+                </div>
+                <div class="obj-hist__person-time">{{ obj.created_at|date:'Y-m-d h:i a' }}</div>
               </div>
             </div>
-            <div class="created-info flex justify-center flex-col gap-3">
-              <div>
-                <span>{% trans 'Modified by' %}: </span>
-                <span class="mx-2 fw-bold">{% include 'includes/_user_with_photo.html' with value=obj.modified_by %}</span>
-              </div>
-              <div>
-                <span>{% trans 'Modified at' %}: </span>
-                <span class="mx-2 fw-bold">{{ obj.modified_at|date:"Y-m-d h:i a" }}</span>
+            <div class="obj-hist__person">
+              <div class="obj-hist__person-icon"><i class="bi bi-pencil"></i></div>
+              <div class="obj-hist__person-body">
+                <div class="obj-hist__person-label">{% trans 'Last modified by' %}</div>
+                <div class="obj-hist__person-value">
+                  {% if obj.modified_by %}
+                    {% include 'includes/_user_with_photo.html' with value=obj.modified_by %}
+                  {% else %}
+                    <span style="opacity:.7">—</span>
+                  {% endif %}
+                </div>
+                <div class="obj-hist__person-time">
+                  {% if obj.modified_at %}{{ obj.modified_at|date:'Y-m-d h:i a' }}{% else %}—{% endif %}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-      <hr>
-      <div class="row p-3">
-        <p class="pb-3"><strong>{% trans 'History List' %}</strong> <span>({% trans 'sorted from newest to oldest' %})</span></p>
-        <div class="edits-list overflow-auto develop-scroll" style="height: 50vh;">
-          {% for log in logs %}
-          <div data-show="true" class="alert alert-secondary alert-no-icon" role="alert" style="margin-bottom: 10px;">
-            <div class="alert-content"><div class="alert-message">
-              <div class="w-full">
-                <div class="breif">
-                <div class="flex items-start justify-between">
-                  <div class="flex items-center gap-1 flex-wrap" style="flex: 5 1 0%;">
-                    <span>{{ log.get_action_display }}</span>
-                    <span class="font-bold fw-bold">{% include 'includes/_user_with_photo.html' with value=log.actor %}</span>
-                  {% if log.action != 0 %}
-                      <span>{% if log.changes|length > 1 %}{% trans 'fields' %}{% else %}{% trans 'field' %}{% endif %}</span>
-                      <span>
-                      {% for change in log.changes %}
-                        {% with field_translations|dict_get:change as translated_name %}
-                        {{ translated_name|default:change }}
-                        {% endwith %}
-                      {% endfor %}
-                    <button data-bs-toggle="collapse" class="underline cursor-pointer text-xs text-green-600 bg-transparent" data-bs-target="#log_{{ log.id }}" aria-expanded="false" aria-controls="log_{{ log.id }}" style="cursor: pointer;">{% trans 'See more' %}</button>
-                  {% else %}
-                    <span>{% trans 'Litigation Case' %}</span>
-                    <button data-bs-toggle="collapse" class="underline cursor-pointer text-xs text-green-600 bg-transparent" data-bs-target="#log_{{ log.id }}" aria-expanded="false" aria-controls="log_{{ log.id }}" style="cursor: pointer;">{% trans 'See more' %}</button>
-                  {% endif %}
-                  </div>
-                  <div class="text-qibackground text-xs text-right" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ log.timestamp|date:"Y-m-d h:i:s a" }}">{{ log.timestamp|naturaltime }}</div>
-                </div>
-              </div>
-              </div>
-            <div class="row">
-                  <ul class="collapse" id="log_{{ log.id }}" >
-                  {% for field, value in log.changes_dict.items %}
-                    {% if field not in 'id,start_time,event,is_deleted,created_at' %}
-                   <li>
-                      <span>
-                        {% with field_translations|dict_get:field as translated_name %}
-                        <i class="bi bi-dot"></i> {{ translated_name|default:field }} :
-                        {% endwith %}
-                         {% if log.action != 0 %}
-                        {% if value.type == 'm2m' %}
-                          <strong>{{ value.objects|join:" " }}</strong>
-                        {% else %}
-                          {% trans 'from' %}
-                          {% for val in value %}
-                            {% if val != 'None' %}
-                              <strong>{{ val }}</strong>
-                            {% else %}
-                              <strong>" "</strong>
-                            {% endif %}
-                            {% if not forloop.last %} {% trans 'to' %} {% endif %}
-                          {% endfor %}
-                        {% endif %}
-                          {% else %}
-                           <span><strong>{{ value|last }}</strong></span>
-                      {% endif %}
-                      </span>
-                    </li>
-                    {% endif %}
-                      {% endfor %}
-                  </ul>
-                  </div>
-            </div>
-            </div>
+
+        {# ---------- Toolbar ---------- #}
+        <div class="obj-hist__toolbar">
+          <div class="obj-hist__search">
+            <i class="bi bi-search"></i>
+            <input type="text" placeholder="{% trans 'Filter by actor, action, or field…' %}"
+                   data-obj-hist-search>
           </div>
-        {% endfor %}
+          <div class="obj-hist__stats">
+            <i class="bi bi-stack"></i>
+            <strong data-obj-hist-count>{{ logs|length }}</strong>
+            <span>{% trans 'entries' %}</span>
+          </div>
+        </div>
+
+        {# ---------- Timeline ---------- #}
+        <div class="obj-hist__body">
+          {% if logs %}
+            <ol class="obj-hist__timeline">
+              {% for log in logs %}
+                {% if log.action == 0 %}
+                  {% with action_class='create' action_icon='bi-plus-circle-fill' %}
+                  {% include 'includes/_obj_history_entry.html' with log=log action_class=action_class action_icon=action_icon %}
+                  {% endwith %}
+                {% elif log.action == 2 %}
+                  {% with action_class='delete' action_icon='bi-trash-fill' %}
+                  {% include 'includes/_obj_history_entry.html' with log=log action_class=action_class action_icon=action_icon %}
+                  {% endwith %}
+                {% else %}
+                  {% with action_class='update' action_icon='bi-pencil-fill' %}
+                  {% include 'includes/_obj_history_entry.html' with log=log action_class=action_class action_icon=action_icon %}
+                  {% endwith %}
+                {% endif %}
+              {% endfor %}
+            </ol>
+          {% else %}
+            <div class="obj-hist__empty">
+              <i class="bi bi-clock-history"></i>
+              <span>{% trans 'No history yet' %}</span>
+            </div>
+          {% endif %}
+        </div>
+
       </div>
     </div>
   </div>
 </div>
-</div>
+
+<script>
+(function () {
+  var root = document.querySelector('[data-obj-hist]');
+  if (!root) return;
+  var input = root.querySelector('[data-obj-hist-search]');
+  var counter = root.querySelector('[data-obj-hist-count]');
+  var entries = root.querySelectorAll('.obj-hist__entry');
+  if (!input || !entries.length) return;
+  var total = entries.length;
+
+  input.addEventListener('input', function () {
+    var q = (input.value || '').toLowerCase().trim();
+    var shown = 0;
+    entries.forEach(function (el) {
+      var hay = (el.dataset.objHistText || '').toLowerCase();
+      var match = !q || hay.indexOf(q) !== -1;
+      el.classList.toggle('is-hidden', !match);
+      if (match) shown++;
+    });
+    if (counter) counter.textContent = q ? (shown + ' / ' + total) : total;
+  });
+})();
+</script>

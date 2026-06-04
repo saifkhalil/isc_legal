@@ -1,29 +1,47 @@
 {% load i18n %}
 {% load static %}
-<div class="row mx-0" {% if user.enable_transition %} data-aos="zoom-in-right" data-aos-delay="300" {% endif %}>
-<div class="card shadow-sm p-3 mb-3">
-          <p class="pb-3"><i class="bi bi-card-checklist"></i> {% trans 'Tasks' %}</p>
-    <table class="table {% if tasks|length > 0 %} table-hover {% endif %} shadow-sm" {% if user.enable_transition %} data-aos="zoom-in" {% endif %}>
-    <thead {% if user.enable_transition %} data-aos="zoom-in" {% endif %}>
-        <tr class="bg-gray-100">
-          <td class="pt-3 pb-3 text-bold">{% trans 'Sequence' %}</td>
-          <td class="pt-3 pb-3 text-bold">{% trans 'Subject' %}</td>
-          <td class="pt-3 pb-3 text-bold">{% trans 'Created At' %}</td>
-        </tr>
-    </thead>
-       <tbody>
-    {% for task in tasks  %}
-              <tr {% if user.enable_transition %} data-aos="zoom-in" data-aos-delay="{{ forloop.counter }}00" {% endif %}>
-              <td class="pt-2 pb-2">{{ forloop.counter }}</td>
-                <td class="pt-2 pb-2"><a href="{% url 'task_view' task.id %}" target="_blank">{{ task.title }}</a></td>
-              <td class="pt-2 pb-2">{{ task.created_at|date:"Y-m-d" }}</td>
-              </tr>
-      {% empty %}
-        <tr class="bg-white">
-        <td class="p-3 text-center" colspan="13"><i class="bi bi-inbox-fill"></i> {% trans 'No data available in table' %}</td>
-        </tr>
-       {% endfor %}
-       </tbody>
-    </table>
-     </div>
+
+<div class="so-section">
+  <div class="so-section__head">
+    <h3 class="so-section__title">
+      <i class="bi bi-list-check"></i>
+      {% trans 'Tasks' %}
+    </h3>
+    <span class="so-section__count">{{ tasks|length|default:0 }}</span>
+  </div>
+  <div class="so-section__body so-section__body--flush">
+    <div class="so-table-wrap">
+      <table class="so-table">
+        <thead>
+          <tr>
+            <th style="width:48px;">#</th>
+            <th>{% trans 'Subject' %}</th>
+            <th style="width:140px;">{% trans 'Created At' %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in tasks %}
+            <tr>
+              <td><span class="so-table__seq">{{ forloop.counter }}</span></td>
+              <td>
+                <a class="so-table__link" href="{% url 'task_view' task.id %}" target="_blank">
+                  {{ task.title }}
+                </a>
+              </td>
+              <td class="so-table__date">{{ task.created_at|date:'Y-m-d' }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="3">
+                <div class="so-empty">
+                  <i class="bi bi-inbox"></i>
+                  <span class="so-empty__label">{% trans 'No data available in table' %}</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>

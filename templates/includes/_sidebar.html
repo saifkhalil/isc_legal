@@ -1,0 +1,136 @@
+{% load static i18n %}
+{% if user.is_authenticated %}
+{% with url_name=request.resolver_match.url_name %}
+<aside id="appSidebar"
+       class="app-sidebar offcanvas-xl offcanvas-start"
+       tabindex="-1" aria-label="{% trans 'Primary' %}">
+
+  {# Brand #}
+  <div class="app-sidebar-brand">
+    <a class="d-flex align-items-center gap-2 text-decoration-none" href="{% url 'home' %}">
+      <img src="{% static 'images/qilogo.svg' %}" width="32" height="32" alt="">
+      <span class="brand-label fw-semibold">{% trans 'ISC Legal' %}</span>
+    </a>
+    <button type="button" class="btn-close btn-close-white d-xl-none ms-auto"
+            data-bs-dismiss="offcanvas" data-bs-target="#appSidebar"
+            aria-label="{% trans 'Close' %}"></button>
+  </div>
+
+  <nav class="app-sidebar-nav" aria-label="{% trans 'Primary navigation' %}">
+
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a class="nav-link {% if url_name == 'home' %}active{% endif %}"
+           href="{% url 'home' %}"
+           {% if url_name == 'home' %}aria-current="page"{% endif %}
+           title="{% trans 'Home' %}">
+          <i class="bi bi-house-door"></i>
+          <span class="nav-label">{% trans 'Home' %}</span>
+        </a>
+      </li>
+    </ul>
+
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a class="nav-link {% if url_name == 'cases_list' %}active{% endif %}"
+           href="{% url 'cases_list' %}"
+           {% if url_name == 'cases_list' %}aria-current="page"{% endif %}
+           title="{% trans 'Cases' %}">
+          <i class="bi bi-briefcase"></i>
+          <span class="nav-label">{% trans 'Cases' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if url_name == 'tasks_list' %}active{% endif %}"
+           href="{% url 'tasks_list' %}"
+           {% if url_name == 'tasks_list' %}aria-current="page"{% endif %}
+           title="{% trans 'Tasks' %}">
+          <i class="bi bi-list-task"></i>
+          <span class="nav-label">{% trans 'Tasks' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if url_name == 'hearings_list' %}active{% endif %}"
+           href="{% url 'hearings_list' %}"
+           {% if url_name == 'hearings_list' %}aria-current="page"{% endif %}
+           title="{% trans 'Hearings' %}">
+          <i class="fa fa-gavel" aria-hidden="true"></i>
+          <span class="nav-label">{% trans 'Hearings' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if url_name == 'contracts_list' %}active{% endif %}"
+           href="{% url 'contracts_list' %}"
+           {% if url_name == 'contracts_list' %}aria-current="page"{% endif %}
+           title="{% trans 'Contracts' %}">
+          <i class="bi bi-file-earmark-text"></i>
+          <span class="nav-label">{% trans 'Contracts' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if url_name == 'notations_list' %}active{% endif %}"
+           href="{% url 'notations_list' %}"
+           {% if url_name == 'notations_list' %}aria-current="page"{% endif %}
+           title="{% trans 'Notations' %}">
+          <i class="bi bi-pencil-square"></i>
+          <span class="nav-label">{% trans 'Notations' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if url_name == 'paths_list' %}active{% endif %}"
+           href="{% url 'paths_list' %}"
+           {% if url_name == 'paths_list' %}aria-current="page"{% endif %}
+           title="{% trans 'Paths' %}">
+          <i class="bi bi-folder2-open"></i>
+          <span class="nav-label">{% trans 'Paths' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if url_name == 'administrative_investigations_list' %}active{% endif %}"
+           href="{% url 'administrative_investigations_list' %}"
+           {% if url_name == 'administrative_investigations_list' %}aria-current="page"{% endif %}
+           title="{% trans 'Administrative investigations' %}">
+          <i class="bi bi-search"></i>
+          <span class="nav-label">{% trans 'Administrative investigations' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if url_name|slice:':8' == 'reports_' %}active{% endif %}"
+           href="{% url 'reports_home' %}"
+           {% if url_name|slice:':8' == 'reports_' %}aria-current="page"{% endif %}
+           title="{% trans 'Reports' %}">
+          <i class="bi bi-bar-chart-line"></i>
+          <span class="nav-label">{% trans 'Reports' %}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="app-sidebar-footer">
+    <div class="dropdown w-100 dropup">
+      <button class="btn app-sidebar-user dropdown-toggle w-100 d-flex align-items-center gap-2"
+              type="button" id="sidebarUserDropdown"
+              data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+        {% include 'includes/_user_with_photo.html' with value=user %}
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-lg" aria-labelledby="sidebarUserDropdown">
+        <li>
+          <a class="dropdown-item" href="{% url 'my_profile' %}">
+            <i class="bi bi-person-circle me-2"></i>{% trans 'My Profile' %}
+          </a>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <a class="dropdown-item text-danger" href="{% url 'account_logout' %}">
+            <i class="bi bi-box-arrow-right me-2"></i>{% trans 'Logout' %}
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</aside>
+{% endwith %}
+{% endif %}
+
+
+

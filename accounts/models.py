@@ -124,6 +124,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_tasks_private_manager = models.BooleanField(default=False,verbose_name=_('Is Tasks Private Manager'))
     is_contract_manager = models.BooleanField(default=False,verbose_name=_('Is Contract Manager'))
     is_sub_manager = models.BooleanField(default=False,verbose_name=_('Is Sub Manager'))
+    is_court_manager = models.BooleanField(default=False,verbose_name=_('Is Court Manager'))
     is_active = models.BooleanField(default=True,verbose_name=_('Is active'))
     is_staff = models.BooleanField(default=False,verbose_name=_('Is staff'))
     is_superuser = models.BooleanField(default=False,verbose_name=_('Is superuser'))
@@ -148,10 +149,19 @@ class User(AbstractBaseUser, PermissionsMixin):
     objects = UserManager()
 
     def save(self, *args, **kwargs):
-        if not self.make_thumbnail():
-            raise Exception(
-                _('Could not create thumbnail - is the file type valid?'))
-        
+        # Only attempt to (re)build the thumbnail if a photo is present and
+        # we don't already have a thumbnail for it. We never raise here,
+        # because save() is also called on every login (last_login update)
+        # and a missing/invalid existing photo must not break authentication.
+        try:
+            if self.photo and not self.thumbnail:
+                self.make_thumbnail()
+        except Exception:
+            import logging
+            logging.getLogger(__name__).warning(
+                "Could not (re)create thumbnail for user %s", self.pk, exc_info=True
+            )
+
         super(User, self).save(*args, **kwargs)
 
     def make_thumbnail(self):
@@ -172,6 +182,10 @@ class User(AbstractBaseUser, PermissionsMixin):
                 FTYPE = 'GIF'
             elif thumb_extension == '.png':
                 FTYPE = 'PNG'
+            elif thumb_extension == '.webp':
+                FTYPE = 'WEBP'
+            elif thumb_extension == '.bmp':
+                FTYPE = 'BMP'
             else:
                 return False
 

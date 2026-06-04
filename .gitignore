@@ -193,3 +193,54 @@ cython_debug/
 !/static/fonts/
 !/static/icon/
 !/static/flags/
+# ---- Additional Django/dev junk ----
+*.bak
+*.orig
+*.save
+*.save.*
+*.swp
+*.swo
+*~
+celerybeat-schedule.*
+celerybeat.pid
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+*.tmp
+*.temp
+.coverage.*
+coverage.lcov
+
+# ---- Editor / OS ----
+.history/
+*.code-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# ---- Django runtime ----
+*.sqlite3
+*.sqlite3-journal
+staticfiles/
+media/
+
+# ---- Backups ----
+*_backup
+*_old.py.bak
+db_backup/*.sql
+db_backup/*.dump
+
+# ---- Secrets / env ----
+.env.*
+!.env.example
+
+# ---- Logs ----
+logs/
+*.log.*
+
+# ---- Graphify ----
+graphify-out/
+.graphify/
+*.graphify.json
