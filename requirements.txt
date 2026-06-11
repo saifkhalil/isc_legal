@@ -169,7 +169,7 @@ sse-starlette==3.2.0
 starlette==0.52.1
 tablib==3.9.0
 tomli==2.4.0
-twisted==25.5.0
+twisted==26.4.0rc2
 txaio==25.9.2
 typing-extensions==4.15.0
 typing-inspection==0.4.2
