@@ -1,0 +1,41 @@
+{% load i18n %}
+{% comment %}
+  Closed-case verdict banner. Expects:
+    obj      - the LitigationCases instance
+    verdict  - 'win' | 'loss' | 'neutral'
+{% endcomment %}
+<div class="case-close case-close--{{ verdict }}" role="status">
+  <div class="case-close__glow" aria-hidden="true"></div>
+
+  <div class="case-close__badge" aria-hidden="true">
+    {% if verdict == 'win' %}
+      <i class="bi bi-trophy-fill"></i>
+    {% elif verdict == 'loss' %}
+      <i class="bi bi-shield-x"></i>
+    {% else %}
+      <i class="bi bi-lock-fill"></i>
+    {% endif %}
+  </div>
+
+  <div class="case-close__body">
+    <div class="case-close__eyebrow">
+      <i class="bi bi-flag-fill"></i>
+      <span>{% trans 'Case closed' %}</span>
+    </div>
+
+    <div class="case-close__verdict">
+      {% if obj.case_close_status %}
+        <span class="case-close__result">{{ obj.get_case_close_status_display }}</span>
+      {% else %}
+        <span class="case-close__result">{% trans 'Closed' %}</span>
+      {% endif %}
+    </div>
+
+    {% if obj.case_close_comment %}
+    <div class="case-close__note">
+      <i class="bi bi-quote"></i>
+      <p>{{ obj.case_close_comment }}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>

@@ -23,6 +23,7 @@ class BaseModel(models.Model):
     # Apply the custom manager to all child models
     objects = DefaultManager()
     all_objects = models.Manager()  # Keep default manager to access all records
+    is_deleted = models.BooleanField(default=False, verbose_name=_("Is Deleted"))
 
     class Meta:
         abstract = True  # Ensures this model is not created in the database
@@ -166,7 +167,7 @@ class LitigationCases(BaseModel):
         blank=False,
         null=False,
         verbose_name=_('Title'),
-        help_text="Name of Litigation case"
+        help_text=_("Name of Litigation case")
     )
     description = models.CharField(max_length=500, blank=True, null=True, verbose_name=_('Subject'))
     case_category = models.CharField(max_length=500, choices=case_categories, default='Public', blank=False, null=False,
@@ -205,7 +206,7 @@ class LitigationCases(BaseModel):
     tasks = models.ManyToManyField(task, related_name='cases', blank=True, verbose_name=_('Task'), )
     ImportantDevelopment = models.ManyToManyField(ImportantDevelopment, related_name='%(class)s_ImportantDevelopment',
                                                   blank=True, verbose_name=_('Important Development'))
-    comments = models.ManyToManyField(comments, verbose_name="Comments", blank=True)
+    comments = models.ManyToManyField(comments, verbose_name=_("Comments"), blank=True)
     start_time = models.DateTimeField(null=True, blank=True,verbose_name=_('Start time'))
     end_time = models.DateTimeField(null=True, blank=True,verbose_name=_('End time'))
     is_archived = models.BooleanField(default=False,verbose_name=_('Is Archived'))
@@ -373,7 +374,7 @@ class Folder(models.Model):
                                                   blank=True, verbose_name=_('Important Development'))
     hearing = models.ManyToManyField(hearing, blank=True, verbose_name=_('Hearing'))
     tasks = models.ManyToManyField(task, related_name='%(class)s_task', blank=True, verbose_name=_('Task'))
-    comments = models.ManyToManyField(comments, verbose_name="Comments", blank=True)
+    comments = models.ManyToManyField(comments, verbose_name=_("Comments"), blank=True)
     folder_status = models.ForeignKey(Status, related_name='%(class)s_folder_status', on_delete=models.CASCADE,
                                       null=True, blank=True, verbose_name=_('Folder Status'))
     start_time = models.DateTimeField(default=timezone.now)
@@ -510,7 +511,7 @@ class Notation(models.Model):
     authorized_number = models.CharField(max_length=500, blank=True, null=True, verbose_name=_('Authorized number'))
     ImportantDevelopment = models.ManyToManyField('ImportantDevelopment', related_name='%(class)s_ImportantDevelopment',
                                                   blank=True, verbose_name=_('Important Development'))
-    comments = models.ManyToManyField(comments, verbose_name="Comments", blank=True)
+    comments = models.ManyToManyField(comments, verbose_name=_("Comments"), blank=True)
     assignee = models.ForeignKey(User, related_name='%(class)s_assignee', on_delete=models.CASCADE, null=True,
                                  blank=True, verbose_name=_('Assignee'))
     shared_with = models.ManyToManyField(User, related_name='%(class)s_shared_with', blank=True,

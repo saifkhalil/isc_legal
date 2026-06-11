@@ -1,24 +1,33 @@
 {% extends "base.html" %}
-{% load allauth i18n %}
+{% load allauth i18n static %}
+{% get_current_language as CURRENT_LANGUAGE %}
 
 {% block head_title %}
     {% trans "Sign Out" %}
 {% endblock head_title %}
 {% block content %}
-    <div class="h-full-page" id="employee">
-      <div class="sgin-in-section br-2 text-center qi-light text-white">
-        <h3 class="message text-white text-3xl x2l:text-4xl font-extrabold mb-3">{% trans "Sign Out" %}</h3>
-        <p class="mb-3">{% trans 'Are you sure you want to sign out?' %}</p>
-        {% url 'account_logout' as action_url %}
-        {% element form method="post" action=action_url no_visible_fields=True %}
-            {% slot body %}
-                {% csrf_token %}
-                {{ redirect_field }}
-            {% endslot %}
-            {% slot actions %}
-          <button class="btn qi-primary" type="submit">{% trans 'Sign Out' %}</button>
-            {% endslot %}
-        {% endelement %}
+  <section class="auth-section d-flex align-items-center justify-content-center py-5">
+    <div class="row justify-content-center w-100 g-0">
+      <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-4">
+        <div class="card auth-card shadow-lg border-0 rounded-4 overflow-hidden">
+          <div class="auth-card-header qi-light text-center px-4 py-4 position-relative">
+            {% if site_settings.brand_logo %}<img src="{{ site_settings.brand_logo.url }}" height="56" alt="" class="mb-2" style="max-width:96px;width:auto;object-fit:contain">{% else %}<img src="{% static 'images/qilogo.svg' %}" width="56" height="56" alt="ISC Legal" class="mb-2">{% endif %}
+            <h1 class="h4 text-white fw-bold mb-1">{% trans 'Sign Out' %}</h1>
+            <p class="text-white-50 small mb-0">{% trans 'Are you sure you want to sign out?' %}</p>
+          </div>
+          <div class="card-body p-4 p-sm-5 bg-white text-dark text-center">
+            {% url 'account_logout' as action_url %}
+            <form method="post" action="{{ action_url }}">
+              {% csrf_token %}
+              {{ redirect_field }}
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn qi-primary btn-lg fw-bold">{% trans 'Sign Out' %}</button>
+                <a href="/{{ CURRENT_LANGUAGE }}/" class="btn btn-outline-secondary">{% trans 'Cancel' %}</a>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
     </div>
+  </section>
 {% endblock content %}

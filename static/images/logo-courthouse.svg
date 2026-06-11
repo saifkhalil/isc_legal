@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ISC Legal">
+  <defs>
+    <linearGradient id="isc-pillar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded square background -->
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#isc-pillar)"/>
+  <!-- Courthouse silhouette -->
+  <!-- Roof -->
+  <path d="M14 24 L32 13 L50 24 Z" fill="#fff"/>
+  <rect x="13" y="24" width="38" height="3" rx="1.5" fill="#fff"/>
+  <!-- Pillars -->
+  <rect x="17" y="29" width="4" height="18" fill="#fff" opacity=".95"/>
+  <rect x="25" y="29" width="4" height="18" fill="#fff" opacity=".95"/>
+  <rect x="35" y="29" width="4" height="18" fill="#fff" opacity=".95"/>
+  <rect x="43" y="29" width="4" height="18" fill="#fff" opacity=".95"/>
+  <!-- Steps -->
+  <rect x="13" y="48" width="38" height="3" rx="1.5" fill="#fff"/>
+  <rect x="11" y="51.5" width="42" height="3" rx="1.5" fill="#fff" opacity=".75"/>
+  <!-- Accent dot -->
+  <circle cx="32" cy="19" r="1.8" fill="#22d3ee"/>
+</svg>

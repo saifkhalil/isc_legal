@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block content %}
+<section class="ls-page px-2 px-md-3 px-lg-4 py-3">
+
+  <header class="ls-header">
+    <div class="ls-header__titles">
+      <div class="ls-breadcrumb">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <i class="bi bi-chevron-right mx-1" style="font-size:10px;"></i>
+        <span>{% trans 'Courts' %}</span>
+      </div>
+      <h1 class="ls-title">
+        {% trans 'Courts' %}
+        <span class="text-muted fs-6 fw-normal ms-2">({{ objs_count }})</span>
+      </h1>
+    </div>
+    <div class="ls-header__actions">
+      <button type="button" class="ls-btn-primary"
+              data-bs-toggle="modal" data-bs-target="#courtCreateModal">
+        <i class="bi bi-plus-lg"></i>
+        <span>{% trans 'New court' %}</span>
+      </button>
+    </div>
+  </header>
+
+  {% include 'includes/_ls_kpis.html' with kpis=kpis %}
+
+  {% if messages %}
+    <div class="my-2">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="ls-toolbar" role="toolbar" aria-label="{% trans 'List toolbar' %}">
+    <form method="GET" class="ls-search" role="search" id="lsSearchForm">
+      <i class="bi bi-search ls-search__icon" aria-hidden="true"></i>
+      <input type="search" name="keywords" id="lsSearch"
+             value="{{ keywords|default:'' }}"
+             placeholder="{% trans 'Search court name' %}"
+             aria-label="{% trans 'Search' %}">
+    </form>
+  </div>
+
+  <div class="ls-table-card" {% if user.enable_transition %}data-aos="fade-up"{% endif %}>
+    <div class="ls-table-wrap">
+      <table class="ls-table" id="lsTable">
+        <thead>
+          <tr>
+            <th class="ls-th-actions" aria-label="{% trans 'Actions' %}"></th>
+            <th style="width:90px">{% trans 'ID' %}</th>
+            <th>{% trans 'Name' %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if objs|length <= 0 %}
+            <tr>
+              <td colspan="3">
+                <div class="ls-empty">
+                  <div class="ls-empty__icon"><i class="bi bi-inboxes"></i></div>
+                  <div class="ls-empty__title">{% trans 'No rows match your filters' %}</div>
+                  <div class="ls-empty__hint">{% trans 'Try adjusting filters or clearing the search.' %}</div>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            {% for c in objs %}
+              <tr class="ls-row"
+                  {% if user.enable_transition %}data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}0" data-aos-duration="350"{% endif %}>
+                <td class="ls-cell-actions ls-cell-actions--lead" data-no-row-nav>
+                  <div class="ls-row-actions">
+                    <button type="button" class="btn btn-sm btn-light border"
+                            data-bs-toggle="modal"
+                            data-bs-target="#courtEditModal-{{ c.id }}"
+                            title="{% trans 'Edit' %}">
+                      <i class="bi bi-pencil-square text-warning"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-light border"
+                            data-bs-toggle="modal"
+                            data-bs-target="#courtDeleteModal-{{ c.id }}"
+                            title="{% trans 'Delete' %}">
+                      <i class="bi bi-trash text-danger"></i>
+                    </button>
+                  </div>
+                </td>
+                <td>{{ c.id }}</td>
+                <td class="fw-semibold">{{ c.name }}</td>
+              </tr>
+            {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% include 'includes/_pagination.html' with objs=objs filter_query=filter_query %}
+
+</section>
+
+{# ───── Create modal ───── #}
+<div class="modal fade" id="courtCreateModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" action="{% url 'court_create' %}" class="modal-content" novalidate>
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-bank me-2"></i>{% trans 'New court' %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-floating">
+          {{ create_form.name }}
+          <label for="{{ create_form.name.id_for_label }}">{% trans 'Court name' %}</label>
+        </div>
+
+        {% if open_modal == 'create' and create_form.errors %}
+          <div class="alert alert-danger d-flex align-items-start gap-2 mt-3 mb-0" role="alert">
+            <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+            <div>
+              {% for err in create_form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+              {% for err in create_form.name.errors %}<div>{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+
+          {% if similar_matches %}
+            <div class="mt-3">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-search-heart text-warning"></i>
+                <strong class="small text-uppercase text-muted">{% trans 'Similar existing courts' %}</strong>
+              </div>
+              <ul class="list-group list-group-flush border rounded">
+                {% for obj, ratio in similar_matches %}
+                  <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                    <span class="fw-semibold">{{ obj.name }}</span>
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                      {{ ratio|floatformat:2 }}
+                    </span>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        {% endif %}
+
+        <p class="text-muted small mt-3 mb-0">
+          <i class="bi bi-info-circle"></i>
+          {% trans 'Arabic-aware duplicate detection: variants of alef/ya/hamza and minor typos will be flagged.' %}
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle"></i> {% trans 'Save' %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# ───── Per-row Edit + Delete modals ───── #}
+{% for c in objs %}
+  <div class="modal fade" id="courtEditModal-{{ c.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form method="POST" action="{% url 'court_update' c.id %}" class="modal-content" novalidate>
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>{% trans 'Edit court' %}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-floating">
+            <input type="text" class="form-control" id="court-name-{{ c.id }}"
+                   name="name" value="{{ c.name }}" required>
+            <label for="court-name-{{ c.id }}">{% trans 'Court name' %}</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+          <button type="submit" class="btn btn-warning"><i class="bi bi-save"></i> {% trans 'Update' %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal fade" id="courtDeleteModal-{{ c.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form method="POST" action="{% url 'court_delete' c.id %}" class="modal-content">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title text-danger"><i class="bi bi-trash me-2"></i>{% trans 'Delete court' %}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">
+            {% blocktrans with name=c.name %}Are you sure you want to delete <strong>{{ name }}</strong>?{% endblocktrans %}
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+          <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> {% trans 'Delete' %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endfor %}
+{% if edit_obj and edit_form %}
+  <div class="modal fade" id="courtEditModalActive" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form method="POST" action="{% url 'court_update' edit_obj.id %}" class="modal-content" novalidate>
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>{% trans 'Edit court' %}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-floating">
+            <input type="text" class="form-control" id="court-name-active-{{ edit_obj.id }}"
+                   name="name" value="{{ edit_form.data.name|default:edit_obj.name }}" required>
+            <label for="court-name-active-{{ edit_obj.id }}">{% trans 'Court name' %}</label>
+          </div>
+
+          {% if edit_form.errors %}
+            <div class="alert alert-danger d-flex align-items-start gap-2 mt-3 mb-0" role="alert">
+              <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+              <div>
+                {% for err in edit_form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+                {% for err in edit_form.name.errors %}<div>{{ err }}</div>{% endfor %}
+              </div>
+            </div>
+
+            {% if similar_matches %}
+              <div class="mt-3">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <i class="bi bi-search-heart text-warning"></i>
+                  <strong class="small text-uppercase text-muted">{% trans 'Similar existing courts' %}</strong>
+                </div>
+                <ul class="list-group list-group-flush border rounded">
+                  {% for obj, ratio in similar_matches %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                      <span class="fw-semibold">{{ obj.name }}</span>
+                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                        {{ ratio|floatformat:2 }}
+                      </span>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+          {% endif %}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+          <button type="submit" class="btn btn-warning"><i class="bi bi-save"></i> {% trans 'Update' %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+{# If the previous POST failed validation, re-open its modal automatically. #}
+{% if open_modal %}
+<script>
+  (function () {
+    var id = {% if open_modal == 'create' %}"courtCreateModal"{% else %}"courtEditModalActive"{% endif %};
+    document.addEventListener("DOMContentLoaded", function () {
+      var el = document.getElementById(id);
+      if (el && window.bootstrap && bootstrap.Modal) {
+        bootstrap.Modal.getOrCreateInstance(el).show();
+      }
+    });
+  })();
+</script>
+{% endif %}
+
+{% endblock %}

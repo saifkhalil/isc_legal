@@ -1,50 +1,282 @@
 {% load i18n %}
 {% load file_filters %}
 {% load static %}
-<div class="row mx-0">
-  <div class="card shadow-sm p-3 mb-3" {% if user.enable_transition %} data-aos="zoom-in" {% endif %}>
-{% include 'includes/_paths_upload_title.html' %}
-{% include 'includes/_paths_table.html' with paths=paths count=False %}
+
+<div class="so-section so-section--paths">
+  <div class="so-section__head">
+    <h3 class="so-section__title">
+      <i class="bi bi-folder2-open"></i>
+      {% trans 'Files and documents' %}
+      <span class="so-section__count" title="{% trans 'Document Count' %}">{{ paths|length }}</span>
+    </h3>
+    <div class="so-section__tools">
+      <div class="so-tree__viewswitch" role="group" aria-label="{% trans 'View Switcher' %}">
+        <button type="button"
+                class="so-iconbtn {% if user.is_grid %}is-active{% endif %}"
+                id="gridViewBtn" onclick="setView('grid')"
+                title="{% trans 'Grid' %}" aria-label="{% trans 'Grid' %}">
+          <i class="bi bi-grid-3x3-gap-fill"></i>
+        </button>
+        <button type="button"
+                class="so-iconbtn {% if not user.is_grid %}is-active{% endif %}"
+                id="listViewBtn" onclick="setView('list')"
+                title="{% trans 'List' %}" aria-label="{% trans 'List' %}">
+          <i class="bi bi-list-ul"></i>
+        </button>
+      </div>
+      {% if new_path %}
+      <button type="button" class="so-iconbtn so-iconbtn-primary so-tree__newbtn"
+              data-bs-toggle="modal" data-bs-target="#NewPath"
+              title="{% trans 'New Path' %}" aria-label="{% trans 'New Path' %}">
+        <i class="bi bi-folder-plus"></i>
+        <span>{% trans 'New Path' %}</span>
+      </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="so-section__body so-section__body--paths">
+    {% if show_search %}
+      <form method="get" class="so-paths__search" role="search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search"
+               name="keywords"
+               value="{{ keywords|default_if_none:'' }}"
+               placeholder="{% trans 'Search folders & document text…' %}"
+               aria-label="{% trans 'Search' %}">
+        <button type="submit" class="so-paths__search-go">
+          {% trans 'Search' %}
+        </button>
+        {% if keywords %}
+          <a href="?clear=1" class="so-paths__search-clear" title="{% trans 'Clear' %}">
+            <i class="bi bi-x-lg"></i>
+          </a>
+        {% endif %}
+      </form>
+    {% endif %}
+    {% include 'includes/_paths_obj_tree.html' with paths=paths obj_id=obj_id depth=0 %}
   </div>
 </div>
 
-<div class="modal fade modal-lg" id="NewPath" tabindex="-1" aria-labelledby="New Path" aria-hidden="true">
-  <div class="modal-dialog modal-sm">
+<script>
+(function () {
+  // ---- Folder toggle (custom, no Bootstrap collapse) ----
+  document.querySelectorAll('[data-so-tree-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-so-tree-toggle');
+      var body = document.getElementById('so_tree_body_' + id);
+      if (!body) return;
+      var node = btn.closest('[data-path-node]');
+      var open = body.hasAttribute('hidden') ? false : true;
+      if (open) {
+        body.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', 'false');
+        if (node) node.classList.remove('is-open');
+      } else {
+        body.removeAttribute('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (node) node.classList.add('is-open');
+      }
+    });
+  });
+
+  // ---- Upload modal trigger ----
+  document.querySelectorAll('#upload-files').forEach(function (button) {
+    button.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var pathId = this.getAttribute('data-path-id');
+      var form = document.getElementById('upload-form');
+      var url = document.getElementById('url');
+      var actionUrl = "{% url 'new_path_docs' '1' %}";
+      var updatedUrl = actionUrl.replace(/(\/paths\/)\d+(\/new_docs)/, '$1' + pathId + '$2');
+      if (url) url.value = document.URL;
+      if (form) form.action = updatedUrl;
+      var modal = new bootstrap.Modal(document.getElementById('NewDocs'), { keyboard: false });
+      modal.show();
+    });
+  });
+
+  // ---- Delete path ----
+  document.querySelectorAll('.delete-path').forEach(function (button) {
+    button.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var pathId = this.getAttribute('data-path-id');
+      var lang = (document.documentElement.lang || 'en').split('-')[0];
+      var base = window.location.origin + '/' + lang + '/paths/9999/';
+      var updatedUrl = base.replace(/(\/paths\/)\d+/, '$1' + pathId);
+      if (!confirm("{% trans 'Are you sure you want to delete?' %}")) return;
+      fetch(updatedUrl, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.success) window.location.reload();
+        else alert('Error: ' + d.message);
+      })
+      .catch(function () { alert("{% trans 'An error occurred while deleting.' %}"); });
+    });
+  });
+
+  // ---- Delete document (soft-delete; remove the row/tile without reload) ----
+  function bindDocDelete(scope) {
+    (scope || document).querySelectorAll('.delete-document:not([data-bound])').forEach(function (btn) {
+      btn.setAttribute('data-bound', '1');
+      btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var docId = this.getAttribute('data-doc-id');
+        if (!docId) return;
+        if (!confirm("{% trans 'Are you sure you want to delete this document?' %}")) return;
+        var lang = (document.documentElement.lang || 'en').split('-')[0];
+        var url = window.location.origin + '/' + lang + '/documents/' + docId + '/delete/';
+        var self = this;
+        fetch(url, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d }; }); })
+        .then(function (res) {
+          if (res.ok && res.body.success) {
+            var container = self.closest('.so-tree__tile, .so-tree__doc, tr');
+            if (container) {
+              container.style.transition = 'opacity .2s';
+              container.style.opacity = '0';
+              setTimeout(function () { container.remove(); }, 200);
+            }
+          } else {
+            alert(res.body.message || "{% trans 'An error occurred while deleting.' %}");
+          }
+        })
+        .catch(function () { alert("{% trans 'An error occurred while deleting.' %}"); });
+      });
+    });
+  }
+  bindDocDelete();
+
+  // ---- Regenerate preview (legacy docs without thumbnails) ----
+  function bindRegen(scope) {
+    (scope || document).querySelectorAll('.regen-thumbnail:not([data-bound])').forEach(function (btn) {
+      btn.setAttribute('data-bound', '1');
+      btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var docId = this.getAttribute('data-doc-id');
+        if (!docId) return;
+        var lang = (document.documentElement.lang || 'en').split('-')[0];
+        var url = window.location.origin + '/' + lang + '/documents/' + docId + '/regen-thumbnail/';
+        var icon = this.querySelector('i');
+        if (icon) icon.classList.add('spin');
+        fetch(url, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, body: d, status: r.status }; }); })
+        .then(function (res) {
+          var d = res.body || {};
+          if (res.ok && d.success) {
+            alert(d.message || "{% trans 'Preview generated.' %}");
+            // Force-reload to pick up the new thumbnail
+            window.location.reload();
+          } else {
+            alert(d.message || "{% trans 'An error occurred.' %}");
+          }
+        })
+        .catch(function () { alert("{% trans 'An error occurred.' %}"); })
+        .finally(function () { if (icon) icon.classList.remove('spin'); });
+      });
+    });
+  }
+  bindRegen();
+
+  // ---- Tooltip init (Bootstrap doesn't auto-init; also re-init on folder expand) ----
+  function initTooltips(scope) {
+    if (!window.bootstrap || !bootstrap.Tooltip) return;
+    var nodes = (scope || document).querySelectorAll('[data-bs-toggle="tooltip"]:not([data-tip-init])');
+    nodes.forEach(function (el) {
+      el.setAttribute('data-tip-init', '1');
+      new bootstrap.Tooltip(el, { html: true, container: 'body', placement: 'top' });
+    });
+  }
+  initTooltips();
+
+  // Wrap the folder-toggle to re-init tooltips + bind new delete/regen buttons
+  document.querySelectorAll('[data-so-tree-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-so-tree-toggle');
+      var body = document.getElementById('so_tree_body_' + id);
+      if (body) {
+        initTooltips(body);
+        bindDocDelete(body);
+        bindRegen(body);
+      }
+    });
+  });
+})();
+
+function setView(viewType) {
+  fetch("{% url 'set_grid_view' %}", {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'X-CSRFToken': "{{ csrf_token }}"
+    },
+    body: new URLSearchParams({ 'view': viewType })
+  })
+  .then(function (r) { return r.json(); })
+  .then(function (d) { if (d.status === 'success') location.reload(); else alert('Failed to switch view.'); })
+  .catch(function (err) { console.error('Error:', err); });
+}
+</script>
+
+{% if new_path %}
+<div class="modal fade modal-lg" id="NewPath" tabindex="-1" aria-labelledby="NewPathLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="NewPath">{% trans 'New Path' %}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title" id="NewPathLabel">
+          <i class="bi bi-folder-plus me-1"></i>{% trans 'New Path' %}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
       </div>
       <form action="{% if obj_id %}{% url new_path obj_id %}{% else %}{% url new_path %}{% endif %}" method="post">
         {% csrf_token %}
         <div class="modal-body">
-          <input type="text" class="form-control" name="name" id="name" placeholder="{% trans 'Path Name' %}"
-                 aria-label="Path Name" required>
+          <input type="text" class="form-control" name="name" id="name"
+                 placeholder="{% trans 'Path Name' %}" aria-label="{% trans 'Path Name' %}" required>
         </div>
         <div class="modal-footer">
-          <button type="submit" class="btn btn-primary">{% trans 'Submit' %}</button>
+          <button type="submit" class="btn qi-primary">
+            <i class="bi bi-check2 me-1"></i>{% trans 'Submit' %}
+          </button>
         </div>
       </form>
     </div>
   </div>
 </div>
+{% endif %}
 
-<div class="modal fade modal-lg" id="NewDocs" tabindex="-1" aria-labelledby="New Docs" aria-hidden="true">
-  <div class="modal-dialog modal-sm">
+<div class="modal fade modal-lg" id="NewDocs" tabindex="-1" aria-labelledby="NewDocsLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="NewPath">{% trans 'Upload Documents' %}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title" id="NewDocsLabel">
+          <i class="bi bi-cloud-arrow-up-fill me-1"></i>{% trans 'Upload Documents' %}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
       </div>
       <form action="{% url 'new_path_docs' 9999 %}" id="upload-form" method="post" enctype="multipart/form-data">
         {% csrf_token %}
         <input type="hidden" name="url" id="url" value="">
         <div class="modal-body">
-          <input type="file" class="form-control" name="attachments" id="attachments" placeholder="{% trans 'Documents' %}"
-                 aria-label="Path Name" required multiple>
+          <input type="file" class="form-control" name="attachments" id="attachments"
+                 aria-label="{% trans 'Documents' %}" required multiple>
         </div>
         <div class="modal-footer">
-          <button type="submit" class="btn btn-primary">{% trans 'Submit' %}</button>
+          <button type="submit" class="btn qi-primary">
+            <i class="bi bi-upload me-1"></i>{% trans 'Submit' %}
+          </button>
         </div>
       </form>
     </div>

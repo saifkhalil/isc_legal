@@ -25,9 +25,12 @@ from PIL import Image
 import tempfile
 import subprocess
 import os
+import logging
 from io import BytesIO
 
 from .utils import extract_text_from_image
+
+logger = logging.getLogger(__name__)
 
 
 class priorities(models.Model):
@@ -55,6 +58,8 @@ class priorities(models.Model):
         max_length=250, blank=False, null=False, verbose_name=_('Icon'))
     color = models.CharField(choices=theme_colors, default='primary',
         max_length=250, blank=False, null=False, verbose_name=_('Color'))
+    is_deleted = models.BooleanField(
+        default=False, verbose_name=_("Is Deleted"))
 
     def __str__(self):
         return self.priority
@@ -133,6 +138,7 @@ class court(models.Model):
     id = models.AutoField(primary_key=True, )
     name = models.CharField(max_length=250, unique=True,
                             blank=False, null=False, verbose_name=_('Name'))
+    is_deleted = models.BooleanField(default=False, verbose_name=_("Is Deleted"))
 
     def __str__(self):
         return self.name
@@ -204,8 +210,15 @@ class documents(ExtraDataModelMixin, HooksModelMixin, models.Model):
         pdf_file = self.pdf_file
         images = []
 
+        if not os.path.exists(file_path):
+            logger.warning("process_document: file missing for doc#%s: %s", self.pk, file_path)
+            return {'ok': False, 'reason': 'missing', 'path': file_path}
+
         if file_ext in ['.jpg', '.jpeg', '.png']:
-            images = [Image.open(file_path)]
+            try:
+                images = [Image.open(file_path)]
+            except Exception as e:
+                logger.exception("process_document: open image failed doc#%s: %s", self.pk, e)
         elif file_ext == '.pdf':
             try:
                 pdf = fitz.open(file_path)
@@ -213,40 +226,47 @@ class documents(ExtraDataModelMixin, HooksModelMixin, models.Model):
                     pix = page.get_pixmap()
                     img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
                     images.append(img)
-            except:
-                pass
-        elif file_ext in ['.doc', '.docx','.xlsx' ,'.xlx','.pptx','.ppt','.txt']:
+            except Exception as e:
+                logger.exception("process_document: pdf render failed doc#%s: %s", self.pk, e)
+        elif file_ext in ['.doc', '.docx', '.xlsx', '.xlx', '.pptx', '.ppt', '.txt']:
             with tempfile.TemporaryDirectory() as tmpdir:
-                output_dir = os.path.join(tmpdir, "images")
-                os.makedirs(output_dir, exist_ok=True)
-                subprocess.run([
-                    'libreoffice', '--headless', '--convert-to', 'pdf', '--outdir', tmpdir, file_path
-                ], check=True)
-                pdf_file = os.path.join(tmpdir, os.path.basename(file_path).replace(file_ext, '.pdf'))
-                if os.path.exists(pdf_file):
-                    with open(pdf_file, 'rb') as f:
-                        self.pdf_file.save(os.path.basename(pdf_file), File(f), save=False)
                 try:
-                    pdf = fitz.open(pdf_file)
-                    for page in pdf:
-                        pix = page.get_pixmap()
-                        img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-                        images.append(img)
-                except:
-                    pass
+                    subprocess.run(
+                        ['libreoffice', '--headless', '--convert-to', 'pdf',
+                         '--outdir', tmpdir, file_path],
+                        check=True, capture_output=True, timeout=180,
+                    )
+                except Exception as e:
+                    logger.exception("process_document: libreoffice failed doc#%s: %s", self.pk, e)
+                    return
+                pdf_path = os.path.join(tmpdir, os.path.basename(file_path).replace(file_ext, '.pdf'))
+                if os.path.exists(pdf_path):
+                    with open(pdf_path, 'rb') as f:
+                        self.pdf_file.save(os.path.basename(pdf_path), File(f), save=False)
+                    try:
+                        pdf = fitz.open(pdf_path)
+                        for page in pdf:
+                            pix = page.get_pixmap()
+                            img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+                            images.append(img)
+                    except Exception as e:
+                        logger.exception("process_document: pdf render after libreoffice failed doc#%s: %s", self.pk, e)
 
-        # Save each image and extract text
+        # Clear any prior images so regenerate is idempotent
+        self.images.all().delete()
 
         extracted_text = ''
         for index, img in enumerate(images):
-            text = extract_text_from_image(img)
+            try:
+                text = extract_text_from_image(img)
+            except Exception as e:
+                logger.warning("process_document: OCR failed doc#%s page%s: %s", self.pk, index + 1, e)
+                text = ''
             extracted_text += f'\n--- Page {index + 1} ---\n{text}'
 
-            # Save page image to DocumentImage
             buffer = BytesIO()
             img.save(buffer, format='PNG')
             buffer.seek(0)
-
             documentImage.objects.create(
                 document=self,
                 image=ContentFile(buffer.read(), name=f"{self.pk}_page_{index + 1}.png")
@@ -254,12 +274,25 @@ class documents(ExtraDataModelMixin, HooksModelMixin, models.Model):
 
         self.extracted_text = extracted_text
         self.save()
+        return {'ok': True, 'pages': len(images)}
 
     def images_list(self):
         return [image.image for image in self.images.all()]
 
+    @property
     def first_image(self):
-        return self.images.first().image if self.images.all() else None
+        first = self.images.first()
+        return first.image if first else None
+
+    @property
+    def extension(self):
+        if not self.attachment:
+            return ''
+        return self.attachment.name.rsplit('.', 1)[-1].lower() if '.' in self.attachment.name else ''
+
+    @property
+    def is_editable_in_office(self):
+        return self.extension in {'docx', 'doc', 'xlsx', 'xls', 'pptx', 'ppt', 'pdf', 'txt', 'odt', 'ods', 'odp'}
 
 class documentImage(models.Model):
     document = models.ForeignKey(documents, related_name='images', on_delete=models.CASCADE)
@@ -488,20 +521,27 @@ class Notification(models.Model):
     # obj = models.IntegerField(verbose_name=_("Object ID"))
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField()
-    object_name = models.CharField(verbose_name="Object Name",
+    object_name = models.CharField(verbose_name=_("Object Name"),
                             max_length=200, blank=True, null=True)
     content_object = GenericForeignKey('content_type', 'object_id')
     user = models.ForeignKey(
         User, related_name='%(class)s_user', on_delete=models.CASCADE, blank=True, null=True)
-    role = models.CharField(verbose_name="Role",
+    role = models.CharField(verbose_name=_("Role"),
                             max_length=20, blank=True, null=True)
     created_by = models.ForeignKey(
         User, related_name='%(class)s_createdby', on_delete=models.CASCADE, blank=True, null=True, editable=False)
-    action = models.CharField(verbose_name="Action", max_length=20,choices=choices)
+    action = models.CharField(verbose_name=_("Action"), max_length=20,choices=choices)
     is_deleted = models.BooleanField(
         default=False, verbose_name=_("Is Deleted"))
-    is_read = models.BooleanField(verbose_name="Read Status", default=False)
-    browser_read = models.BooleanField(verbose_name="Brwoser Read Status", default=False)
+    is_read = models.BooleanField(verbose_name=_("Read Status"), default=False)
+    browser_read = models.BooleanField(verbose_name=_("Browser Read Status"), default=False)
+    # Optional deep-link target (e.g. the specific comment / important
+    # development a user was mentioned in) so clicking the notification can
+    # open the parent object and highlight that exact record.
+    target_content_type = models.ForeignKey(
+        ContentType, related_name='%(class)s_target', on_delete=models.CASCADE,
+        blank=True, null=True, editable=False)
+    target_object_id = models.PositiveIntegerField(blank=True, null=True, editable=False)
 
     objects = NotificationManager()
 
@@ -514,6 +554,35 @@ class Notification(models.Model):
     def mark_as_read(self):
         self.is_read = True
         self.save()
+
+    def get_redirect_url(self):
+        """Build the URL to open this notification's target object.
+
+        Returns the parent object's detail page. When a deep-link target is
+        set (e.g. the comment / important development a user was mentioned
+        in), a query string + hash is appended so the front-end can open the
+        right tab and highlight the exact record.
+        """
+        from django.urls import reverse, NoReverseMatch
+        from core.notifications import NOTIFIED_MODELS
+
+        if not self.content_type_id or not self.object_id:
+            return None
+        config = NOTIFIED_MODELS.get((self.content_type.app_label, self.content_type.model))
+        if not config or not config.get("view_url"):
+            return None
+        try:
+            url = reverse(config["view_url"], kwargs={config["url_kwarg"]: self.object_id})
+        except NoReverseMatch:
+            return None
+
+        if self.target_content_type_id and self.target_object_id:
+            target_model = self.target_content_type.model
+            if target_model == "comments":
+                url = f"{url}?hl_comment={self.target_object_id}#comments"
+            elif target_model == "importantdevelopment":
+                url = f"{url}?hl_imp={self.target_object_id}#important"
+        return url
 
     class Meta:
         verbose_name = _('Notification')
@@ -589,3 +658,147 @@ class Notification(models.Model):
 #                     changes.append(change)
 #
 #         return changes
+
+
+class SiteSetting(models.Model):
+    """Singleton holding live-editable site configuration.
+
+    Always loaded via :py:meth:`load` so there is exactly one row (pk=1).
+    """
+
+    LANGUAGE_CHOICES = (
+        ('ar', _('Arabic')),
+        ('en', _('English')),
+    )
+
+    # --- General ------------------------------------------------------------
+    site_name = models.CharField(max_length=120, default='ISC Legal App', verbose_name=_('Site name'))
+    default_language = models.CharField(max_length=5, choices=LANGUAGE_CHOICES, default='ar', verbose_name=_('Default language'))
+    default_timezone = models.CharField(max_length=64, default='Asia/Baghdad', verbose_name=_('Default timezone'))
+    create_in_modal = models.BooleanField(
+        default=True,
+        verbose_name=_('Open "New" records in a modal'),
+        help_text=_('When on, the "New" button opens the create form in a pop-up modal. When off, it navigates to a full page.'),
+    )
+    CREATE_REDIRECT_CHOICES = (
+        ('detail', _('Open the new record (details page)')),
+        ('list', _('Return to the list')),
+    )
+    create_redirect_target = models.CharField(
+        max_length=10, choices=CREATE_REDIRECT_CHOICES, default='detail',
+        verbose_name=_('After saving a new record'),
+        help_text=_('Where to go after a new record is created.'),
+    )
+
+    # --- Theme --------------------------------------------------------------
+    brand_primary = models.CharField(max_length=9, default='#1f4e79', verbose_name=_('Primary color'))
+    brand_secondary = models.CharField(max_length=9, default='#6c757d', verbose_name=_('Secondary color'))
+    brand_accent = models.CharField(max_length=9, default='#198754', verbose_name=_('Accent color'))
+    brand_logo = models.ImageField(upload_to='branding/', null=True, blank=True, verbose_name=_('Logo'))
+
+    # --- Microsoft / Azure AD ----------------------------------------------
+    ms_login_enabled = models.BooleanField(default=False, verbose_name=_('Enable Microsoft sign-in'))
+    ms_client_id = models.CharField(max_length=120, blank=True, default='', verbose_name=_('Microsoft Client ID'))
+    ms_tenant = models.CharField(max_length=120, blank=True, default='common', verbose_name=_('Microsoft Tenant'))
+    ms_secret = models.CharField(max_length=255, blank=True, default='', verbose_name=_('Microsoft Client Secret'))
+    ms_credentials_validated_at = models.DateTimeField(null=True, blank=True, editable=False, verbose_name=_('MS credentials last validated'))
+
+    # --- Local password sign-in --------------------------------------------
+    password_login_enabled = models.BooleanField(default=True, verbose_name=_('Enable username/password sign-in'))
+
+    # --- Email / SMTP -------------------------------------------------------
+    email_host = models.CharField(max_length=180, blank=True, default='', verbose_name=_('SMTP host'))
+    email_port = models.PositiveIntegerField(default=587, verbose_name=_('SMTP port'))
+    email_use_tls = models.BooleanField(default=True, verbose_name=_('Use TLS'))
+    email_host_user = models.CharField(max_length=180, blank=True, default='', verbose_name=_('SMTP user'))
+    email_host_password = models.CharField(max_length=255, blank=True, default='', verbose_name=_('SMTP password'))
+    default_from_email = models.CharField(max_length=180, blank=True, default='', verbose_name=_('Default From address'))
+
+    # --- Bookkeeping --------------------------------------------------------
+    modified_at = models.DateTimeField(auto_now=True, editable=False)
+
+    class Meta:
+        verbose_name = _('Site setting')
+        verbose_name_plural = _('Site settings')
+
+    def __str__(self):
+        return self.site_name or 'Site settings'
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+        from django.core.cache import cache
+        cache.delete('core:site_settings')
+        self._apply_runtime_settings()
+
+    @classmethod
+    def load(cls):
+        from django.core.cache import cache
+        cached = cache.get('core:site_settings')
+        if cached is not None:
+            return cached
+        obj, _created = cls.objects.get_or_create(pk=1)
+        cache.set('core:site_settings', obj, 60 * 10)
+        return obj
+
+    def _apply_runtime_settings(self):
+        """Apply SMTP + Microsoft overrides to django.conf.settings at runtime."""
+        from django.conf import settings as dj_settings
+        if self.email_host:
+            dj_settings.EMAIL_HOST = self.email_host
+            dj_settings.EMAIL_PORT = int(self.email_port or 587)
+            dj_settings.EMAIL_USE_TLS = bool(self.email_use_tls)
+            dj_settings.EMAIL_HOST_USER = self.email_host_user or ''
+            dj_settings.EMAIL_HOST_PASSWORD = self.email_host_password or ''
+            if self.default_from_email:
+                dj_settings.DEFAULT_FROM_EMAIL = self.default_from_email
+
+        # Microsoft / Azure AD provider override
+        if self.ms_client_id:
+            providers = getattr(dj_settings, 'SOCIALACCOUNT_PROVIDERS', None) or {}
+            ms = providers.setdefault('microsoft', {})
+            apps = ms.setdefault('APPS', [{}])
+            if not apps:
+                apps.append({})
+            apps[0]['client_id'] = self.ms_client_id
+            apps[0]['secret'] = self.ms_secret or apps[0].get('secret', '')
+            apps[0].setdefault('settings', {})['tenant'] = self.ms_tenant or 'common'
+            dj_settings.SOCIALACCOUNT_PROVIDERS = providers
+            dj_settings.MICROSOFT_AUTHORIZATION_URL = (
+                f"https://login.microsoftonline.com/{self.ms_tenant or 'common'}/oauth2/v2.0/authorize"
+            )
+            dj_settings.MICROSOFT_TOKEN_URL = (
+                f"https://login.microsoftonline.com/{self.ms_tenant or 'common'}/oauth2/v2.0/token"
+            )
+
+
+class SavedView(models.Model):
+    """A user-saved filter/search URL for any list page.
+
+    `model_key` is a free-form identifier of the list page (e.g. 'cases.litigationcases',
+    'activities.task', 'activities.hearing'). `query` is the raw querystring (no leading '?').
+    `is_shared` makes the view visible to everyone in the list page's dropdown.
+    """
+    user = models.ForeignKey(
+        'accounts.User', on_delete=models.CASCADE, related_name='saved_views',
+        verbose_name=_('User'),
+    )
+    model_key = models.CharField(_('Model key'), max_length=100, db_index=True)
+    name = models.CharField(_('Name'), max_length=120)
+    query = models.TextField(_('Query'), blank=True, default='')
+    is_shared = models.BooleanField(_('Shared'), default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('Saved view')
+        verbose_name_plural = _('Saved views')
+        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'model_key', 'name'],
+                name='savedview_unique_per_user_key_name',
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.model_key})"

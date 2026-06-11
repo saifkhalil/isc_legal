@@ -6,32 +6,38 @@
 {% block content %}
 {% load static %}
 <div class="main">
-    <section class="">
+    <section class="py-3 py-md-4">
         <div class="container">
             <div class="row">
-                <div class="col-md-12 text-center">
+                <div class="col-12 text-center">
                     <h2>{% trans 'About' %}</h2>
                 </div>
             </div>
         </div>
     </section>
-    <section class="ptb80">
+    <section class="py-4 py-md-5">
         <div class="container">
-            <div class="col-md-12">
-                <h4 class="ptb20">{% trans 'How we can help you' %}</h4>
+            <div class="col-12">
+                <h4 class="py-3">{% trans 'How we can help you' %}</h4>
                 <p>{% trans 'ddvTest' %} dd</p>
-                <table >
+                <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
                     <tr>
-                      <td>id</td>
-                      <td>name</td>
-                      <td>subject</td>
+                      <th>id</th>
+                      <th>name</th>
+                      <th>subject</th>
                     </tr>
+                    </thead>
+                    <tbody>
                     <tr>
                       <td>1qw</td>
                       <td>14d</td>
                       <td>10</td>
                     </tr>
+                    </tbody>
                   </table>
+                </div>
             </div>
         </div>
     </section>

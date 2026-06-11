@@ -1,0 +1,85 @@
+{% load i18n %}
+{% load file_filters %}
+{% load humanize %}
+{% comment %}
+Single audit entry in the timeline. Required ctx: log, action_class, action_icon
+{% endcomment %}
+<li class="obj-hist__entry obj-hist__entry--{{ action_class }}"
+    data-obj-hist-text="{{ log.actor }} {{ log.get_action_display }} {% for c in log.changes %}{{ c }} {% endfor %}">
+
+  <div class="obj-hist__node"><i class="bi {{ action_icon }}"></i></div>
+
+  <div class="obj-hist__card">
+    <div class="obj-hist__row">
+      <div class="obj-hist__connector">
+        <span class="obj-hist__action">
+          <i class="bi {{ action_icon }}"></i> {{ log.get_action_display }}
+        </span>
+        <span class="obj-hist__actor">
+          {% include 'includes/_user_with_photo.html' with value=log.actor %}
+        </span>
+        {% if log.action != 0 %}
+          <span>{% if log.changes|length > 1 %}{% trans 'changed' %}{% else %}{% trans 'changed' %}{% endif %}</span>
+          <span class="obj-hist__fields">
+            {% for change in log.changes %}
+              {% with field_translations|dict_get:change as translated_name %}
+                <span class="obj-hist__field-chip">{{ translated_name|default:change }}</span>
+              {% endwith %}
+            {% endfor %}
+          </span>
+        {% endif %}
+      </div>
+      <time class="obj-hist__time" data-bs-toggle="tooltip" data-bs-placement="top"
+            title="{{ log.timestamp|date:'Y-m-d h:i:s a' }}">
+        {{ log.timestamp|naturaltime }}
+      </time>
+    </div>
+
+    <button type="button" class="obj-hist__more collapsed"
+            data-bs-toggle="collapse" data-bs-target="#log_{{ log.id }}"
+            aria-expanded="false" aria-controls="log_{{ log.id }}">
+      <i class="bi bi-chevron-down"></i>
+      <span>{% trans 'See details' %}</span>
+    </button>
+
+    <ul class="obj-hist__diff collapse" id="log_{{ log.id }}">
+      {% for change in log|history_changes %}
+        <li class="obj-hist__diff-item">
+          <div class="obj-hist__diff-key">
+            <i class="bi bi-dot"></i>
+            {{ change.name }}
+            {% if change.is_m2m and change.operation %}
+              <span class="obj-hist__op obj-hist__op--{{ change.operation }}">
+                {% if change.operation == 'add' %}<i class="bi bi-plus-lg"></i> {% trans 'added' %}
+                {% elif change.operation == 'delete' %}<i class="bi bi-dash-lg"></i> {% trans 'removed' %}
+                {% else %}{{ change.operation }}{% endif %}
+              </span>
+            {% endif %}
+          </div>
+          <div class="obj-hist__diff-vals">
+            {% if change.is_m2m %}
+              {% for val in change.values %}
+                <span class="obj-hist__val obj-hist__val--to" title="{{ val }}">{{ val }}</span>
+                {% if not forloop.last %}<span class="obj-hist__sep">·</span>{% endif %}
+              {% empty %}
+                <span class="obj-hist__val obj-hist__val--empty">{% trans 'empty' %}</span>
+              {% endfor %}
+            {% else %}
+              {% for val in change.values %}
+                {% if val and val != 'None' %}
+                  <span class="obj-hist__val {% if forloop.first and change.values|length > 1 %}obj-hist__val--from{% else %}obj-hist__val--to{% endif %}"
+                        title="{{ val }}">{{ val }}</span>
+                {% else %}
+                  <span class="obj-hist__val obj-hist__val--empty">{% trans 'empty' %}</span>
+                {% endif %}
+                {% if not forloop.last %}
+                  <i class="bi bi-arrow-right obj-hist__arrow"></i>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</li>

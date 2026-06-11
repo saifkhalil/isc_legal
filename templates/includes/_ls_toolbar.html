@@ -1,0 +1,51 @@
+{% load i18n %}
+{# Sticky toolbar: inline search, filter drawer trigger, columns, density. #}
+<div class="ls-toolbar" role="toolbar" aria-label="{% trans 'List toolbar' %}">
+
+  <form method="GET" class="ls-search" role="search" id="lsSearchForm">
+    <i class="bi bi-search ls-search__icon" aria-hidden="true"></i>
+    <input type="search" name="keywords" id="lsSearch"
+           value="{{ keywords_value|default:'' }}"
+           placeholder="{% trans 'Search…' %}"
+           aria-label="{% trans 'Search' %}">
+    {# preserve other GET params so search submit doesn't drop them #}
+    {% for k, v in preserve_params %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  </form>
+
+  <span class="ls-toolbar__divider d-none d-md-block" aria-hidden="true"></span>
+
+  <div class="ls-toolbar__group">
+    <button type="button" class="ls-btn-ghost"
+            data-bs-toggle="offcanvas" data-bs-target="#lsFilterDrawer"
+            aria-controls="lsFilterDrawer">
+      <i class="bi bi-funnel-fill" aria-hidden="true"></i>
+      <span>{% trans 'Filters' %}</span>
+      {% if active_filters_count %}<span class="ls-badge-count">{{ active_filters_count }}</span>{% endif %}
+    </button>
+
+    <div class="dropdown">
+      <button type="button" class="ls-btn-ghost" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+        <i class="bi bi-layout-three-columns" aria-hidden="true"></i>
+        <span>{% trans 'Columns' %}</span>
+      </button>
+      {% include 'includes/_ls_column_picker.html' with columns=columns hidden_cols=hidden_cols view_key=view_key %}
+    </div>
+
+    <div class="ls-segment" role="group" aria-label="{% trans 'Density' %}" id="lsDensity">
+      <button type="button" data-density="comfortable" class="is-active" title="{% trans 'Comfortable' %}">
+        <i class="bi bi-distribute-vertical"></i>
+      </button>
+      <button type="button" data-density="compact" title="{% trans 'Compact' %}">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+
+    {% if list_export_url %}
+    <a href="{{ list_export_url }}{% if filter_query %}?{{ filter_query }}{% endif %}"
+       class="ls-btn-ghost" title="{% trans 'Export CSV' %}">
+      <i class="bi bi-download" aria-hidden="true"></i>
+      <span>{% trans 'Export CSV' %}</span>
+    </a>
+    {% endif %}
+  </div>
+</div>

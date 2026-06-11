@@ -28,3 +28,19 @@ class MyPermission(BasePermission):
         #     return True
         # return False
         return True
+
+
+class Manager_SuperUser(BasePermission):
+    message = "ليس لديك صلاحية للقيام بهذه العملية"
+
+    def has_permission(self, request, view):
+        if request.method == "DELETE":
+            return bool(
+                request.user.is_manager
+                or request.user.is_superuser
+                or request.user.is_sub_manager
+            )
+        return True
+
+
+Manager_SuperUser_Sub_Manager = Manager_SuperUser

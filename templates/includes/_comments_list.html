@@ -2,68 +2,110 @@
 {% load static %}
 {% load file_filters %}
 {% load humanize %}
-<div class="card shadow-sm p-3 mb-3" {% if user.enable_transition %} data-aos="zoom-in" data-aos-delay="100" {% endif %}>
-<p class="pb-3"><i class="bi bi-chat-left-text"></i> {% trans 'Comments' %}</p>
-  <div class="edits-list overflow-auto develop-scroll mb-3" style="height:25vh;">
-          {% for comment in comments %}
-          <div data-show="true" class="alert alert-secondary alert-no-icon" role="alert" style="margin-bottom: 10px;">
-            <div class="alert-content">
-              <div class="alert-message">
-              <div class="w-full mb-2">
-                <div class="breif">
-                <div class="flex items-start justify-between">
-                  <div class="items-center gap-1 flex-wrap" style="flex: 5 1 0%;">
-                    <h4 class="mb-3">{{ comment.comment }}</h4>
-                    <h6 class="text-muted fs-8" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ comment.created_at|date:"Y-m-d h:i:s a" }}">{% include 'includes/_user_with_photo.html' with value=comment.created_by %} - {{ comment.created_at|naturaltime }}  <button class="underline cursor-pointer text-xs text-green-600 bg-transparent" data-bs-toggle="collapse" data-bs-target="#parent_comment_{{ comment.id }}"> {% trans 'Replies...' %}</button></h6>
-                  </div>
-                </div>
-              </div>
-              </div>
-              <div class="collapse reply-section" id="parent_comment_{{ comment.id }}">
-                {% for reply in comment.replies.all %}
-                  <div class="pb-1" >
-                  <div data-show="true" class="alert alert-light " role="alert">
-                  <div class="alert-content">
-              <div class="alert-message">
-              <h4 class="mb-3">{{ reply.reply }}</h4>
-                    <h6 class="text-muted fs-8" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ reply.created_at|date:"Y-m-d h:i:s a" }}">{% include 'includes/_user_with_photo.html' with value=reply.created_by %} - {{ reply.created_at|naturaltime }}</h6>
-                  </div>
-                  </div>
-                  </div>
-                  </div>
-                  {% endfor %}
-              <div id="comment_{{ comment.id }}">
-                 <form method="post" action="{% url 'new_comment_reply' comment_id=comment.id %}">
-                   <input type="hidden" id="url" name="url" value="">
-                          {% csrf_token %}
-                   <div class="input-group">
-                      <input class="form-control" id="content" name="content" placeholder="{% trans 'Reply' %}" required>
-                      <button class="input-group-text btn qi-primary" type="submit">{% trans 'Submit' %}</button>
-                   </div>
-                    </form>
-              </div>
+
+<div class="so-section">
+  <div class="so-section__head">
+    <h3 class="so-section__title">
+      <i class="bi bi-chat-left-text-fill"></i>
+      {% trans 'Comments' %}
+    </h3>
+    <span class="so-section__count">{{ comments|length }}</span>
+  </div>
+  <div class="so-section__body">
+
+    <div class="so-feed">
+      {% for comment in comments %}
+        <article class="so-item" id="comment-{{ comment.id }}">
+          <div class="so-item__avatar" aria-hidden="true">
+            {% if comment.created_by.photo %}
+              <img src="{{ comment.created_by.photo.url }}" alt="" loading="lazy">
+            {% else %}
+              <span>{{ comment.created_by.first_name|slice:":1"|upper }}{{ comment.created_by.last_name|slice:":1"|upper }}</span>
+            {% endif %}
+          </div>
+          <div class="so-item__body">
+            <p class="so-item__text">{{ comment.comment|highlight_mentions }}</p>
+            <div class="so-item__meta">
+              {% include 'includes/_user_with_photo.html' with value=comment.created_by hide_photo=True %}
             </div>
+            <div class="so-item__actions">
+              <button type="button" class="so-link"
+                      data-bs-toggle="collapse" data-bs-target="#parent_comment_{{ comment.id }}">
+                <i class="bi bi-reply"></i>
+                {% trans 'Replies' %}
+                {% if comment.replies.all|length %}<span>· {{ comment.replies.all|length }}</span>{% endif %}
+              </button>
+            </div>
+
+            <div class="collapse" id="parent_comment_{{ comment.id }}">
+              <div class="so-replies">
+                {% for reply in comment.replies.all %}
+                  <div class="so-reply">
+                    <div class="so-item__avatar" aria-hidden="true">
+                      {% if reply.created_by.photo %}
+                        <img src="{{ reply.created_by.photo.url }}" alt="" loading="lazy">
+                      {% else %}
+                        <span>{{ reply.created_by.first_name|slice:":1"|upper }}{{ reply.created_by.last_name|slice:":1"|upper }}</span>
+                      {% endif %}
+                    </div>
+                    <div class="so-item__body">
+                      <p class="so-item__text">{{ reply.reply|highlight_mentions }}</p>
+                      <div class="so-item__meta">
+                        {% include 'includes/_user_with_photo.html' with value=reply.created_by hide_photo=True %}
+                      </div>
+                    </div>
+                    <time class="so-item__time"
+                          data-bs-toggle="tooltip" data-bs-placement="top"
+                          title="{{ reply.created_at|date:'Y-m-d h:i:s a' }}">
+                      {{ reply.created_at|naturaltime }}
+                    </time>
+                  </div>
+                {% endfor %}
+
+                <form method="post" action="{% url 'new_comment_reply' comment_id=comment.id %}" class="so-composer so-composer--inline">
+                  <input type="hidden" id="url" name="url" value="">
+                  {% csrf_token %}
+                  <label class="so-composer__field">
+                    <input type="text" id="content" name="content" placeholder="{% trans 'Write a reply…' %}" required>
+                    <button class="so-composer__send" type="submit">
+                      <i class="bi bi-send-fill"></i> {% trans 'Reply' %}
+                    </button>
+                  </label>
+                </form>
               </div>
             </div>
           </div>
-            {% empty %}
-            <div class="alert alert-light p-3 text-center">{% trans 'No data available' %}</div>
-    {% endfor %}
-  </div>
-    <form method="post" action="{% url obj_new_comment obj_id %}">
+          <time class="so-item__time" data-bs-toggle="tooltip" data-bs-placement="top"
+                title="{{ comment.created_at|date:'Y-m-d h:i:s a' }}">
+            {{ comment.created_at|naturaltime }}
+          </time>
+        </article>
+      {% empty %}
+        <div class="so-empty">
+          <i class="bi bi-chat-square-dots"></i>
+          <span class="so-empty__label">{% trans 'No data available' %}</span>
+        </div>
+      {% endfor %}
+    </div>
+
+    <form method="post" action="{% url obj_new_comment obj_id %}" class="so-composer">
       {% csrf_token %}
-      <div class="input-group">
-        <textarea rows="3" class="form-control" id="content" name="content" placeholder="{% trans 'Comment' %}" required></textarea>
-        <button class="input-group-text btn qi-primary" type="submit">{% trans 'Submit' %}</button>
-      </div>
-</form>
+      <label class="so-composer__field">
+        <textarea rows="3" id="content" name="content"
+                  placeholder="{% trans 'Add a comment…' %}" required></textarea>
+        <button class="so-composer__send" type="submit">
+          <i class="bi bi-send-fill"></i> {% trans 'Submit' %}
+        </button>
+      </label>
+    </form>
+
+  </div>
 </div>
+
 <script src="{% static 'js/tribute.min.js' %}"></script>
 {% include 'js/mension.js' %}
 <script>
   $(document).ready(function () {
-    document.querySelectorAll('[id=url]').forEach(element=>
-    element.value = document.URL
-  );
+    document.querySelectorAll('[id=url]').forEach(function (el) { el.value = document.URL; });
   });
 </script>

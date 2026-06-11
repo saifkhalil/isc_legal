@@ -1,0 +1,19 @@
+{% load i18n %}
+{% if user.is_authenticated %}
+<header class="app-topbar">
+  {# Toggle: opens the drawer on mobile (offcanvas), collapses sidebar on desktop. #}
+  <button class="btn qi-burger" type="button" id="appSidebarToggle"
+          aria-controls="appSidebar" aria-label="{% trans 'Toggle navigation' %}">
+    <span class="qi-burger-bars" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+  </button>
+
+  <h1 class="app-topbar-title mb-0">{% block page_title %}{% endblock %}</h1>
+
+  <div class="app-topbar-actions ms-auto d-flex align-items-center gap-2">
+    {% include 'includes/_notifications.html' %}
+  </div>
+</header>
+{% endif %}
+

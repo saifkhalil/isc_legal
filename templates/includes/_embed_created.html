@@ -1,0 +1,35 @@
+{% load i18n %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% trans 'Saved' %}</title>
+  <style>
+    html,body{height:100%;margin:0}
+    body{display:flex;flex-direction:column;align-items:center;justify-content:center;
+         gap:.8rem;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+         color:#475569;background:#fff}
+    .ec-spin{width:30px;height:30px;border-radius:50%;
+             border:3px solid #e2e8f0;border-top-color:#4F758B;
+             animation:ec 0.7s linear infinite}
+    @keyframes ec{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <span class="ec-spin" aria-hidden="true"></span>
+  <div>{% trans 'Saved. Opening…' %}</div>
+  <script>
+    (function () {
+      var url = "{{ redirect_url|escapejs }}";
+      // Notify the parent window (the create modal) to navigate to the record.
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'obj-created', url: url }, window.location.origin);
+          return;
+        }
+      } catch (e) { /* ignore */ }
+      // Opened directly (no modal): just go to the new record.
+      window.location.href = url;
+    })();
+  </script>
+</body>
+</html>

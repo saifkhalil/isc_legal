@@ -1,22 +1,9 @@
-import threading
-
-from django.conf import settings
-from django.core.mail import EmailMessage
-
-
-class EmailThread(threading.Thread):
-    def __init__(self, subject, html_content, recipient_list):
-        self.subject = subject
-        self.recipient_list = recipient_list
-        self.html_content = html_content
-        threading.Thread.__init__(self)
-
-    def run(self):
-        msg = EmailMessage(self.subject, self.html_content, settings.EMAIL_HOST_USER, self.recipient_list)
-        msg.content_subtype = "html"
-        msg.send()
+"""Backwards-compat shim. Email sending was moved off background threads
+onto Celery; this module now just re-exports a delay()-style helper so
+existing callers keep working without changes."""
 
 
 def send_html_mail(subject, html_content, recipient_list):
-    EmailThread(subject, html_content, recipient_list).start()
+    from core.tasks import send_html_mail as _task
+    _task.delay(subject, html_content, list(recipient_list))
 

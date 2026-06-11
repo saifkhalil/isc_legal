@@ -1,0 +1,100 @@
+{% extends "reports/base.html" %}
+{% load i18n humanize %}
+
+{% block rp_title %}{% trans 'My day' %}{% endblock %}
+{% block rp_sub %}{% trans 'Personal workload, deadlines and assignments.' %}{% endblock %}
+
+{% block rp_body %}
+<div class="rp-grid rp-grid--2">
+  <section class="rp-card">
+    <header class="rp-card__head">
+      <h3>{% trans "Today's hearings" %}</h3>
+      <a class="rp-link" href="{% url 'hearings_list' %}">{% trans 'All hearings' %}</a>
+    </header>
+    {% if data.today_hearings %}
+      <ul class="rp-list">
+        {% for h in data.today_hearings %}
+          <li class="rp-list__item">
+            <i class="bi bi-gavel rp-list__icon"></i>
+            <a class="rp-list__title" href="{% url 'hearing_view' h.id %}">{{ h.name|default:_('Hearing') }}</a>
+            <span class="rp-list__meta">{{ h.hearing_date|time:'H:i' }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="rp-empty">{% trans 'No hearings scheduled for today.' %}</p>
+    {% endif %}
+  </section>
+
+  <section class="rp-card">
+    <header class="rp-card__head">
+      <h3>{% trans "Today's tasks" %}</h3>
+      <a class="rp-link" href="{% url 'tasks_list' %}">{% trans 'All tasks' %}</a>
+    </header>
+    {% if data.today_tasks %}
+      <ul class="rp-list">
+        {% for t in data.today_tasks %}
+          <li class="rp-list__item">
+            <i class="bi bi-check-square rp-list__icon"></i>
+            <a class="rp-list__title" href="{% url 'task_view' t.id %}">{{ t.title }}</a>
+            <span class="rp-list__meta">{{ t.due_date|date:'Y-m-d' }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="rp-empty">{% trans 'No tasks due today.' %}</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="rp-grid rp-grid--2">
+  <section class="rp-card">
+    <header class="rp-card__head">
+      <h3>{% trans 'Open cases by stage' %}</h3>
+    </header>
+    <div class="rp-chart"><canvas id="rpStage"></canvas></div>
+  </section>
+
+  <section class="rp-card">
+    <header class="rp-card__head">
+      <h3>{% trans 'Overdue tasks' %}</h3>
+      <span class="rp-pill rp-pill--danger">{{ data.overdue_top|length }}</span>
+    </header>
+    {% if data.overdue_top %}
+      <ul class="rp-list">
+        {% for t in data.overdue_top %}
+          <li class="rp-list__item">
+            <i class="bi bi-exclamation-triangle rp-list__icon rp-list__icon--danger"></i>
+            <a class="rp-list__title" href="{% url 'task_view' t.id %}">{{ t.title }}</a>
+            <span class="rp-list__meta">{{ t.due_date|date:'Y-m-d' }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="rp-empty">{% trans 'No overdue tasks. Great work.' %}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block rp_scripts %}
+<script>
+(function(){
+  const stageEl = document.getElementById('rpStage');
+  if (!stageEl || !window.Chart) return;
+  const stageData = {{ by_stage_js }};
+  new Chart(stageEl, {
+    type: 'doughnut',
+    data: {
+      labels: stageData.map(d => d.Stage__name || '{% trans "Unspecified" %}'),
+      datasets: [{
+        data: stageData.map(d => d.n),
+        backgroundColor: ['#4F758B','#FFDD00','#6FA0BC','#A88A1F','#7B8A99','#C0392B','#3F6276','#94A3B8'],
+        borderWidth: 0,
+      }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, cutout: '62%' }
+  });
+})();
+</script>
+{% endblock %}

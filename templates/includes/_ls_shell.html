@@ -1,0 +1,315 @@
+{% load i18n static file_filters %}
+{# Enterprise list-page shell. Renders header → KPI strip → toolbar → chips → table → pagination. #}
+<section class="ls-page px-2 px-md-3 px-lg-4 py-3">
+
+  <header class="ls-header">
+    <div class="ls-header__titles">
+      <div class="ls-breadcrumb">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <i class="bi bi-chevron-right mx-1" style="font-size:10px;"></i>
+        <span>{{ page_title|default:_('List') }}</span>
+      </div>
+      <h1 class="ls-title">
+        {{ page_title|default:_('Records') }}
+        {% if objs_count is not None %}
+          <span class="text-muted fs-6 fw-normal ms-2">({{ objs_count }})</span>
+        {% endif %}
+      </h1>
+      {% if page_subtitle %}<p class="ls-subtitle">{{ page_subtitle }}</p>{% endif %}
+    </div>
+    <div class="ls-header__actions">
+      {% if obj_create %}
+      {% if site_settings.create_in_modal %}
+        <a href="{% url obj_create.url %}" class="ls-btn-primary" id="qiCreateTrigger"
+           data-create-url="{% url obj_create.url %}" data-create-name="{{ obj_create.name }}">
+          <i class="bi bi-plus-lg"></i>
+          <span>{{ obj_create.name }}</span>
+        </a>
+      {% else %}
+        <a href="{% url obj_create.url %}" class="ls-btn-primary">
+          <i class="bi bi-plus-lg"></i>
+          <span>{{ obj_create.name }}</span>
+        </a>
+      {% endif %}
+      {% endif %}
+    </div>
+  </header>
+
+  {% include 'includes/_ls_kpis.html' with kpis=kpis %}
+
+  {% include 'includes/_ls_toolbar.html' with filters=filter_fields columns=columns hidden_cols=hidden_cols view_key=view_key active_filters_count=active_filters_count keywords_value=keywords_value preserve_params=preserve_params list_export_url=list_export_url filter_query=filter_query %}
+
+  {% if model_key %}
+    {% include 'includes/_saved_views.html' with model_key=model_key %}
+  {% endif %}
+
+  {% include 'includes/_ls_active_chips.html' with active_filters=active_filters %}
+
+  {% include 'includes/_ls_drawer.html' with filters=filter_fields session=session %}
+
+  {% include 'includes/_ls_table.html' with objs=objs headers=headers fields_to_show=fields_to_show hidden_cols=hidden_cols obj_view=obj_view obj_edit=obj_edit user=user list_hide_row_actions=list_hide_row_actions view_key=view_key %}
+
+  {% include 'includes/_pagination.html' with objs=objs filter_query=filter_query %}
+
+</section>
+
+<script type="text/javascript">
+  {% include 'js/objs_list.js' %}
+</script>
+<script type="text/javascript">
+(function () {
+  // Row click → navigate to obj_view, unless click landed on an interactive element.
+  document.querySelectorAll('#lsTable tbody tr.ls-row').forEach(function (row) {
+    row.addEventListener('click', function (e) {
+      var target = e.target;
+      if (target.closest('a, button, input, select, textarea, label, .dropdown-menu, [data-no-row-nav]')) return;
+      var href = row.getAttribute('data-href');
+      if (href) window.location.href = href;
+    });
+  });
+
+  // Density toggle (persists in localStorage per view).
+  var key = 'ls-density:{{ view_key|default:"default" }}';
+  var table = document.getElementById('lsTable');
+  var segment = document.getElementById('lsDensity');
+  function applyDensity(mode) {
+    if (!table) return;
+    table.classList.toggle('ls-table--compact', mode === 'compact');
+    if (!segment) return;
+    segment.querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-density') === mode);
+    });
+  }
+  applyDensity(localStorage.getItem(key) || 'comfortable');
+  if (segment) {
+    segment.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-density]');
+      if (!btn) return;
+      var mode = btn.getAttribute('data-density');
+      localStorage.setItem(key, mode);
+      applyDensity(mode);
+    });
+  }
+
+  // Columns form → POST then reload current page.
+  var colsForm = document.getElementById('lsColsForm');
+  if (colsForm) {
+    colsForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = new FormData(colsForm);
+      // Append explicit order from the picker (its current DOM order).
+      var listEl = document.getElementById('lsColsList');
+      if (listEl) {
+        listEl.querySelectorAll('.ls-cols-item').forEach(function (li) {
+          data.append('order', li.getAttribute('data-col'));
+        });
+      }
+      fetch(colsForm.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        credentials: 'same-origin'
+      }).then(function () { window.location.reload(); });
+    });
+  }
+
+  // ── Drag-to-reorder: column picker list ─────────────────────────────
+  (function () {
+    var list = document.getElementById('lsColsList');
+    if (!list) return;
+    var dragEl = null;
+    list.querySelectorAll('.ls-cols-item').forEach(function (li) {
+      li.addEventListener('dragstart', function (e) {
+        dragEl = li; li.classList.add('is-dragging');
+        try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', li.getAttribute('data-col')); } catch (_) {}
+      });
+      li.addEventListener('dragend', function () { li.classList.remove('is-dragging'); dragEl = null; });
+      li.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        if (!dragEl || dragEl === li) return;
+        var rect = li.getBoundingClientRect();
+        var after = (e.clientY - rect.top) > rect.height / 2;
+        li.parentNode.insertBefore(dragEl, after ? li.nextSibling : li);
+      });
+    });
+  })();
+
+  // ── Drag-to-reorder: table headers ──────────────────────────────────
+  (function () {
+    var table = document.getElementById('lsTable');
+    if (!table) return;
+    var headRow = document.getElementById('lsTHeadRow');
+    var ths = headRow ? headRow.querySelectorAll('th[data-col]') : [];
+    if (!ths.length) return;
+    var csrf = (document.querySelector('input[name=csrfmiddlewaretoken]') || {}).value || '';
+    var url = '{% url "set_list_columns" %}';
+    var viewKey = table.getAttribute('data-view-key') || '';
+    var dragTh = null;
+
+    function persist() {
+      var order = [];
+      headRow.querySelectorAll('th[data-col]').forEach(function (th) {
+        order.push(th.getAttribute('data-col'));
+      });
+      var visible = order.filter(function (k) {
+        var th = headRow.querySelector('th[data-col="' + k + '"]');
+        return th && !th.classList.contains('is-hidden');
+      });
+      var data = new FormData();
+      data.append('view_key', viewKey);
+      order.forEach(function (k) { data.append('all', k); data.append('order', k); });
+      visible.forEach(function (k) { data.append('visible', k); });
+      fetch(url, {
+        method: 'POST',
+        body: data,
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': csrf },
+        credentials: 'same-origin'
+      }).then(function () { window.location.reload(); });
+    }
+
+    ths.forEach(function (th) {
+      th.addEventListener('dragstart', function (e) {
+        dragTh = th; th.classList.add('is-dragging');
+        try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', th.getAttribute('data-col')); } catch (_) {}
+      });
+      th.addEventListener('dragend', function () { th.classList.remove('is-dragging'); dragTh = null; });
+      th.addEventListener('dragover', function (e) {
+        if (!dragTh || dragTh === th) return;
+        e.preventDefault();
+        var rect = th.getBoundingClientRect();
+        var rtl = document.documentElement.getAttribute('dir') === 'rtl' || document.body.dir === 'rtl';
+        var midpoint = rect.left + rect.width / 2;
+        var insertAfter = rtl ? (e.clientX < midpoint) : (e.clientX > midpoint);
+        th.parentNode.insertBefore(dragTh, insertAfter ? th.nextSibling : th);
+      });
+      th.addEventListener('drop', function (e) { e.preventDefault(); persist(); });
+    });
+  })();
+
+  // Search box submits the form on Enter (default), plus debounce-submit on input.
+  var searchForm = document.getElementById('lsSearchForm');
+  var searchInput = document.getElementById('lsSearch');
+  if (searchForm && searchInput) {
+    var t;
+    searchInput.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { searchForm.submit(); }, 450);
+    });
+  }
+})();
+</script>
+
+{% if obj_create and site_settings.create_in_modal %}
+{# ───────────────── Create-in-modal (embedded form) ───────────────── #}
+<div class="modal fade qi-cmodal" id="qiCreateModal" tabindex="-1" aria-hidden="true"
+     aria-labelledby="qiCreateModalLabel">
+  <div class="modal-dialog modal-dialog-centered qi-cmodal__dialog">
+    <div class="modal-content qi-cmodal__content">
+      <div class="modal-header qi-cmodal__head">
+        <div class="qi-cmodal__title">
+          <span class="qi-cmodal__icon"><i class="bi bi-plus-lg"></i></span>
+          <div class="qi-cmodal__titletext">
+            <h5 class="modal-title" id="qiCreateModalLabel">{{ obj_create.name }}</h5>
+            <p class="qi-cmodal__sub">{% trans 'Complete the form below to create a new record.' %}</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+      </div>
+      <div class="qi-cmodal__body">
+        <div class="qi-cmodal__loader" id="qiCreateLoader">
+          <span class="qi-cmodal__spin"></span>
+          <span>{% trans 'Loading…' %}</span>
+        </div>
+        <iframe class="qi-cmodal__frame" id="qiCreateFrame"
+                title="{{ obj_create.name }}" referrerpolicy="same-origin"></iframe>
+      </div>
+      <div class="modal-footer qi-cmodal__foot">
+        <span class="qi-cmodal__hint">
+          <i class="bi bi-shield-lock-fill"></i>{% trans 'Your changes are saved only when you click Create.' %}
+        </span>
+        <div class="qi-cmodal__actions">
+          <button type="button" class="qi-cbtn qi-cbtn--ghost" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+          <button type="button" class="qi-cbtn qi-cbtn--primary" id="qiCreateSubmit">
+            <span class="qi-cbtn__spin" aria-hidden="true"></span>
+            <i class="bi bi-check2-circle"></i><span>{% trans 'Create' %}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+(function () {
+  function init() {
+  var modalEl  = document.getElementById('qiCreateModal');
+  var trigger  = document.getElementById('qiCreateTrigger');
+  if (!modalEl || !trigger || typeof bootstrap === 'undefined') return;
+
+  var frame    = document.getElementById('qiCreateFrame');
+  var loader   = document.getElementById('qiCreateLoader');
+  var submitBtn = document.getElementById('qiCreateSubmit');
+  var createUrl = trigger.getAttribute('data-create-url');
+
+  function showLoader() { loader.classList.remove('is-hidden'); frame.classList.remove('is-ready'); }
+  function hideLoader() { loader.classList.add('is-hidden');   frame.classList.add('is-ready'); }
+  function setBusy(b)   { submitBtn.classList.toggle('is-busy', b); submitBtn.disabled = b; }
+
+  // Open the modal instead of navigating — but allow ctrl/cmd/middle-click to
+  // open the full page as a fallback.
+  trigger.addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  });
+
+  modalEl.addEventListener('show.bs.modal', function () {
+    showLoader();
+    setBusy(false);
+    var sep = createUrl.indexOf('?') === -1 ? '?' : '&';
+    frame.src = createUrl + sep + 'embed=1';
+  });
+
+  modalEl.addEventListener('hidden.bs.modal', function () {
+    frame.src = 'about:blank';
+  });
+
+  frame.addEventListener('load', function () {
+    var src = frame.getAttribute('src');
+    if (!src || src === 'about:blank') return;
+    // Fired on first render AND after a validation-error re-render.
+    hideLoader();
+    setBusy(false);
+  });
+
+  submitBtn.addEventListener('click', function () {
+    try {
+      var doc = frame.contentWindow.document;
+      var form = doc.getElementById('obj-main-form');
+      if (!form) return;
+      setBusy(true);
+      // Native submit → runs HTML5 validation + submits inside the iframe.
+      if (form.requestSubmit) { form.requestSubmit(); } else { form.submit(); }
+      // Show loader only once navigation actually begins.
+      setTimeout(showLoader, 120);
+    } catch (err) { console.error(err); setBusy(false); }
+  });
+
+  // The embedded success page posts back the new record's URL.
+  window.addEventListener('message', function (ev) {
+    if (ev.origin !== window.location.origin) return;
+    var data = ev.data || {};
+    if (data.type === 'obj-created' && data.url) {
+      window.location.href = data.url;
+    }
+  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+{% endif %}

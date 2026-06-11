@@ -1,42 +1,29 @@
 {% load i18n %}
-   <!-- Start of Pagination -->
-    <nav aria-label="Page navigation shadow-sm pb-5">
-      <ul class="pagination justify-content-center flex-wrap">
-        {% if objs.has_previous %}
-          <li class="page-item">
-            <a class="btn btn-light btn-sm mx-1 border border-secondary"
-               href="?{{ filter_query }}&page={{ objs.previous_page_number }}">{% trans 'Previous' %}</a>
-          </li>
-        {% else %}
-          <li class="page-item disabled">
-            <button class="btn btn-light btn-sm mx-1" disabled aria-disabled="true">{% trans 'Previous' %}</button>
-          </li>
-        {% endif %}
-        {% for i in page_range %}
-          {% if objs.number == i %}
-            <li class="page-item active">
-              <span class="btn btn-warning btn-sm mx-1 border border-secondary">{{ i }} <span class="visually-hidden">{% trans 'current' %}</span></span>
-            </li>
-          {% else %}
-            {% if i == objs.paginator.ELLIPSIS %}
-              <li class="page-item disabled " aria-disabled="true"><span class="btn btn-light btn-sm mx-1">{{ i }}</span>
-              </li>
-            {% else %}
-              <li class="page-item">
-                <a class="btn btn-light btn-sm mx-1 border border-secondary" href="?{{ filter_query }}&page={{ i }}">{{ i }}</a>
-              </li>
-            {% endif %}
-          {% endif %}
-        {% endfor %}
-        {% if objs.has_next %}
-          <li class="page-item">
-            <a class="btn btn-light btn-sm mx-1 border border-secondary" href="?{{ filter_query }}&page={{ objs.next_page_number }}">{% trans 'Next' %}</a>
-          </li>
-        {% else %}
-          <li class="page-item disabled">
-            <button class="btn btn-light btn-sm mx-1 border border-secondary" disabled aria-disabled="true">{% trans 'Next' %}</button>
-          </li>
-        {% endif %}
-      </ul>
-    </nav>
-<!-- End of Pagination -->
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+<!-- Modern pagination -->
+<nav aria-label="{% trans 'Page navigation' %}" class="qi-pager">
+  <div class="qi-pager__summary text-muted small">
+    {% blocktrans with start=objs.start_index end=objs.end_index total=objs.paginator.count %}Showing {{ start }}–{{ end }} of {{ total }}{% endblocktrans %}
+  </div>
+  <ul class="qi-pager__list" role="list">
+    {% if objs.has_previous %}
+      <li><a class="qi-pager__btn qi-pager__btn--nav" href="?{{ filter_query }}&page={{ objs.previous_page_number }}" aria-label="{% trans 'Previous' %}"><i class="bi bi-chevron-{% if LANGUAGE_BIDI %}right{% else %}left{% endif %}"></i><span class="d-none d-sm-inline ms-1">{% trans 'Previous' %}</span></a></li>
+    {% else %}
+      <li><span class="qi-pager__btn qi-pager__btn--nav is-disabled" aria-disabled="true"><i class="bi bi-chevron-{% if LANGUAGE_BIDI %}right{% else %}left{% endif %}"></i><span class="d-none d-sm-inline ms-1">{% trans 'Previous' %}</span></span></li>
+    {% endif %}
+    {% for i in page_range %}
+      {% if objs.number == i %}
+        <li><span class="qi-pager__btn is-active" aria-current="page">{{ i }}</span></li>
+      {% elif i == objs.paginator.ELLIPSIS %}
+        <li><span class="qi-pager__btn is-ellipsis" aria-hidden="true">{{ i }}</span></li>
+      {% else %}
+        <li><a class="qi-pager__btn" href="?{{ filter_query }}&page={{ i }}">{{ i }}</a></li>
+      {% endif %}
+    {% endfor %}
+    {% if objs.has_next %}
+      <li><a class="qi-pager__btn qi-pager__btn--nav" href="?{{ filter_query }}&page={{ objs.next_page_number }}" aria-label="{% trans 'Next' %}"><span class="d-none d-sm-inline me-1">{% trans 'Next' %}</span><i class="bi bi-chevron-{% if LANGUAGE_BIDI %}left{% else %}right{% endif %}"></i></a></li>
+    {% else %}
+      <li><span class="qi-pager__btn qi-pager__btn--nav is-disabled" aria-disabled="true"><span class="d-none d-sm-inline me-1">{% trans 'Next' %}</span><i class="bi bi-chevron-{% if LANGUAGE_BIDI %}left{% else %}right{% endif %}"></i></span></li>
+    {% endif %}
+  </ul>
+</nav>

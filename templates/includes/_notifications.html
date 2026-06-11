@@ -1,48 +1,117 @@
 {% load i18n %}
-<div class="dropdown">
-  <button class="fs-5 mx-4 mt-2 text-white bg-transparent" type="button" id="notificationDropdown" data-bs-toggle="dropdown"
-          aria-expanded="false">
-    <i class="bi bi-bell position-relative">
-                  <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-    <span id="notificationCount">{{ request.not_read_notifications_count }}</span>
-    <span class="visually-hidden">unread notifications</span>
-  </span></i>
+{% comment %}
+Enterprise notification bell + dropdown.
+All IDs and data-attributes preserved for existing JS handlers:
+#notificationDropdown, #notificationCount, #read_all_notifications,
+#delete_all_notifications, #notificationItems, #no_notifications,
+.notification-item[data-id]
+{% endcomment %}
+<div class="dropdown notif-dropdown">
+  <button class="btn notif-bell" type="button" id="notificationDropdown"
+          data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+          aria-label="{% trans 'Notifications' %}">
+    <i class="bi bi-bell-fill" aria-hidden="true"></i>
+    {% if request.not_read_notifications_count > 0 %}
+      <span class="notif-pulse" aria-hidden="true"></span>
+    {% endif %}
+    <span class="notif-badge{% if not request.not_read_notifications_count %} d-none{% endif %}">
+      <span id="notificationCount">{{ request.not_read_notifications_count }}</span>
+      <span class="visually-hidden">{% trans 'unread notifications' %}</span>
+    </span>
   </button>
-  <div class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown">
-    <div class="row mx-1 notification-header">
-      <p class="col col-auto mt-1 fs-5 fw-bolder text-dark text-center">{% trans 'Notifications' %}</p>
-      {% if request.not_read_notifications_count > 0 %}
-        <div class="col-auto mt-1"><a class="link-success link-zoom fs-7 text-center top-50 start-50" href="#"
-                                      id="read_all_notifications"><i
-          class="bi bi-check2-all"></i> {% trans 'Read All' %}</a></div>
-      {% endif %}
-      {% if request.not_deleted_notifications_count > 0 %}
-        <div class="col-auto mt-1"><a class="link-danger link-zoom fs-7 text-center top-50 start-50" href="#"
-                                      id="delete_all_notifications"><i
-          class="bi bi-x-circle"></i> {% trans 'Delete All' %}</a></div>
-      {% endif %}
-    </div>
-    <div>
-      <ul aria-labelledby="notificationDropdown" id="notificationItems">
 
-        {% for notification in request.notifications %}
+  <div class="dropdown-menu dropdown-menu-end notif-panel shadow-lg"
+       aria-labelledby="notificationDropdown">
 
-          <li class="{% if notification.is_read %}opacity-75{% endif %}">
-            <a class="dropdown-item notification-item" href="" data-id="{{ notification.id }}">
-              <p class="{% if not notification.is_read %}fw-bolder text-dark{% else %}text-muted {% endif %}">
-                {% if notification.action == 'created' %}{% trans 'create' %}{% elif notification.action == 'updated' %}
-                  {% trans 'update' %}{% else %}{% trans 'delete' %}{% endif %} {{ notification.content_type.name }} <i
-                class="text-primary">({{ notification.object_name }})</i></p>
-              <small
-                class="text-muted d-block"><strong>{{ notification.action_by.username }}</strong> {{ notification.action_at|date:"Y-m-d H:m:s" }}
-              </small>
-            </a>
-          </li>
-        {% empty %}
-          <li id="no_notifications" class="dropdown-item text-muted">No notifications</li>
-        {% endfor %}
-      </ul>
+    {# Header #}
+    <div class="notif-header">
+      <div class="d-flex align-items-center gap-2">
+        <span class="notif-title">{% trans 'Notifications' %}</span>
+        {% if request.not_read_notifications_count > 0 %}
+          <span class="notif-count-chip">{{ request.not_read_notifications_count }}</span>
+        {% endif %}
+      </div>
+      <div class="notif-header-actions d-flex align-items-center gap-1">
+        {% if request.not_read_notifications_count > 0 %}
+          <a href="#" id="read_all_notifications" class="notif-action"
+             title="{% trans 'Mark all as read' %}">
+            <i class="bi bi-check2-all"></i>
+            <span class="d-none d-sm-inline">{% trans 'Read all' %}</span>
+          </a>
+        {% endif %}
+        {% if request.not_deleted_notifications_count > 0 %}
+          <a href="#" id="delete_all_notifications" class="notif-action notif-action-danger"
+             title="{% trans 'Clear all' %}">
+            <i class="bi bi-trash3"></i>
+            <span class="d-none d-sm-inline">{% trans 'Clear' %}</span>
+          </a>
+        {% endif %}
+      </div>
     </div>
 
+    {# Body — scrollable list #}
+    <ul class="notif-list" id="notificationItems"
+        aria-labelledby="notificationDropdown">
+      {% for notification in request.notifications %}
+        <li class="notif-item {% if not notification.is_read %}is-unread{% endif %}">
+          <a class="notification-item" href="{% url 'open_notification' notification.id %}" data-id="{{ notification.id }}">
+            {# Action icon chip — colored by action type #}
+            <span class="notif-icon notif-icon-{{ notification.action }}" aria-hidden="true">
+              {% if notification.action == 'created' %}<i class="bi bi-plus-lg"></i>
+              {% elif notification.action == 'updated' %}<i class="bi bi-pencil"></i>
+              {% elif notification.action == 'deleted' %}<i class="bi bi-trash"></i>
+              {% elif notification.action == 'mention' %}<i class="bi bi-at"></i>
+              {% elif notification.action == 'shared' %}<i class="bi bi-person-plus"></i>
+              {% elif notification.action == 'assign' %}<i class="bi bi-person-plus"></i>
+              {% elif notification.action == 'reminder' %}<i class="bi bi-bell"></i>
+              {% elif notification.action == 'late' %}<i class="bi bi-clock-history"></i>
+              {% else %}<i class="bi bi-info-circle"></i>{% endif %}
+            </span>
+
+            <div class="notif-body">
+              <p class="notif-text">
+                <span class="notif-action-label">
+                  {% if notification.action == 'created' %}{% trans 'Created' %}
+                  {% elif notification.action == 'updated' %}{% trans 'Updated' %}
+                  {% elif notification.action == 'deleted' %}{% trans 'Deleted' %}
+                  {% elif notification.action == 'mention' %}{% trans 'Mentioned you in' %}
+                  {% elif notification.action == 'shared' %}{% trans 'Shared with you' %}
+                  {% elif notification.action == 'assign' %}{% trans 'Assigned' %}
+                  {% elif notification.action == 'reminder' %}{% trans 'Reminder' %}
+                  {% elif notification.action == 'late' %}{% trans 'Late' %}
+                  {% else %}{{ notification.action }}{% endif %}
+                </span>
+                <span class="notif-subject">{{ notification.content_type.name }}</span>
+                <span class="notif-object">{{ notification.object_name }}</span>
+              </p>
+              <p class="notif-meta">
+                <i class="bi bi-person"></i>
+                <strong>{{ notification.action_by.username }}</strong>
+                <span class="notif-dot">·</span>
+                <span>{{ notification.action_at|date:"Y-m-d H:i" }}</span>
+              </p>
+            </div>
+
+            {% if not notification.is_read %}
+              <span class="notif-unread-dot" aria-label="{% trans 'Unread' %}"></span>
+            {% endif %}
+          </a>
+        </li>
+      {% empty %}
+        <li id="no_notifications" class="notif-empty">
+          <i class="bi bi-bell-slash"></i>
+          <p>{% trans "You're all caught up" %}</p>
+          <small>{% trans 'New notifications will appear here.' %}</small>
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if request.notifications %}
+      <div class="notif-footer d-flex align-items-center justify-content-center gap-3">
+        <button type="button" id="notifLoadMore" class="notif-load-more">
+          <i class="bi bi-arrow-down-circle"></i> {% trans 'Load more' %}
+        </button>
+      </div>
+    {% endif %}
   </div>
 </div>

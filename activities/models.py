@@ -1,4 +1,6 @@
 from auditlog.registry import auditlog
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.urls import reverse
@@ -14,7 +16,7 @@ class hearing(models.Model):
     folder_id = models.IntegerField(blank=True, null=True, verbose_name=_('Folder'))
     hearing_date = models.DateTimeField(verbose_name=_('Hearing Date'))
     assignee = models.ManyToManyField(User, blank=True, verbose_name=_('Assignee'), related_name='hearing_assignees')
-    comments = models.ManyToManyField(comments, verbose_name="Comments", blank=True)
+    comments = models.ManyToManyField(comments, verbose_name=_("Comments"), blank=True)
     court = models.ForeignKey(court, on_delete=models.CASCADE, blank=True, null=True, verbose_name=_('Court name'))
     comments_by_lawyer = models.TextField(max_length=250, blank=True, null=True, verbose_name=_('Summary by lawyer'))
     is_deleted = models.BooleanField(default=False, verbose_name=_("Is Deleted"))
@@ -68,10 +70,10 @@ class task(models.Model):
                                     blank=True, verbose_name=_('Task Status'))
     case_id = models.IntegerField(blank=True, null=True, verbose_name=_('Litigation Case'))
     folder_id = models.IntegerField(blank=True, null=True, verbose_name=_('Folder'))
-    due_date = models.DateField(verbose_name=_('Due date'))
-    assign_date = models.DateField(verbose_name=_('Assign date'), blank=True, null=True)
+    due_date = models.DateTimeField(verbose_name=_('Due date'))
+    assign_date = models.DateTimeField(verbose_name=_('Assign date'), blank=True, null=True)
     documents = models.ManyToManyField(blank=True, related_name='tasks', to=documents, verbose_name=_('Documents'))
-    comments = models.ManyToManyField(comments, verbose_name="Comments", blank=True)
+    comments = models.ManyToManyField(comments, verbose_name=_("Comments"), blank=True)
     is_deleted = models.BooleanField(default=False, verbose_name=_("Is Deleted"))
     created_at = models.DateTimeField(auto_now_add=True, editable=False)
     modified_at = models.DateTimeField(auto_now=True, editable=False)
@@ -114,3 +116,38 @@ auditlog.register(
     },
     exclude_fields=['modified_by', 'created_by', 'remind_me']
 )
+
+
+class OutlookEventLinkQuerySet(models.QuerySet):
+    def for_obj(self, obj):
+        return self.filter(
+            content_type=ContentType.objects.get_for_model(obj.__class__),
+            object_id=obj.pk,
+        )
+
+    def for_obj_user(self, obj, user):
+        return self.for_obj(obj).filter(user=user)
+
+
+class OutlookEventLink(models.Model):
+    """One row per (task|hearing, assignee) — the Outlook event in that user's calendar."""
+
+    id = models.AutoField(primary_key=True)
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey('content_type', 'object_id')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='outlook_event_links')
+    outlook_event_id = models.CharField(max_length=255)
+    last_synced_at = models.DateTimeField(auto_now=True)
+
+    objects = OutlookEventLinkQuerySet.as_manager()
+
+    class Meta:
+        unique_together = [('content_type', 'object_id', 'user')]
+        indexes = [
+            models.Index(fields=['content_type', 'object_id']),
+            models.Index(fields=['user', 'outlook_event_id']),
+        ]
+
+    def __str__(self):
+        return f"{self.content_type.model}#{self.object_id} -> {self.user_id}:{self.outlook_event_id}"

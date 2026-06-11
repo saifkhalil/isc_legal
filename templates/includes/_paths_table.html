@@ -1,5 +1,6 @@
 {% load i18n file_filters %}
-<table class="table {% if paths|length > 0 %} table-hover {% endif %} shadow-sm" {% if user.enable_transition %}
+<div class="table-responsive">
+<table class="table align-middle {% if paths|length > 0 %} table-hover {% endif %} shadow-sm" {% if user.enable_transition %}
        data-aos="zoom-in" {% endif %}>
   <thead {% if user.enable_transition %} data-aos="zoom-in" {% endif %}>
   <tr class="bg-gray-100">
@@ -16,6 +17,7 @@
   {% include 'includes/_paths_loop.html' with paths=paths count=count %}
   </tbody>
 </table>
+</div>
 
 <script>
 $(document).ready(function () {

@@ -1,5 +1,5 @@
 {% load static i18n file_filters %}
-<div class="px-5 pb-2">
+<div class="px-0 px-md-3 px-lg-4 pb-2">
 {% if obj_create %}
   <a role="button"
      class="btn btn-primary pulse-primary"
@@ -9,7 +9,7 @@
   </a>
 {% endif %}
 </div>
-<div class="px-5 pb-2 text-dark row">
+<div class="px-0 px-md-3 px-lg-4 pb-2 text-dark row mx-0 align-items-center">
   <p class="col-auto">{% trans 'Count' %}: {{ objs_count|default:0 }}</p>
   {% if path_actions %}
   <div class="col-auto ms-auto">

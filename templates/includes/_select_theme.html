@@ -1,8 +1,14 @@
 {% load i18n %}
-<form action="{% url 'set_theme_color' %}" method="post" class="d-flex">
+<form action="{% url 'set_theme_color' %}" method="post" class="d-inline-flex">
   {% csrf_token %}
-  <select name="theme_color" class="form-select me-2" aria-label="Default select" onchange="this.form.submit()">
-    <option value="light" {% if user.theme_color == 'light' %}selected{% endif %}>🌞</option>
-    <option value="dark" {% if user.theme_color == 'dark' %}selected{% endif %}>🌙</option>
-  </select>
+  <div class="profile-segmented" role="radiogroup" aria-label="{% trans 'Theme' %}">
+    <label class="profile-seg-option{% if user.theme_color == 'light' %} active{% endif %}">
+      <input type="radio" name="theme_color" value="light"{% if user.theme_color == 'light' %} checked{% endif %} onchange="this.form.submit()">
+      <span>🌞</span>
+    </label>
+    <label class="profile-seg-option{% if user.theme_color == 'dark' %} active{% endif %}">
+      <input type="radio" name="theme_color" value="dark"{% if user.theme_color == 'dark' %} checked{% endif %} onchange="this.form.submit()">
+      <span>🌙</span>
+    </label>
+  </div>
 </form>

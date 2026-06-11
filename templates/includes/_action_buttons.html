@@ -1,11 +1,52 @@
 {% load file_filters i18n %}
-<a href="{% url obj_edit obj.id %}" class="btn btn-sm border border-warning text-warning"><i class="bi bi-pencil-square"></i></a>
-{% if user.is_manager or user.is_superuser %}
-  <button class="btn btn-sm border border-danger text-danger delete-obj" data-obj-id="{{ obj.id }}"><i class="bi bi-trash3-fill"></i></button>
-{% endif %}
-{% if obj.ImportantDevelopment %}
-<button class="btn btn-sm border border-success text-success " data-bs-toggle="popover" title="{% trans 'Latest important development' %}"
-        data-bs-content="<strong>{{ obj.ImportantDevelopment.last|default:'لا يوجد' }}</strong>{% if obj.ImportantDevelopment.last %}<br> {% trans 'Created by' %}: {{ obj.ImportantDevelopment.last.created_by.username }}<br> {% trans 'Created At' %}: {{ obj.ImportantDevelopment.last.created_at|date:'Y/m/d' }}{% endif %}">
-  <i class="bi bi-card-list"></i>
-</button>
-{% endif %}
+{% comment %}Kebab-only action menu. Edit lives inside the menu; Delete is isolated below a divider so it is never one accidental click away.{% endcomment %}
+<div class="dropdown ls-actions__more">
+  <button type="button"
+          class="ls-actions__btn ls-actions__btn--more"
+          data-bs-toggle="dropdown" data-bs-auto-close="true"
+          aria-expanded="false"
+          data-no-row-nav
+          title="{% trans 'More actions' %}"
+          aria-label="{% trans 'More actions' %}">
+    <i class="bi bi-three-dots-vertical"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-start ls-actions__menu">
+    <li>
+      <a class="dropdown-item" href="{% url obj_view obj.id %}">
+        <i class="bi bi-eye ls-menu-icon"></i>
+        <span>{% trans 'View details' %}</span>
+      </a>
+    </li>
+    <li>
+      <a class="dropdown-item" href="{% url obj_edit obj.id %}">
+        <i class="bi bi-pencil ls-menu-icon"></i>
+        <span>{% trans 'Edit' %}</span>
+      </a>
+    </li>
+    {% if obj.ImportantDevelopment and obj.ImportantDevelopment.last %}
+      <li>
+        <button type="button" class="dropdown-item"
+                data-bs-toggle="popover" data-bs-trigger="focus" tabindex="0"
+                data-bs-placement="left" data-bs-html="true"
+                title="{% trans 'Latest important development' %}"
+                data-bs-content="<strong>{{ obj.ImportantDevelopment.last }}</strong><br><small class='text-muted'>{% trans 'Created by' %}: {{ obj.ImportantDevelopment.last.created_by.username }}<br>{% trans 'Created At' %}: {{ obj.ImportantDevelopment.last.created_at|date:'Y/m/d' }}</small>">
+          <i class="bi bi-stars ls-menu-icon text-success"></i>
+          <span>{% trans 'Latest update' %}</span>
+        </button>
+      </li>
+    {% endif %}
+    {% if user.is_manager or user.is_superuser %}
+      <li><hr class="dropdown-divider"></li>
+      <li>
+        <button type="button"
+                class="dropdown-item ls-menu-item--danger delete-obj"
+                data-obj-id="{{ obj.id }}">
+          <i class="bi bi-trash3 ls-menu-icon"></i>
+          <span>{% trans 'Delete' %}</span>
+        </button>
+      </li>
+    {% endif %}
+  </ul>
+</div>
+
+

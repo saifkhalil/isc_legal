@@ -1,7 +1,13 @@
-<form action="{% url 'set_language' %}" method="post" class="d-flex">
+<form action="{% url 'set_language' %}" method="post" class="d-inline-flex">
   {% csrf_token %}
-  <select name="language" class="form-select me-2" aria-label="Default select" onchange="this.form.submit()">
-    <option value="en" {% if CURRENT_LANGUAGE == 'en' %}selected{% endif %}>English</option>
-    <option value="ar" {% if CURRENT_LANGUAGE == 'ar' %}selected{% endif %}>العربيّة</option>
-  </select>
+  <div class="profile-segmented" role="radiogroup" aria-label="Language">
+    <label class="profile-seg-option{% if CURRENT_LANGUAGE == 'en' %} active{% endif %}">
+      <input type="radio" name="language" value="en"{% if CURRENT_LANGUAGE == 'en' %} checked{% endif %} onchange="this.form.submit()">
+      <span>EN</span>
+    </label>
+    <label class="profile-seg-option{% if CURRENT_LANGUAGE == 'ar' %} active{% endif %}">
+      <input type="radio" name="language" value="ar"{% if CURRENT_LANGUAGE == 'ar' %} checked{% endif %} onchange="this.form.submit()">
+      <span>عربي</span>
+    </label>
+  </div>
 </form>

@@ -3,304 +3,222 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-06-22 09:06+0300\n"
-"PO-Revision-Date: 2025-06-22 09:08+0300\n"
+"POT-Creation-Date: 2026-06-07 13:38+0300\n"
+"PO-Revision-Date: 2026-06-07 09:22+0300\n"
 "Last-Translator: Saif AlKhateeb <saif.ibrahim@qi.iq>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
-"X-Translated-Using: django-rosetta 0.10.2\n"
+"Plural-Forms: nplurals=6; plural=n==1 ? 1 : n==0 ? 0 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"X-Translated-Using: django-rosetta 0.10.3\n"
 
-#: accounts/admin.py:52
+#, python-format
+msgid ""
+"Your Microsoft account (%(email)s) is not authorized. Please contact the "
+"administrator to be added."
+msgstr ""
+"حساب مايكروسوفت (%(email)s) غير مصرّح له. يرجى التواصل مع المسؤول لإضافتك."
+
 msgid "Personal info"
 msgstr "معلومات الشخص"
 
-#: accounts/admin.py:54
 msgid "Permissions"
 msgstr "الصلاحيات"
 
-#: accounts/admin.py:75
 msgid "Important dates"
 msgstr "تواريخ مهمة"
 
-#: accounts/admin.py:172
 #, python-format
 msgid "%(name)s object with primary key %(key)r does not exist."
-msgstr ""
+msgstr "الكائن %(name)s ذو المعرّف %(key)r غير موجود."
 
-#: accounts/admin.py:185
 msgid "Password changed successfully."
 msgstr "تم تغيير كلمة المرور بنجاح"
 
-#: accounts/admin.py:206
 msgid "Change password:"
 msgstr "تغير كلمة المرور:"
 
-#: accounts/apps.py:8
 msgid "Accounts"
 msgstr "الحسابات"
 
-#: accounts/forms.py:32 templates/account/login.html:18
-#: templates/account/register.html:47
 msgid "Password"
 msgstr "كلمة المرور"
 
-#: accounts/forms.py:32
 msgid "Enter your password"
 msgstr "ادخل كلمة المرور"
 
-#: accounts/forms.py:33 templates/account/register.html:21
-#: templates/user_profile.html:33
 msgid "Email"
 msgstr "البريد الالكتروني"
 
-#: accounts/forms.py:33
 msgid "Enter your email"
 msgstr "ادخل البريد الالكتروني"
 
-#: accounts/forms.py:44
 msgid "Invalid login"
 msgstr "معلوت الدخول خاطئة"
 
-#: accounts/models.py:25
 msgid "Users must have an email address"
 msgstr "يجب ادخال البريد الالكتروني"
 
-#: accounts/models.py:27
 msgid "Users must have a username"
 msgstr "يجب ادخال اسم المستخدم"
 
-#: accounts/models.py:36 accounts/models.py:58
 msgid "حساب جديد"
 msgstr "حساب جديد"
 
-#: accounts/models.py:41 accounts/models.py:63 accounts/models.py:210
 msgid "تم انشاء الحساب الخاص بك على النظام القانوني"
 msgstr "تم انشاء الحساب الخاص بك على النظام القانوني"
 
-#: accounts/models.py:71 activities/models.py:12 activities/views.py:1100
-#: cases/models.py:32 cases/models.py:52 cases/models.py:68 cases/models.py:87
-#: contract/models.py:125 contract/views.py:382 core/models.py:135
-#: core/models.py:152 core/models.py:170 core/views.py:1347
-#: rest_api/serializers.py:45 templates/activities/hearings_list.html:81
-#: templates/contracts/contracts_list.html:102
-#: templates/includes/_docs.html:12 templates/includes/_paths_table.html:7
 msgid "Name"
 msgstr "الاسم"
 
-#: accounts/models.py:72 cases/models.py:500 rest_api/serializers.py:120
-#: templates/activities/tasks_list.html:81
 msgid "Description"
 msgstr "التفاصيل"
 
-#: accounts/models.py:81
 msgid "Department"
 msgstr "القسم"
 
-#: accounts/models.py:82
 msgid "Departments"
 msgstr "الاقسام"
 
-#: accounts/models.py:86 core/settings.py:243
 msgid "English"
 msgstr "الانكليزية"
 
-#: accounts/models.py:87 core/settings.py:242
 msgid "Arabic"
 msgstr "العربية"
 
-#: accounts/models.py:91
 msgid "light"
 msgstr "فاتح"
 
-#: accounts/models.py:92
 msgid "dark"
 msgstr "غامق"
 
-#: accounts/models.py:97
 msgid "first name"
 msgstr "الاسم الاول"
 
-#: accounts/models.py:98
 msgid "last name"
 msgstr "الاسم الاخير"
 
-#: accounts/models.py:99 accounts/models.py:222
 msgid "email"
 msgstr "البريد الالكتروني"
 
-#: accounts/models.py:100
 msgid "Photo"
 msgstr "صورة"
 
-#: accounts/models.py:102
 msgid "Thumbnail image"
 msgstr "الصورة المصغرة"
 
-#: accounts/models.py:104 templates/account/login.html:15
-#: templates/account/register.html:25
 msgid "Username"
 msgstr "اسم المستخدم"
 
-#: accounts/models.py:105 templates/user_profile.html:17
 msgid "Manager"
 msgstr "المدير"
 
-#: accounts/models.py:107 templates/user_profile.html:51
 msgid "Language"
 msgstr "اللغة"
 
-#: accounts/models.py:110
 msgid "Theme Color"
 msgstr "لون التطبيق"
 
-#: accounts/models.py:112 accounts/models.py:113
 msgid "last login"
 msgstr "اخر دخول"
 
-#: accounts/models.py:114
 msgid "Is admin"
 msgstr "مدير نظام"
 
-#: accounts/models.py:115
 msgid "Is Manager"
 msgstr "مدير"
 
-#: accounts/models.py:116
 msgid "Is Cases Public Manager"
 msgstr "مدير الدعوى العامة"
 
-#: accounts/models.py:117
 msgid "Is Cases Private Manager"
 msgstr "مدير القضايا الخاصة"
 
-#: accounts/models.py:118
 msgid "Is Tasks Public Manager"
 msgstr "مدير المهام العامة"
 
-#: accounts/models.py:119
 msgid "Is Tasks Private Manager"
 msgstr "مدير القضايا العامة"
 
-#: accounts/models.py:120
 msgid "Is Contract Manager"
 msgstr "مدير العقود العامة"
 
-#: accounts/models.py:121
 msgid "Is Sub Manager"
 msgstr "مدير فرعي"
 
-#: accounts/models.py:122
+msgid "Is Court Manager"
+msgstr "مدير المحكمة"
+
 msgid "Is active"
 msgstr "فعال"
 
-#: accounts/models.py:123
 msgid "Is staff"
 msgstr "موظف"
 
-#: accounts/models.py:124
 msgid "Is superuser"
 msgstr "مستخدم خارق"
 
-#: accounts/models.py:125
 msgid "Is verified"
 msgstr "متحقق منه"
 
-#: accounts/models.py:126
 msgid "Is blocked"
 msgstr "مقفل"
 
-#: accounts/models.py:127
 msgid "Enable transition"
 msgstr "تفعيل الحركات"
 
-#: accounts/models.py:128
 msgid "Files grid View"
 msgstr "ملفات مصغرة"
 
-#: accounts/models.py:129
-#| msgid "Clear Filters"
 msgid "Already show filters"
 msgstr "رؤية المرشحات"
 
-#: accounts/models.py:130
 msgid "Email Notification"
 msgstr "اشعار الاميل"
 
-#: accounts/models.py:132
 msgid "Please confirm that you read and agree to our terms & conditions"
 msgstr "يرجى تأكيد أنك قرأت ووافقت على الشروط والأحكام الخاصة بنا"
 
-#: accounts/models.py:133 templates/includes/_obj_history.html:21
 msgid "Created at"
 msgstr "تاريخ الانشاء"
 
-#: accounts/models.py:134 cases/models.py:214
-#: templates/includes/_obj_history.html:31
 msgid "Modified at"
 msgstr "تاريخ التعديل"
 
-#: accounts/models.py:136 templates/includes/_action_buttons.html:8
-#: templates/includes/_obj_history.html:17
-#: templates/includes/_paths_loop.html:18
-#: templates/includes/_paths_loop.html:23
-#: templates/includes/_paths_loop.html:28
-#: templates/includes/_paths_loop.html:33
-#: templates/includes/_paths_subloop.html:18
-#: templates/includes/_paths_subloop.html:23
-#: templates/includes/_paths_subloop.html:28
-#: templates/includes/_paths_subloop.html:33
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
-#: accounts/models.py:138 cases/models.py:218
-#: templates/includes/_obj_history.html:27
 msgid "Modified by"
 msgstr "عدل بواسطة"
 
-#: accounts/models.py:148
-msgid "Could not create thumbnail - is the file type valid?"
-msgstr "تعذر إنشاء الصورة المصغرة - هل نوع الملف صالح؟"
-
-#: accounts/models.py:196
 msgid "User"
 msgstr "المستخدم"
 
-#: accounts/models.py:197
 msgid "Users"
 msgstr "المستخدمين"
 
-#: accounts/models.py:205
 msgid "Legal Application UAT user"
-msgstr ""
+msgstr "مستخدم اختبار قبول النظام القانوني"
 
-#: accounts/models.py:221
 msgid "full name"
 msgstr "الاسم الكامل"
 
-#: accounts/models.py:231 templates/user_profile.html:17
 msgid "Employee"
 msgstr "موظف"
 
-#: accounts/models.py:232
 msgid "Employees"
 msgstr "موظفين"
 
-#: accounts/views.py:68
 msgid "Email is not verified, please check your email inbox"
-msgstr ""
-"لم يتم التحقق من البريد الإلكتروني ، يرجى التحقق من صندوق البريد الإلكتروني "
-"الخاص بك"
+msgstr "البريد الإلكتروني غير موثّق، يرجى التحقق من بريدك الوارد"
 
-#: accounts/views.py:72
 msgid ""
 "It looks like your account has been blocked Please contact "
 "saif.ibrahim@qi.iq for more information."
@@ -308,7 +226,6 @@ msgstr ""
 "بدو أنه تم حظر حسابك ، يرجى الاتصال بمسؤول النظام للحصول على مزيد من "
 "المعلومات."
 
-#: accounts/views.py:104
 msgid "Change user password"
 msgid_plural "Change users passwords"
 msgstr[0] "تغير المرور"
@@ -318,1936 +235,2352 @@ msgstr[3] "تغير المرور"
 msgstr[4] "تغير المرور"
 msgstr[5] "تغير المرور"
 
-#: accounts/views.py:115
 #, python-format
 msgid "Change password for user: %s"
-msgstr "تغير المرور للمستخدم"
+msgstr "تغير المرور للمستخدم %s"
 
-#: accounts/views.py:139
 #, python-format
 msgid "Successful password reset for user: %s."
 msgstr "تم إعادة تعيين كلمة المرور بنجاح للمستخدم: %s."
 
-#: accounts/views.py:145
 #, python-format
 msgid "Error reseting password for user \"%(user)s\": %(error)s"
 msgstr "خطأ في إعادة تعيين كلمة المرور للمستخدم \"%(user)sa\": %(error)s"
 
-#: accounts/views.py:215
 msgid ""
-"User registered successfully, verification email has been sent, please check"
-" it "
+"User registered successfully, verification email has been sent, please check "
+"it "
 msgstr "تم تسجيل المستخدم بنجاح ، تم إرسال بريد التحقق ، يرجى التحقق منه"
 
-#: accounts/views.py:281
 msgid "Email Verified, you can now login"
 msgstr "تم التحقق من البريد الإلكتروني ، يمكنك الآن تسجيل الدخول"
 
-#: accounts/views.py:284
 msgid "Email Verification erorr, please try agin"
 msgstr "خطأ في التحقق من البريد الإلكتروني ، يرجى المحاولة مرة أخرى"
 
-#: activities/apps.py:9
 msgid "Activities"
 msgstr "الانشطة"
 
-#: activities/models.py:13 activities/models.py:69 cases/models.py:227
-#: core/models.py:176 core/models.py:295 templates/base.html:43
-#: templates/includes/_obj_history.html:61
 msgid "Litigation Case"
 msgstr "دعوى"
 
-#: activities/models.py:14 activities/models.py:70 cases/models.py:349
-#: cases/models.py:396 core/models.py:180 core/models.py:297
 msgid "Folder"
 msgstr "ملف"
 
-#: activities/models.py:15
 msgid "Hearing Date"
 msgstr "تاريخ الجلسة"
 
-#: activities/models.py:16 activities/views.py:847 activities/views.py:1100
-#: cases/models.py:189 cases/models.py:366 cases/models.py:466
-#: cases/models.py:515 cases/views.py:217 cases/views.py:250
-#: cases/views.py:499 cases/views.py:526 contract/models.py:35
-#: contract/views.py:382 contract/views.py:400
-#: templates/activities/hearings_list.html:46
-#: templates/activities/hearings_list.html:83
-#: templates/activities/tasks_list.html:46
-#: templates/activities/tasks_list.html:83
-#: templates/cases/notations_list.html:46
-#: templates/cases/notations_list.html:84
-#: templates/contracts/contracts_list.html:35
-#: templates/contracts/contracts_list.html:109
 msgid "Assignee"
 msgstr "المكلف"
 
-#: activities/models.py:18 cases/models.py:180 cases/models.py:362
-#: cases/models.py:507
-msgid "Court name"
-msgstr "اسم المحكمة"
-
-#: activities/models.py:19
-msgid "Summary by lawyer"
-msgstr "ملخص الجلسة حسب المرافعين"
-
-#: activities/models.py:20 activities/models.py:75 cases/models.py:34
-#: cases/models.py:69 cases/models.py:103 cases/models.py:212
-#: cases/models.py:381 cases/models.py:475 cases/models.py:522
-#: contract/models.py:39 contract/models.py:73 contract/models.py:104
-#: contract/models.py:126 core/models.py:76 core/models.py:110
-#: core/models.py:156 core/models.py:186 core/models.py:302 core/models.py:442
-#: core/models.py:502
-msgid "Is Deleted"
-msgstr "محذوف"
-
-#: activities/models.py:22
-msgid "Hearing Priority"
-msgstr "الأولوية"
-
-#: activities/models.py:24
-msgid "Hearing Status"
-msgstr "الحالة"
-
-#: activities/models.py:27 activities/models.py:73 cases/models.py:181
-#: cases/models.py:363 core/models.py:292
-#: templates/includes/_paths_obj_list.html:43 templates/paths_list.html:21
-msgid "Documents"
-msgstr "الملفات"
-
-#: activities/models.py:29
-msgid "Remind Date"
-msgstr "تاريخ التذكير"
-
-#: activities/models.py:45 cases/models.py:204 cases/models.py:374
-#: core/models.py:184 templates/base.html:45
-msgid "Hearing"
-msgstr "مرافعة"
-
-#: activities/models.py:46 templates/includes/_base_nav.html:26
-#: templates/includes/_hearings.html:5 templates/index.html:51
-#: templates/user_profile.html:107
-msgid "Hearings"
-msgstr "المرافعات"
-
-#: activities/models.py:54 cases/models.py:146
-msgid "Public"
-msgstr "عامة"
-
-#: activities/models.py:55 cases/models.py:147
-msgid "Private"
-msgstr "خاصة"
-
-#: activities/models.py:61
-msgid "title"
-msgstr "العنوان"
-
-#: activities/models.py:63
-msgid "Task Description"
-msgstr "تفاصيل المهمة"
-
-#: activities/models.py:65
-msgid "Task Category"
-msgstr "فئة المهمة"
-
-#: activities/models.py:66
-msgid "Assigned to"
-msgstr "الفريق المكلف"
-
-#: activities/models.py:68
-msgid "Task Status"
-msgstr "حالة المهمة"
-
-#: activities/models.py:71
-msgid "Due date"
-msgstr " تاريخ الإستحقاق"
-
-#: activities/models.py:72
-msgid "Assign date"
-msgstr "تاريخ الاحالة"
-
-#: activities/models.py:90 cases/models.py:205 cases/models.py:375
-#: core/models.py:182 templates/base.html:44
-msgid "Task"
-msgstr "مهمة"
-
-#: activities/models.py:91 templates/includes/_base_nav.html:23
-#: templates/includes/_tasks.html:5 templates/index.html:57
-#: templates/user_profile.html:95
-msgid "Tasks"
-msgstr "المهام"
-
-#: activities/tasks.py:28 cases/models.py:268
-msgid "You have been assigned with you below case details"
-msgstr "لقد تم تعيينك كمحامي للدعوى ادناه"
-
-#: activities/views.py:847 activities/views.py:1100 cases/views.py:216
-#: cases/views.py:499 cases/views.py:750 contract/views.py:382
-#: core/views.py:1347 templates/activities/hearings_list.html:80
-#: templates/activities/tasks_list.html:80
-#: templates/cases/AdministrativeInvestigations_list.html:58
-#: templates/cases/notations_list.html:80
-#: templates/contracts/contracts_list.html:101
-msgid "Number"
-msgstr "رقم"
-
-#: activities/views.py:847 cases/models.py:102 cases/models.py:168
-#: cases/models.py:356 contract/models.py:19 rest_api/serializers.py:129
-msgid "Title"
-msgstr "العنوان"
-
-#: activities/views.py:847 activities/views.py:865 activities/views.py:1100
-#: cases/views.py:217 cases/views.py:243 core/models.py:436 core/models.py:457
-#: templates/activities/hearings_list.html:35
-#: templates/activities/hearings_list.html:82
-#: templates/activities/tasks_list.html:35
-#: templates/activities/tasks_list.html:82
-#: templates/includes/_paths_loop.html:18
-#: templates/includes/_paths_subloop.html:18
-msgid "Status"
-msgstr "الحالة"
-
-#: activities/views.py:847 activities/views.py:1100
-#: templates/activities/hearings_list.html:86
-#: templates/activities/tasks_list.html:84
-msgid "Related Case"
-msgstr "الدعوى المتعلقة"
-
-#: activities/views.py:847 activities/views.py:1100 cases/models.py:213
-#: cases/models.py:216 cases/views.py:217 cases/views.py:499
-#: cases/views.py:750 contract/views.py:382 core/views.py:1347
-#: templates/activities/hearings_list.html:84
-#: templates/activities/tasks_list.html:85
-#: templates/cases/AdministrativeInvestigations_list.html:61
-#: templates/cases/notations_list.html:85
-#: templates/contracts/contracts_list.html:110
-#: templates/includes/_action_buttons.html:8 templates/includes/_docs.html:13
-#: templates/includes/_hearings.html:11 templates/includes/_paths_loop.html:18
-#: templates/includes/_paths_loop.html:23
-#: templates/includes/_paths_loop.html:28
-#: templates/includes/_paths_loop.html:33
-#: templates/includes/_paths_subloop.html:18
-#: templates/includes/_paths_subloop.html:23
-#: templates/includes/_paths_subloop.html:28
-#: templates/includes/_paths_subloop.html:33 templates/includes/_tasks.html:11
-msgid "Created At"
-msgstr "تاريخ الانشاء"
-
-#: activities/views.py:847 cases/views.py:217
-#: templates/activities/tasks_list.html:86
-msgid "Category"
-msgstr "الفئة"
-
-#: activities/views.py:847 cases/views.py:499
-#: templates/activities/tasks_list.html:87
-msgid "Start Date"
-msgstr "تاريخ البدء"
-
-#: activities/views.py:847 cases/views.py:750
-msgid "End Time"
-msgstr "تاريخ الانتهاء"
-
-#: activities/views.py:847 activities/views.py:1100 cases/views.py:218
-#: cases/views.py:500 cases/views.py:750 contract/views.py:382
-#: core/views.py:1347 templates/activities/hearings_list.html:87
-#: templates/activities/tasks_list.html:89
-#: templates/cases/AdministrativeInvestigations_list.html:63
-#: templates/cases/notations_list.html:87
-#: templates/contracts/contracts_list.html:111
-#: templates/includes/_docs.html:14 templates/includes/_paths_table.html:12
-msgid "Actions"
-msgstr "اجراءات"
-
-#: activities/views.py:852 activities/views.py:1105 cases/views.py:223
-#: cases/views.py:506 cases/views.py:755 contract/views.py:387
-#: core/views.py:1352 templates/activities/hearings_list.html:13
-#: templates/activities/tasks_list.html:13
-#: templates/cases/AdministrativeInvestigations_list.html:13
-#: templates/cases/notations_list.html:13
-#: templates/contracts/contracts_list.html:13
-msgid "Search keywords"
-msgstr "كلمات البحث الرئيسية"
-
-#: activities/views.py:858 activities/views.py:1111 cases/apps.py:10
-#: templates/activities/hearings_list.html:24
-#: templates/activities/tasks_list.html:24
-#: templates/includes/_base_nav.html:20 templates/index.html:45
-#: templates/user_profile.html:83
-msgid "Cases"
-msgstr "الدعاوى"
-
-#: activities/views.py:871
-msgid "New Task"
-msgstr "مهمة جديدة"
-
-#: activities/views.py:911 activities/views.py:1156 cases/views.py:296
-#: cases/views.py:595 cases/views.py:806 contract/views.py:474
-msgid "Add"
-msgstr "اضافة"
-
-#: activities/views.py:912 activities/views.py:1157 cases/views.py:297
-#: cases/views.py:596 cases/views.py:807 contract/views.py:475
-#: templates/activities/hearings_list.html:106
-#: templates/activities/tasks_list.html:111
-#: templates/cases/AdministrativeInvestigations_list.html:86
-#: templates/cases/notations_list.html:113
-#: templates/contracts/contracts_list.html:145
-msgid "Delete"
-msgstr "حذف"
-
-#: activities/views.py:973
-msgid "Task has been deleted successfully."
-msgstr "تم مسح المهمة بنجاح"
-
-#: activities/views.py:1100 cases/views.py:216 cases/views.py:499
-#: cases/views.py:512 core/models.py:144
-#: templates/activities/hearings_list.html:85
-#: templates/cases/notations_list.html:24
-#: templates/cases/notations_list.html:82
-msgid "Court"
-msgstr "المحكمة"
-
-#: activities/views.py:1117
-msgid "New Hearing"
-msgstr "مرافعة جديدة"
-
-#: activities/views.py:1204
-msgid "Hearing has been deleted successfully."
-msgstr "تم مسح المرافعة بنجاح"
-
-#: cases/models.py:45
-msgid "Case Type"
-msgstr "نوع الدعوى"
-
-#: cases/models.py:46
-msgid "Case Types"
-msgstr "انواع الدعاوى"
-
-#: cases/models.py:62 cases/models.py:179
-msgid "Case characteristic"
-msgstr "صفة الدعوى"
-
-#: cases/models.py:63
-msgid "Case characteristics"
-msgstr "صفات الدعوى"
-
-#: cases/models.py:81 cases/models.py:82 cases/models.py:195
-#: cases/views.py:216 cases/views.py:236
-msgid "Stage"
-msgstr "مرحلة الدعوى"
-
-#: cases/models.py:96 cases/models.py:185
-msgid "Client Position"
-msgstr "صفة الموكل"
-
-#: cases/models.py:97
-msgid "Client Positions"
-msgstr "صفات الموكل"
-
-#: cases/models.py:125 cases/models.py:207 cases/models.py:373
-#: cases/models.py:474 cases/models.py:512 contract/models.py:37
-#: templates/includes/_important_developments_list.html:36
-msgid "Important Development"
-msgstr "التطور مهمة"
-
-#: cases/models.py:126
-msgid "Important Developments"
-msgstr "التطورات مهمة"
-
-#: cases/models.py:132
-msgid "Position"
-msgstr "صفة الموكل"
-
-#: cases/models.py:141 cases/models.py:187
-msgid "Opponent Position"
-msgstr "صفة الخصم"
-
-#: cases/models.py:142
-msgid "Opponent Positions"
-msgstr "صفات الخصم"
-
-#: cases/models.py:152
-msgid "رابحة"
-msgstr "رابحة"
-
-#: cases/models.py:153
-msgid "خاسرة"
-msgstr "خاسرة"
-
-#: cases/models.py:171 cases/models.py:357 cases/models.py:457
-#: cases/models.py:499 cases/views.py:216 cases/views.py:499
-#: cases/views.py:750 contract/models.py:22
-#: templates/cases/AdministrativeInvestigations_list.html:59
-#: templates/cases/notations_list.html:81 templates/includes/_hearings.html:10
-#: templates/includes/_paths_loop.html:18
-#: templates/includes/_paths_loop.html:23
-#: templates/includes/_paths_loop.html:28
-#: templates/includes/_paths_loop.html:33
-#: templates/includes/_paths_subloop.html:18
-#: templates/includes/_paths_subloop.html:23
-#: templates/includes/_paths_subloop.html:28
-#: templates/includes/_paths_subloop.html:33 templates/includes/_tasks.html:10
-msgid "Subject"
-msgstr "الموضوع"
-
-#: cases/models.py:173
-msgid "Case Category"
-msgstr "فئة الدعوى"
-
-#: cases/models.py:174 cases/models.py:508
-msgid "Judge Name"
-msgstr "اسم القاضي"
-
-#: cases/models.py:175 cases/models.py:509
-msgid "Detective"
-msgstr "المحقق"
-
-#: cases/models.py:177
-msgid "Case type"
-msgstr "نوع الدعوى"
-
-#: cases/models.py:183 cases/models.py:364 cases/models.py:460
-#: cases/models.py:505 contract/models.py:34 core/events.py:6
-#: core/models.py:323 templates/includes/_base_nav.html:38
-msgid "Paths"
-msgstr "الملفات"
-
-#: cases/models.py:191 cases/models.py:368 cases/models.py:468
-#: cases/models.py:517 contract/models.py:36
-msgid "Shared With"
-msgstr "مشاركة الخصوصية مع"
-
-#: cases/models.py:192 cases/models.py:369
-msgid "Internal Ref Number"
-msgstr "رقم المرجع الداخلي"
-
-#: cases/models.py:194
-msgid "Matter Priority"
-msgstr "الأولوية"
-
-#: cases/models.py:197
-msgid "Case Status"
-msgstr "حالة الدعوى"
-
-#: cases/models.py:199
-msgid "Case Close Status"
-msgstr "حالة غلق الدعوى"
-
-#: cases/models.py:202
-msgid "Case Close Comment"
-msgstr "تعليق غلق الدعوى"
-
-#: cases/models.py:209
-msgid "Start time"
-msgstr "تاريخ البدء"
-
-#: cases/models.py:210
-msgid "End time"
-msgstr "تاريخ الانتهاء"
-
-#: cases/models.py:211
-msgid "Is Archived"
-msgstr "مؤرشف"
-
-#: cases/models.py:228
-msgid "Litigation Cases"
-msgstr "دعاوى"
-
-#: cases/models.py:264
-msgid "رقم الدعوى "
-msgstr "رقم الدعوى"
-
-#: cases/models.py:275 cases/models.py:295
-msgid "New Case #"
-msgstr "رقم الدعوى الجديدة"
-
-#: cases/models.py:279 cases/models.py:299
-msgid "You have been shared with you below case details"
-msgstr "تمت مشاركة الدعوى ادناه معك"
-
-#: cases/models.py:350 templates/includes/_base_nav.html:35
-msgid "Administrative investigations"
-msgstr "التحقيقات الإدارية"
-
-#: cases/models.py:351 cases/models.py:537 core/models.py:300
-#: templates/base.html:46
-msgid "Notation"
-msgstr "تدوين"
-
-#: cases/models.py:355
-msgid "Record Type"
-msgstr "نوع الموكل"
-
-#: cases/models.py:359
-msgid "Folder Category"
-msgstr "فئة الملف"
-
-#: cases/models.py:361
-msgid "Folder type"
-msgstr "نوع الدعوى"
-
-#: cases/models.py:371
-msgid "Folder Priority"
-msgstr "الأولوية"
-
-#: cases/models.py:378
-msgid "Folder Status"
-msgstr "حالة المف"
-
-#: cases/models.py:397
-msgid "Folders"
-msgstr "الملفات"
-
-#: cases/models.py:459
-msgid "Administrative order number"
-msgstr "رقم الأمر الإداري"
-
-#: cases/models.py:462
-msgid "Chairman of the Committee"
-msgstr "رئيس اللجنة"
-
-#: cases/models.py:464
-msgid "Committee members"
-msgstr "أعضاء اللجنة"
-
-#: cases/models.py:470 cases/models.py:519 cases/views.py:218
-#: cases/views.py:499 cases/views.py:519 cases/views.py:750 cases/views.py:761
-#: core/models.py:53 core/models.py:66
-#: templates/cases/AdministrativeInvestigations_list.html:24
-#: templates/cases/AdministrativeInvestigations_list.html:60
-#: templates/cases/notations_list.html:35
-#: templates/cases/notations_list.html:83
-msgid "Priority"
-msgstr "الأولوية"
-
-#: cases/models.py:490 core/models.py:299 templates/base.html:47
-msgid "Administrative Investigation"
-msgstr "تحقيق إداري"
-
-#: cases/models.py:491
-msgid "Administrate IveInvestigations"
-msgstr "التحقيق الإداري"
-
-#: cases/models.py:502
-msgid "Reference Number"
-msgstr "رقم المرجع الداخلي"
-
-#: cases/models.py:506
-msgid "Requester"
-msgstr "طلب بواسطة"
-
-#: cases/models.py:510
-msgid "Authorized number"
-msgstr "الرقم المصرح به"
-
-#: cases/models.py:520
-msgid "Start Time"
-msgstr "تاريخ البدء"
-
-#: cases/models.py:538 templates/includes/_base_nav.html:32
-msgid "Notations"
-msgstr "التدوينات"
-
-#: cases/tasks.py:50
-msgid "توجد دعوى متأخرة لمدة شهر من تاريخ الإنشاء"
-msgstr "توجد دعوى متأخرة لمدة شهر من تاريخ الإنشاء"
-
-#: cases/views.py:216 cases/views.py:229 contract/models.py:100
-#: contract/models.py:141 contract/views.py:382 contract/views.py:393
-#: templates/contracts/contracts_list.html:24
-#: templates/contracts/contracts_list.html:103
-msgid "Type"
-msgstr "النوع"
-
-#: cases/views.py:218
-msgid "Characteristic"
-msgstr "صفة الخصم"
-
-#: cases/views.py:218
-msgid "Outcome"
-msgstr "نتيجة الدعوى"
-
-#: cases/views.py:256 cases/views.py:278 cases/views.py:577
-#: templates/cases/cases_list.html:11
-msgid "New Case"
-msgstr "دعوى جديدة"
-
-#: cases/views.py:351
-msgid "Case has been deleted successfully."
-msgstr "تم مسح الدعوى بنجاح"
-
-#: cases/views.py:532
-msgid "New Notation"
-msgstr "تدوين جديد"
-
-#: cases/views.py:648
-msgid "Notation has been deleted successfully."
-msgstr "تم مسح التدوين بنجاح"
-
-#: cases/views.py:767
-#: templates/cases/AdministrativeInvestigations_list.html:51
-msgid "New Administrative Investigation"
-msgstr "تحقيق إداري جديد"
-
-#: cases/views.py:858
-msgid "Administrative Investigation has been deleted successfully."
-msgstr "تم مسح التحقيق الاداري بنجاح"
-
-#: contract/models.py:23
-msgid "type"
-msgstr "النوع"
-
-#: contract/models.py:24
-msgid "Company Name"
-msgstr "اسم الشركة"
-
-#: contract/models.py:25
-msgid "Out Side Iraq"
-msgstr "خارج العراق"
-
-#: contract/models.py:26
-msgid "Total amount"
-msgstr "المبلغ الكلي"
-
-#: contract/models.py:29 contract/views.py:382
-#: templates/contracts/contracts_list.html:106
-msgid "First Party"
-msgstr "الطرف الاول"
-
-#: contract/models.py:30 contract/views.py:382
-#: templates/contracts/contracts_list.html:107
-msgid "Second Party"
-msgstr "الطرف الثاني"
-
-#: contract/models.py:31
-msgid "Third Party"
-msgstr "الطرف الثاالث"
-
-#: contract/models.py:32 contract/views.py:382 contract/views.py:424
-#: templates/contracts/contracts_list.html:66
-#: templates/contracts/contracts_list.html:105
-msgid "Auto Renewal"
-msgstr "تجديد تلقائي"
-
-#: contract/models.py:33
-msgid "Penal clause"
-msgstr "بند جزائي"
-
-#: contract/models.py:52 contract/models.py:69 core/models.py:301
-msgid "Contract"
-msgstr "عقد"
-
-#: contract/models.py:53 templates/includes/_base_nav.html:29
-msgid "Contracts"
-msgstr "عقود"
-
-#: contract/models.py:70 templates/includes/_payments.html:11
-msgid "Amount"
-msgstr "قيمة"
-
-#: contract/models.py:86
-msgid "Payment"
-msgstr "دفعة"
-
-#: contract/models.py:87 templates/includes/_payments.html:5
-msgid "Payments"
-msgstr "الدفعات"
-
-#: contract/models.py:101
-msgid "No of days"
-msgstr "عدد الايام"
-
-#: contract/models.py:102
-msgid "Reminder days"
-msgstr "ايام التذكير"
-
-#: contract/models.py:103
-msgid "Is recurring"
-msgstr "متكررة"
-
-#: contract/models.py:119 templates/includes/_payments.html:10
-msgid "Duration"
-msgstr "المدة"
-
-#: contract/models.py:120
-msgid "Durations"
-msgstr "المدة"
-
-#: contract/models.py:142
-msgid "Types"
-msgstr "انواع الدعاوى"
-
-#: contract/models.py:148
-msgid "Reminder Date"
-msgstr "تاريخ التذكير"
-
-#: contract/models.py:149
-msgid "Is Sent"
-msgstr "مرسلة"
-
-#: contract/models.py:160
-msgid "Reminder"
-msgstr "تذكير"
-
-#: contract/models.py:161
-msgid "Reminders"
-msgstr "تذكيرات"
-
-#: contract/views.py:382 contract/views.py:407 contract/views.py:414
-#: templates/contracts/contracts_list.html:46
-#: templates/contracts/contracts_list.html:104
-msgid "Company"
-msgstr "الشركة"
-
-#: contract/views.py:418 templates/contracts/contracts_list.html:53
-#: templates/contracts/contracts_list.html:134
-msgid "International"
-msgstr "دولي"
-
-#: contract/views.py:419 templates/contracts/contracts_list.html:54
-#: templates/contracts/contracts_list.html:136
-msgid "Domestic"
-msgstr "محلي"
-
-#: contract/views.py:428 templates/contracts/contracts_list.html:63
-msgid "Yes"
-msgstr "نعم"
-
-#: contract/views.py:429 templates/contracts/contracts_list.html:64
-msgid "No"
-msgstr "كلا"
-
-#: contract/views.py:433
-msgid "New Contract"
-msgstr "عقد جديد"
-
-#: contract/views.py:541
-msgid "Contract has been deleted successfully."
-msgstr "تم مسح العقد بنجاح"
-
-#: core/apps.py:10
-msgid "Core"
-msgstr "اساسي"
-
-#: core/events.py:10
-msgid "Path created"
-msgstr "تم إنشاء الملف"
-
-#: core/events.py:13
-msgid "Path deleted"
-msgstr "ملف محذوف"
-
-#: core/events.py:16
-msgid "Path edited"
-msgstr "تم تعديل الملف"
-
-#: core/events.py:19
-msgid "Document added to path"
-msgstr "تم اضافة الملف"
-
-#: core/events.py:22
-msgid "Document removed from path"
-msgstr "تم مسح الملف"
-
-#: core/forms.py:24
-#, python-format
-msgid "Unsupported file type: %(ext)s. Allowed types are: %(types)s."
-msgstr ""
-
-#: core/literals.py:12
-#, python-format
-msgid "Unknown or obsolete event type: %s"
-msgstr ""
-
-#: core/models.py:35
-msgid "Normal"
-msgstr "متوسطة"
-
-#: core/models.py:36
-msgid "High"
-msgstr "عالية"
-
-#: core/models.py:37
-msgid "Critical"
-msgstr "خطرة"
-
-#: core/models.py:38
-msgid "Low"
-msgstr "عادية"
-
-#: core/models.py:55 core/models.py:438
-msgid "Icon"
-msgstr "الرمز التعبيري"
-
-#: core/models.py:57 core/models.py:440
-msgid "Color"
-msgstr "اللون"
-
-#: core/models.py:67
-msgid "Priorities"
-msgstr "الأولويات"
-
-#: core/models.py:73 core/models.py:91 core/models.py:101
-#: templates/includes/_comments_list.html:40
-msgid "Reply"
-msgstr "رد"
-
-#: core/models.py:92
-msgid "Replies"
-msgstr "ردود"
-
-#: core/models.py:99 core/models.py:127
-#: templates/includes/_comments_list.html:56
-msgid "Comment"
-msgstr "ملاحظات"
-
-#: core/models.py:128 templates/includes/_comments_list.html:6
 msgid "Comments"
 msgstr "الملاحظات"
 
-#: core/models.py:145
+msgid "Court name"
+msgstr "اسم المحكمة"
+
+msgid "Summary by lawyer"
+msgstr "ملخص الجلسة حسب المرافعين"
+
+msgid "Is Deleted"
+msgstr "محذوف"
+
+msgid "Hearing Priority"
+msgstr "الأولوية"
+
+msgid "Hearing Status"
+msgstr "الحالة"
+
+msgid "Documents"
+msgstr "المستندات"
+
+msgid "Remind Date"
+msgstr "تاريخ التذكير"
+
+msgid "Hearing"
+msgstr "مرافعة"
+
+msgid "Hearings"
+msgstr "المرافعات"
+
+msgid "Public"
+msgstr "عامة"
+
+msgid "Private"
+msgstr "خاصة"
+
+msgid "title"
+msgstr "العنوان"
+
+msgid "Task Description"
+msgstr "تفاصيل المهمة"
+
+msgid "Task Category"
+msgstr "فئة المهمة"
+
+msgid "Assigned to"
+msgstr "الفريق المكلف"
+
+msgid "Task Status"
+msgstr "حالة المهمة"
+
+msgid "Due date"
+msgstr " تاريخ الإستحقاق"
+
+msgid "Assign date"
+msgstr "تاريخ الاحالة"
+
+msgid "Task"
+msgstr "مهمة"
+
+msgid "Tasks"
+msgstr "المهام"
+
+msgid "Add Task"
+msgstr "إضافة مهمة"
+
+msgid "Add Hearing"
+msgstr "إضافة مرافعة"
+
+msgid "You have been assigned with you below case details"
+msgstr "لقد تم تعيينك كمحامي للدعوى ادناه"
+
+msgid "Number"
+msgstr "رقم"
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Related Case"
+msgstr "الدعوى المتعلقة"
+
+msgid "Created At"
+msgstr "تاريخ الانشاء"
+
+msgid "Category"
+msgstr "الفئة"
+
+msgid "Start Date"
+msgstr "تاريخ البدء"
+
+msgid "End Time"
+msgstr "تاريخ الانتهاء"
+
+msgid "Actions"
+msgstr "اجراءات"
+
+msgid "Search keywords"
+msgstr "كلمات البحث الرئيسية"
+
+msgid "Cases"
+msgstr "الدعاوى"
+
+msgid "New Task"
+msgstr "مهمة جديدة"
+
+msgid "Add"
+msgstr "اضافة"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Task has been deleted successfully."
+msgstr "تم مسح المهمة بنجاح"
+
+msgid "Court"
+msgstr "المحكمة"
+
+msgid "New Hearing"
+msgstr "مرافعة جديدة"
+
+msgid "Hearing has been deleted successfully."
+msgstr "تم مسح المرافعة بنجاح"
+
+msgid "Case Type"
+msgstr "نوع الدعوى"
+
+msgid "Case Types"
+msgstr "انواع الدعاوى"
+
+msgid "Case characteristic"
+msgstr "صفة الدعوى"
+
+msgid "Case characteristics"
+msgstr "صفات الدعوى"
+
+msgid "Stage"
+msgstr "مرحلة الدعوى"
+
+msgid "Client Position"
+msgstr "صفة الموكل"
+
+msgid "Client Positions"
+msgstr "صفات الموكل"
+
+msgid "Important Development"
+msgstr "تطور مهم"
+
+msgid "Important Developments"
+msgstr "التطورات مهمة"
+
+msgid "Position"
+msgstr "صفة الموكل"
+
+msgid "Opponent Position"
+msgstr "صفة الخصم"
+
+msgid "Opponent Positions"
+msgstr "صفات الخصم"
+
+msgid "رابحة"
+msgstr "رابحة"
+
+msgid "خاسرة"
+msgstr "خاسرة"
+
+msgid "Name of Litigation case"
+msgstr "اسم الدعوى القضائية"
+
+msgid "Subject"
+msgstr "الموضوع"
+
+msgid "Case Category"
+msgstr "فئة الدعوى"
+
+msgid "Judge Name"
+msgstr "اسم القاضي"
+
+msgid "Detective"
+msgstr "المحقق"
+
+msgid "Case type"
+msgstr "نوع الدعوى"
+
+msgid "Paths"
+msgstr "إدارة الملفات"
+
+msgid "Shared With"
+msgstr "مشترك مع"
+
+msgid "Internal Ref Number"
+msgstr "رقم المرجع الداخلي"
+
+msgid "Matter Priority"
+msgstr "الأولوية"
+
+msgid "Case Status"
+msgstr "حالة الدعوى"
+
+msgid "Case Close Status"
+msgstr "حالة غلق الدعوى"
+
+msgid "Case Close Comment"
+msgstr "تعليق غلق الدعوى"
+
+msgid "Start time"
+msgstr "تاريخ البدء"
+
+msgid "End time"
+msgstr "تاريخ الانتهاء"
+
+msgid "Is Archived"
+msgstr "مؤرشف"
+
+msgid "Litigation Cases"
+msgstr "دعاوى"
+
+msgid "رقم الدعوى "
+msgstr "رقم الدعوى"
+
+msgid "New Case #"
+msgstr "رقم الدعوى الجديدة"
+
+msgid "You have been shared with you below case details"
+msgstr "تمت مشاركة الدعوى ادناه معك"
+
+msgid "Administrative investigations"
+msgstr "التحقيقات الإدارية"
+
+msgid "Notation"
+msgstr "تدوين"
+
+msgid "Record Type"
+msgstr "نوع الموكل"
+
+msgid "Folder Category"
+msgstr "فئة الملف"
+
+msgid "Folder type"
+msgstr "نوع الدعوى"
+
+msgid "Folder Priority"
+msgstr "الأولوية"
+
+msgid "Folder Status"
+msgstr "حالة المف"
+
+msgid "Folders"
+msgstr "الملفات"
+
+msgid "Administrative order number"
+msgstr "رقم الأمر الإداري"
+
+msgid "Chairman of the Committee"
+msgstr "رئيس اللجنة"
+
+msgid "Committee members"
+msgstr "أعضاء اللجنة"
+
+msgid "Priority"
+msgstr "الأولوية"
+
+msgid "Administrative Investigation"
+msgstr "تحقيق إداري"
+
+msgid "Administrate IveInvestigations"
+msgstr "التحقيق الإداري"
+
+msgid "Reference Number"
+msgstr "رقم المرجع الداخلي"
+
+msgid "Requester"
+msgstr "طلب بواسطة"
+
+msgid "Authorized number"
+msgstr "الرقم المصرح به"
+
+msgid "Start Time"
+msgstr "تاريخ البدء"
+
+msgid "Notations"
+msgstr "التدوينات"
+
+msgid "توجد دعوى متأخرة لمدة شهر من تاريخ الإنشاء"
+msgstr "توجد دعوى متأخرة لمدة شهر من تاريخ الإنشاء"
+
+msgid "Case"
+msgstr "الدعوى"
+
+msgid "Case Details"
+msgstr "تفاصيل الدعوى"
+
+msgid "Hearing Details"
+msgstr "الحالة"
+
+msgid "Task Details"
+msgstr "تفاصيل المهمة"
+
+msgid "Type"
+msgstr "النوع"
+
+msgid "Characteristic"
+msgstr "صفة الخصم"
+
+msgid "Outcome"
+msgstr "نتيجة الدعوى"
+
+msgid "New Case"
+msgstr "دعوى جديدة"
+
+msgid "Case has been deleted successfully."
+msgstr "تم مسح الدعوى بنجاح"
+
+msgid "Path name cannot be empty."
+msgstr "لا يمكن أن يكون اسم المجلد فارغًا."
+
+msgid "Content cannot be empty."
+msgstr "لا يمكن أن يكون المحتوى فارغًا."
+
+msgid "Comment cannot be empty."
+msgstr "لا يمكن أن يكون التعليق فارغًا."
+
+msgid "New Notation"
+msgstr "تدوين جديد"
+
+msgid "Notation has been deleted successfully."
+msgstr "تم مسح التدوين بنجاح"
+
+msgid "New Administrative Investigation"
+msgstr "تحقيق إداري جديد"
+
+msgid "Administrative Investigations"
+msgstr "تحقيق إداري"
+
+msgid "Administrative Investigation has been deleted successfully."
+msgstr "تم مسح التحقيق الاداري بنجاح"
+
+msgid "Name of Contract"
+msgstr "اسم العقد"
+
+msgid "type"
+msgstr "النوع"
+
+msgid "Company Name"
+msgstr "اسم الشركة"
+
+msgid "Out Side Iraq"
+msgstr "خارج العراق"
+
+msgid "Total amount"
+msgstr "المبلغ الكلي"
+
+msgid "First Party"
+msgstr "الطرف الاول"
+
+msgid "Second Party"
+msgstr "الطرف الثاني"
+
+msgid "Third Party"
+msgstr "الطرف الثاالث"
+
+msgid "Auto Renewal"
+msgstr "تجديد تلقائي"
+
+msgid "Penal clause"
+msgstr "بند جزائي"
+
+msgid "Contract"
+msgstr "عقد"
+
+msgid "Contracts"
+msgstr "عقود"
+
+msgid "Amount"
+msgstr "قيمة"
+
+msgid "Payment"
+msgstr "دفعة"
+
+msgid "Payments"
+msgstr "الدفعات"
+
+msgid "No of days"
+msgstr "عدد الايام"
+
+msgid "Reminder days"
+msgstr "ايام التذكير"
+
+msgid "Is recurring"
+msgstr "متكررة"
+
+msgid "Duration"
+msgstr "المدة"
+
+msgid "Durations"
+msgstr "المدة"
+
+msgid "Types"
+msgstr "انواع الدعاوى"
+
+msgid "Reminder Date"
+msgstr "تاريخ التذكير"
+
+msgid "Is Sent"
+msgstr "مرسلة"
+
+msgid "Reminder"
+msgstr "تذكير"
+
+msgid "Reminders"
+msgstr "تذكيرات"
+
+msgid "Company"
+msgstr "الشركة"
+
+msgid "International"
+msgstr "دولي"
+
+msgid "Domestic"
+msgstr "محلي"
+
+msgid "Yes"
+msgstr "نعم"
+
+msgid "No"
+msgstr "كلا"
+
+msgid "New Contract"
+msgstr "عقد جديد"
+
+msgid "Contract has been deleted successfully."
+msgstr "تم مسح العقد بنجاح"
+
+msgid "Core"
+msgstr "اساسي"
+
+msgid "Path created"
+msgstr "تم إنشاء الملف"
+
+msgid "Path deleted"
+msgstr "ملف محذوف"
+
+msgid "Path edited"
+msgstr "تم تعديل الملف"
+
+msgid "Document added to path"
+msgstr "تم اضافة الملف"
+
+msgid "Document removed from path"
+msgstr "تم مسح الملف"
+
+msgid "Name is required."
+msgstr "الاسم مطلوب."
+
+msgid "A court with this name already exists."
+msgstr "توجد محكمة بنفس الاسم."
+
+#, python-format
+msgid "A court with a similar name already exists: \"%(name)s\"."
+msgstr "توجد محكمة باسم مشابه بالفعل: \"%(name)s\"."
+
+#, python-format
+msgid ""
+"Name is too similar to an existing court: \"%(name)s\" (%(pct)d%% match)."
+msgstr "الاسم مشابه جداً لمحكمة موجودة: \"%(name)s\" (تطابق %(pct)d%%)."
+
+#, python-format
+msgid "Unsupported file type: %(ext)s. Allowed types are: %(types)s."
+msgstr "نوع الملف غير مدعوم: %(ext)s. الأنواع المسموح بها: %(types)s."
+
+msgid ""
+"You must keep at least one sign-in method enabled (Microsoft or username/"
+"password)."
+msgstr ""
+"يجب الإبقاء على وسيلة تسجيل دخول واحدة على الأقل (مايكروسوفت أو اسم المستخدم/"
+"كلمة المرور)."
+
+msgid "Microsoft sign-in requires Client ID, Tenant and Client Secret."
+msgstr "يتطلب تسجيل الدخول بمايكروسوفت إدخال Client ID والمستأجر وكلمة السر."
+
+#, python-format
+msgid "Microsoft credentials could not be validated: %(detail)s"
+msgstr "تعذر التحقق من بيانات مايكروسوفت: %(detail)s"
+
+msgid "Cannot disable password login while Microsoft sign-in is off."
+msgstr ""
+"لا يمكن تعطيل تسجيل الدخول بكلمة المرور أثناء إيقاف الدخول بمايكروسوفت."
+
+msgid "Active"
+msgstr "نشط"
+
+#, fuzzy
+#| msgid "Is staff"
+msgid "Staff"
+msgstr "موظف"
+
+#, fuzzy
+#| msgid "Is superuser"
+msgid "Superuser"
+msgstr "مستخدم خارق"
+
+#, fuzzy
+#| msgid "Is Cases Public Manager"
+msgid "Cases Public Manager"
+msgstr "مدير الدعوى العامة"
+
+#, fuzzy
+#| msgid "Is Cases Private Manager"
+msgid "Cases Private Manager"
+msgstr "مدير القضايا الخاصة"
+
+#, fuzzy
+#| msgid "Is Tasks Public Manager"
+msgid "Tasks Public Manager"
+msgstr "مدير المهام العامة"
+
+#, fuzzy
+#| msgid "Is Tasks Private Manager"
+msgid "Tasks Private Manager"
+msgstr "مدير القضايا العامة"
+
+#, fuzzy
+#| msgid "Is Contract Manager"
+msgid "Contract Manager"
+msgstr "مدير العقود العامة"
+
+#, fuzzy
+#| msgid "Is Sub Manager"
+msgid "Sub Manager"
+msgstr "مدير فرعي"
+
+#, fuzzy
+#| msgid "Is Court Manager"
+msgid "Court Manager"
+msgstr "مدير المحكمة"
+
+msgid "Total"
+msgstr "القيمة الإجمالية"
+
+msgid "Open"
+msgstr "مفتوح"
+
+msgid "Closed"
+msgstr "مغلق"
+
+msgid "This month"
+msgstr "هذا الشهر"
+
+msgid "Overdue"
+msgstr "متأخر"
+
+msgid "Done"
+msgstr "مكتمل"
+
+msgid "Upcoming"
+msgstr "قادم"
+
+msgid "This week"
+msgstr "هذا الأسبوع"
+
+msgid "Past"
+msgstr "سابق"
+
+msgid "Expiring (30d)"
+msgstr "تنتهي خلال 30 يومًا"
+
+msgid "Total value"
+msgstr "القيمة الإجمالية"
+
+msgid "IQD"
+msgstr "د.ع"
+
+msgid "With priority"
+msgstr "ذات أولوية"
+
+msgid "Total courts"
+msgstr "إجمالي المحاكم"
+
+msgid "Search"
+msgstr "بحث"
+
+#, python-format
+msgid "Unknown or obsolete event type: %s"
+msgstr "نوع حدث غير معروف أو متقادم: %s"
+
+msgid "Normal"
+msgstr "متوسطة"
+
+msgid "High"
+msgstr "عالية"
+
+msgid "Critical"
+msgstr "خطرة"
+
+msgid "Low"
+msgstr "عادية"
+
+msgid "Icon"
+msgstr "الرمز التعبيري"
+
+msgid "Color"
+msgstr "اللون"
+
+msgid "Priorities"
+msgstr "الأولويات"
+
+msgid "Reply"
+msgstr "رد"
+
+msgid "Replies"
+msgstr "ردود"
+
+msgid "Comment"
+msgstr "ملاحظات"
+
 msgid "Courts"
 msgstr "المحاكم"
 
-#: core/models.py:153 core/models.py:171
 msgid "Attachment"
 msgstr "المرفقة"
 
-#: core/models.py:173
 msgid "PDF"
-msgstr ""
+msgstr "ملف PDF"
 
-#: core/models.py:174
 msgid "Extracted OCR Text"
 msgstr "النص المستخرج"
 
-#: core/models.py:178 core/models.py:322 core/models.py:393
-#: templates/base.html:48
 msgid "Path"
 msgstr "مجلد"
 
-#: core/models.py:394
 msgid "Parent and Name"
 msgstr "اسم الاب"
 
-#: core/models.py:401
 #, python-format
 msgid "%(model_name)s with this %(field_names)s already exists."
-msgstr ""
+msgstr "يوجد بالفعل %(model_name)s بنفس %(field_names)s."
 
-#: core/models.py:414 templates/user_profile.html:132
 msgid "Resolved"
 msgstr "محسومة"
 
-#: core/models.py:415
 msgid "Dismissed"
 msgstr "ردت"
 
-#: core/models.py:416
 msgid "Suspended"
 msgstr "متوقفة"
 
-#: core/models.py:417
-msgid "Closed"
-msgstr "اغلقت"
-
-#: core/models.py:418
+# DUP msgid "Closed"
+# DUP msgstr "اغلقت"
 msgid "Nullified"
 msgstr "ابطلت"
 
-#: core/models.py:419 templates/user_profile.html:127
 msgid "In Progress"
 msgstr "جاري العمل بها"
 
-#: core/models.py:420 templates/user_profile.html:122
 msgid "New"
-msgstr "جديدة"
+msgstr "جديد"
 
-#: core/models.py:447
 msgid "Is Completed"
 msgstr "مكتمل"
 
-#: core/models.py:448
 msgid "Is Done"
 msgstr "تم"
 
-#: core/models.py:458
 msgid "Statuses"
 msgstr "الحالات"
 
-#: core/models.py:478 templates/base.html:38
-#: templates/includes/_notifications.html:33
-#: templates/includes/notification_list.html:9
 msgid "create"
 msgstr "أنشأ"
 
-#: core/models.py:479 templates/base.html:39
-#: templates/includes/_notifications.html:34
-#: templates/includes/notification_list.html:10
 msgid "update"
 msgstr "حدث"
 
-#: core/models.py:480 templates/base.html:40
-#: templates/includes/_notifications.html:34
-#: templates/includes/notification_list.html:11
 msgid "delete"
 msgstr "حذف"
 
-#: core/models.py:481
 msgid "access"
 msgstr "دخول"
 
-#: core/models.py:519
+msgid "Object Name"
+msgstr "اسم العنصر"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "Action"
+msgstr "الإجراء"
+
+msgid "Read Status"
+msgstr "حالة القراءة"
+
+msgid "Browser Read Status"
+msgstr "حالة القراءة في المتصفح"
+
 msgid "Notification"
 msgstr "اشعار"
 
-#: core/models.py:520 templates/includes/_notifications.html:13
 msgid "Notifications"
 msgstr "اشعارات"
 
-#: core/search/serializers.py:342 core/serializers.py:342
-#: rest_api/serializers.py:77
+#, fuzzy
+#| msgid "first name"
+msgid "Site name"
+msgstr "اسم الموقع"
+
+msgid "Default language"
+msgstr "اللغة الافتراضية"
+
+msgid "Default timezone"
+msgstr "المنطقة الزمنية الافتراضية"
+
+#, fuzzy
+#| msgid "Primary"
+msgid "Primary color"
+msgstr "اللون الأساسي"
+
+#, fuzzy
+#| msgid "Second Party"
+msgid "Secondary color"
+msgstr "اللون الثانوي"
+
+msgid "Accent color"
+msgstr "اللون المميّز"
+
+#, fuzzy
+#| msgid "Logout"
+msgid "Logo"
+msgstr "الشعار"
+
+msgid "Enable Microsoft sign-in"
+msgstr "تفعيل تسجيل الدخول بمايكروسوفت"
+
+msgid "Microsoft Client ID"
+msgstr "معرّف العميل لمايكروسوفت"
+
+msgid "Microsoft Tenant"
+msgstr "المستأجر (Tenant) لمايكروسوفت"
+
+msgid "Microsoft Client Secret"
+msgstr "كلمة السر السرية للعميل"
+
+msgid "MS credentials last validated"
+msgstr "آخر تحقق من بيانات مايكروسوفت"
+
+msgid "Enable username/password sign-in"
+msgstr "تفعيل تسجيل الدخول باسم المستخدم وكلمة المرور"
+
+msgid "SMTP host"
+msgstr "خادم SMTP"
+
+msgid "SMTP port"
+msgstr "منفذ SMTP"
+
+msgid "Use TLS"
+msgstr "استخدام TLS"
+
+msgid "SMTP user"
+msgstr "اسم مستخدم SMTP"
+
+#, fuzzy
+#| msgid "Password"
+msgid "SMTP password"
+msgstr "كلمة مرور SMTP"
+
+#, fuzzy
+#| msgid "Email address"
+msgid "Default From address"
+msgstr "عنوان المرسل الافتراضي"
+
+msgid "Site setting"
+msgstr "إعداد الموقع"
+
+msgid "Site settings"
+msgstr "إعدادات الموقع"
+
 msgid "URL"
 msgstr "المسار"
 
-#: core/search/serializers.py:454 core/serializers.py:455
 msgid "Primary key of the document to add to the Path."
 msgstr "المفتاح الأساسي للمستند الذي سيتم إضافته إلى الملف"
 
-#: core/search/serializers.py:455 core/search/serializers.py:463
-#: core/serializers.py:456 core/serializers.py:464
 msgid "Document ID"
 msgstr "رقم الملف"
 
-#: core/search/serializers.py:462 core/serializers.py:463
 msgid "Primary key of the document to remove from the Path."
 msgstr "المفتاح الأساسي للمستند الذي سيتم مسحة من الملف."
 
-#: core/settings.py:478
 msgid "Incorrect email or password"
 msgstr "البريد الإلكتروني أو كلمة المرور غير صحيحة"
 
-#: core/settings.py:479
 msgid "Username is inactive"
 msgstr "اسم المستخدم غير نشط"
 
-#: core/settings.py:480
 msgid "Incorrect Token"
 msgstr "الرمز غير صحيح"
 
-#: core/settings.py:481
 msgid "Invalid user id or user doesn't exist."
 msgstr "معرف المستخدم غير صالح أو المستخدم غير موجود."
 
-#: core/settings.py:482
 msgid "Stale token for given user."
 msgstr "رمز قديم للمستخدم المحدد."
 
-#: core/settings.py:483
 msgid "Password is not Mismatch"
 msgstr "كلمة المرور ليست متطابقة"
 
-#: core/settings.py:484
 #, python-brace-format
 msgid "The two {0} fields didn't match."
-msgstr ""
+msgstr "حقلا {0} غير متطابقين."
 
-#: core/settings.py:485
 msgid "The current password is incorrect"
 msgstr "كلمة المرور الحالية غير صحيحة"
 
-#: core/settings.py:486
 msgid "Email is not found"
 msgstr "البريد الالكتروني غير موجود"
 
-#: core/settings.py:487
 msgid "The account cannot be created"
 msgstr "لا يمكن إنشاء الحساب"
 
-#: core/views.py:104
 msgid "January"
 msgstr "كانون الثاني"
 
-#: core/views.py:105
 msgid "February"
 msgstr "شباط"
 
-#: core/views.py:106
 msgid "March"
 msgstr "اذار"
 
-#: core/views.py:107
 msgid "April"
 msgstr "نيسان"
 
-#: core/views.py:108
 msgid "May"
 msgstr "ايار"
 
-#: core/views.py:109
 msgid "June"
 msgstr "حزيران"
 
-#: core/views.py:110
 msgid "July"
 msgstr "تموز"
 
-#: core/views.py:111
 msgid "August"
 msgstr "اب"
 
-#: core/views.py:112
 msgid "September"
 msgstr "ايلول"
 
-#: core/views.py:113
 msgid "October"
 msgstr "تشرين الاول"
 
-#: core/views.py:114
 msgid "November"
 msgstr "تشرين الثاني"
 
-#: core/views.py:115
 msgid "December"
 msgstr "كانون الاول"
 
-#: core/views.py:1394
+msgid "Please attach at least one file to upload."
+msgstr "يرجى إرفاق ملف واحد على الأقل للرفع."
+
 msgid "Path has been deleted successfully."
 msgstr "تم مسح الملف بنجاح"
 
-#: core/views.py:1403
+msgid "Permission denied."
+msgstr "ليس لديك صلاحية لتنفيذ هذا الإجراء."
+
 msgid "Document has been deleted successfully."
 msgstr "تم مسح الوثيقة بنجاح"
 
-#: rest_api/fields.py:30
+msgid "An error occurred."
+msgstr "حدث خطأ."
+
+#, python-format
+msgid ""
+"Source file is missing on the server (%(path)s). Re-upload the document."
+msgstr ""
+
+msgid ""
+"Could not generate a preview for this file. It may be corrupt or in an "
+"unsupported format."
+msgstr ""
+
+msgid "Thumbnail generation queued."
+msgstr "تم إرسال طلب توليد المعاينة. سيظهر التحديث خلال لحظات."
+
+#, fuzzy, python-format
+#| msgid "Download failed"
+msgid "Download failed (HTTP %(s)d)"
+msgstr "فشل التنزيل"
+
+msgid "Reply cannot be empty."
+msgstr "لا يمكن أن يكون الرد فارغًا."
+
+msgid "Court created."
+msgstr "تمت إضافة المحكمة."
+
+msgid "Court updated."
+msgstr "تم تحديث المحكمة."
+
+msgid "Court deleted."
+msgstr "تم حذف المحكمة."
+
+msgid "Settings saved."
+msgstr ""
+
+#, fuzzy
+#| msgid "Please check the below:"
+msgid "Please correct the errors below."
+msgstr "يرجى التاكد من التالي:"
+
+msgid "Unknown form section."
+msgstr "قسم نموذج غير معروف."
+
+msgid "General"
+msgstr "عام"
+
+msgid "Theme"
+msgstr "المظهر"
+
+msgid "Microsoft"
+msgstr "مايكروسوفت"
+
+msgid "Cache"
+msgstr "الذاكرة المؤقتة"
+
+msgid "Site Settings"
+msgstr "إعدادات الموقع"
+
+msgid "Invalid user form."
+msgstr "نموذج المستخدم غير صالح."
+
+#, python-format
+msgid "User '%(name)s' updated."
+msgstr "تم تحديث المستخدم '%(name)s'."
+
+#, python-format
+msgid "Password reset for '%(name)s'. New password: %(pwd)s"
+msgstr ""
+"تمت إعادة تعيين كلمة المرور للمستخدم '%(name)s'. كلمة المرور الجديدة: %(pwd)s"
+
+#, fuzzy
+#| msgid "All changes saved"
+msgid "All caches cleared."
+msgstr "تم تفريغ جميع الذاكرة المؤقتة."
+
+msgid "Cache cleared."
+msgstr "تم تفريغ الذاكرة المؤقتة."
+
+msgid "Reports"
+msgstr "التقارير"
+
+msgid "Active cases"
+msgstr "الدعاوى النشطة"
+
+msgid "Open tasks"
+msgstr "المهام المفتوحة"
+
+msgid "Overdue tasks"
+msgstr "المهام المتأخرة"
+
+msgid "Hearings this week"
+msgstr "جلسات هذا الأسبوع"
+
+msgid "Tasks due this week"
+msgstr "مهام مستحقة هذا الأسبوع"
+
+msgid "Contracts < 30d"
+msgstr "عقود تنتهي خلال 30 يوماً"
+
+msgid "Open cases"
+msgstr "الدعاوى المفتوحة"
+
+msgid "New cases (period)"
+msgstr "دعاوى جديدة (الفترة)"
+
+msgid "Hearings (period)"
+msgstr "الجلسات (الفترة)"
+
+msgid "Tasks closed (period)"
+msgstr "المهام المغلقة (الفترة)"
+
+msgid "Contracts expiring 30d"
+msgstr "عقود تنتهي خلال 30 يوماً"
+
+msgid "New cases (30d)"
+msgstr "دعاوى جديدة (30 يوماً)"
+
+msgid "Closed cases (30d)"
+msgstr "دعاوى مغلقة (30 يوماً)"
+
+msgid "Active contracts value"
+msgstr "قيمة العقود النشطة"
+
+msgid "Overdue tasks %"
+msgstr "نسبة المهام المتأخرة"
+
+msgid "Open cases / lawyer"
+msgstr "الدعاوى المفتوحة لكل محامٍ"
+
 #, python-format
 msgid "Unable to find serializer class for: %s"
-msgstr ""
+msgstr "تعذّر العثور على فئة المُسلسِل لـ: %s"
 
-#: rest_api/relations.py:31
 #, python-brace-format
 msgid "Invalid pk \"{pk_value}\" - object does not exist."
-msgstr ""
+msgstr "المعرّف \"{pk_value}\" غير صالح - الكائن غير موجود."
 
-#: rest_api/relations.py:34
 #, python-brace-format
 msgid "Incorrect type. Expected pk value, received {data_type}."
-msgstr ""
+msgstr "نوع غير صحيح. كان متوقعاً قيمة معرّف، تم استلام {data_type}."
 
-#: rest_api/relations.py:36
 msgid "This field is required."
-msgstr ""
+msgstr "هذا الحقل مطلوب."
 
-#: rest_api/serializers.py:36
 msgid "Content"
 msgstr ""
 
-#: rest_api/serializers.py:39
 msgid "Data"
 msgstr ""
 
-#: rest_api/serializers.py:42
 msgid "Headers"
 msgstr ""
 
-#: rest_api/serializers.py:48
 msgid "Status code"
 msgstr "رقم الحالة"
 
-#: rest_api/serializers.py:51
 msgid "Requests"
 msgstr "طلب بواسطة"
 
-#: rest_api/serializers.py:74
 msgid "Label"
 msgstr ""
 
-#: rest_api/serializers.py:105
 msgid "Author"
 msgstr ""
 
-#: rest_api/serializers.py:108
 msgid "Author email"
 msgstr ""
 
-#: rest_api/serializers.py:111
 msgid "Build"
 msgstr ""
 
-#: rest_api/serializers.py:114
 msgid "Build string"
 msgstr ""
 
-#: rest_api/serializers.py:117
 msgid "Copyright"
 msgstr ""
 
-#: rest_api/serializers.py:123
 msgid "Django version"
 msgstr ""
 
-#: rest_api/serializers.py:126
 msgid "License"
 msgstr ""
 
-#: rest_api/serializers.py:132
 msgid "Version"
 msgstr ""
 
-#: rest_api/serializers.py:135
 msgid "Website"
 msgstr "الموقع الإلكتروني"
 
-#: rest_api/view_mixins.py:393
 #, python-format
 msgid "No %(verbose_name)s found matching the query"
-msgstr ""
+msgstr "لم يُعثر على %(verbose_name)s مطابق للبحث"
 
-#: rest_api/view_mixins.py:419
 #, python-format
 msgid "Unable to perform operation on object %(instance)s; %(exception)s."
-msgstr ""
+msgstr "تعذّر تنفيذ العملية على العنصر %(instance)s؛ %(exception)s."
 
-#: rest_api/view_mixins.py:422
 #, python-format
 msgid "Operation performed on %(count)d objects."
-msgstr ""
+msgstr "تم تنفيذ العملية على %(count)d عنصرًا."
 
-#: rest_api/view_mixins.py:423
 #, python-format
 msgid "Operation performed on %(object)s."
-msgstr ""
+msgstr "تم تنفيذ العملية على %(object)s."
 
-#: rest_api/view_mixins.py:424
 #, python-format
 msgid "Operation performed on %(count)d object."
-msgstr ""
+msgstr "تم تنفيذ العملية على %(count)d عنصر."
 
-#: rest_api/view_mixins.py:425
 #, python-format
 msgid "Perform operation on %(count)d objects."
-msgstr ""
+msgstr "تنفيذ العملية على %(count)d عناصر."
 
-#: rest_api/view_mixins.py:426
 #, python-format
 msgid "Perform operation on %(object)s."
-msgstr ""
+msgstr "تنفيذ العملية على %(object)s."
 
-#: rest_api/view_mixins.py:427
 #, python-format
 msgid "Perform operation on %(count)d object."
-msgstr ""
+msgstr "تنفيذ العملية على %(count)d عنصر."
 
-#: rest_api/view_mixins.py:511
 msgid "Object"
 msgstr "عنصر"
 
-#: templates/about.html:13
+msgid "Page not found"
+msgstr "الصفحة غير موجودة"
+
+msgid "Back to Home"
+msgstr "العودة إلى الصفحة الرئيسية"
+
+msgid "Internal server error"
+msgstr "خطأ داخلي في الخادم"
+
 msgid "About"
 msgstr "عنا"
 
-#: templates/about.html:21
 msgid "How we can help you"
 msgstr "كيف نستطيع مساعدتك"
 
-#: templates/about.html:22
 msgid "ddvTest"
-msgstr ""
+msgstr "اختبار التطوير"
 
-#: templates/account/login.html:5 templates/account/login.html:28
-#: templates/socialaccount/login.html:4
 msgid "Sign In"
 msgstr "تسجيل الدخول"
 
-#: templates/account/login.html:10 templates/socialaccount/login.html:9
-msgid "Login"
-msgstr "تسجيل الدخول"
+msgid "ISC Legal App"
+msgstr "النظام القانوني"
 
-#: templates/account/login.html:21
-msgid "Forgot your password?"
-msgstr "نسيت كلمة المرور؟"
-
-#: templates/account/login.html:25
 msgid "Remember Me"
 msgstr "تذكرني"
 
-#: templates/account/login.html:37
+msgid "Forgot your password?"
+msgstr "نسيت كلمة المرور؟"
+
+msgid "or"
+msgstr "أو"
+
 msgid "Sign in with a passkey"
 msgstr "تسجيل الدخول بواسطة مفتاح المرور"
 
-#: templates/account/login.html:42
 msgid "Send me a sign-in code"
 msgstr "ارسلي رمز الدخول"
 
-#: templates/account/logout.html:5 templates/account/logout.html:10
-#: templates/account/logout.html:19
 msgid "Sign Out"
 msgstr "تسجيل الخروج"
 
-#: templates/account/logout.html:11
 msgid "Are you sure you want to sign out?"
 msgstr "هل انت متاكد من تسجيل الدخول؟"
 
-#: templates/account/password_reset.html:4
-#: templates/account/password_reset.html:9
+msgid "Cancel"
+msgstr "الغاء"
+
 msgid "Password Reset"
 msgstr "إعادة تعيين كلمة المرور"
 
-#: templates/account/password_reset.html:14
 msgid ""
-"Forgotten your password? Enter your email address below, and we'll send you "
-"an email allowing you to reset it."
+"Forgotten your password? Enter your email address below, and we&#39;ll send "
+"you an email allowing you to reset it."
 msgstr ""
 "هل نسيت كلمة المرور؟ أدخل بريدك الإلكتروني أدناه، وسنرسل لك رسالة إلكترونية "
 "تتيح لك إعادة تعيينها."
 
-#: templates/account/password_reset.html:21
 msgid "Email address"
 msgstr "عنوان البريد الالكتروني"
 
-#: templates/account/password_reset.html:26
 msgid "Reset My Password"
 msgstr "إعادة تعيين كلمة المرور الخاصة بي"
 
-#: templates/account/password_reset.html:30
 msgid "Please contact us if you have any trouble resetting your password."
-msgstr ""
-"يرجى الاتصال بنا إذا واجهت أي مشكلة في إعادة تعيين كلمة المرور الخاصة بك."
+msgstr "يرجى التواصل معنا إذا واجهت أي مشكلة في إعادة تعيين كلمة المرور."
 
-#: templates/account/register copy.html:15 templates/account/register.html:13
 msgid "Register to ISC Legal App"
 msgstr "التسجيل في النظام القانوني"
 
-#: templates/account/register.html:17
 msgid "User Registration"
 msgstr "تشجيل المستخدم"
 
-#: templates/account/register.html:30
 msgid "First Name"
 msgstr "الاسم الاول"
 
-#: templates/account/register.html:34
 msgid "Last Name"
 msgstr "الاسم الاخير"
 
-#: templates/account/register.html:40
 msgid "Phone"
 msgstr "الهاتف"
 
-#: templates/account/register.html:52
 msgid "Confirm Password"
 msgstr "تاكيد كلمة المرور"
 
-#: templates/account/register.html:56
 msgid "Please check the below:"
 msgstr "يرجى التاكد من التالي:"
 
-#: templates/account/register.html:71
 msgid "Register"
 msgstr "تسجيل"
 
-#: templates/accounts/employees/getzoho.html:12
 msgid "Export"
 msgstr "تصدير"
 
-#: templates/accounts/employees/getzoho.html:13
 msgid "Import"
 msgstr "استيراد"
 
-#: templates/accounts/employees/getzoho.html:14
 msgid "Get or Update Employees"
 msgstr "تحديث الموظفين"
 
-#: templates/activities/hearings_list.html:19
-#: templates/activities/hearings_list.html:30
-#: templates/activities/hearings_list.html:41
-#: templates/activities/tasks_list.html:19
-#: templates/activities/tasks_list.html:30
-#: templates/activities/tasks_list.html:41
-#: templates/cases/AdministrativeInvestigations_list.html:19
-#: templates/cases/notations_list.html:19
-#: templates/cases/notations_list.html:30
-#: templates/cases/notations_list.html:41
-#: templates/contracts/contracts_list.html:19
-#: templates/contracts/contracts_list.html:30
-#: templates/contracts/contracts_list.html:41
-#: templates/contracts/contracts_list.html:52
-#: templates/contracts/contracts_list.html:62
-#: templates/includes/_render_filter_form.html:26
 msgid "All"
 msgstr "الكل"
 
-#: templates/activities/hearings_list.html:53
-#: templates/activities/tasks_list.html:53
-#: templates/cases/AdministrativeInvestigations_list.html:31
-#: templates/cases/notations_list.html:53
-#: templates/contracts/contracts_list.html:74
-#: templates/includes/_render_filter_form.html:47
 msgid "10 records"
 msgstr "10 سجلات"
 
-#: templates/activities/hearings_list.html:54
-#: templates/activities/tasks_list.html:54
-#: templates/cases/AdministrativeInvestigations_list.html:32
-#: templates/cases/notations_list.html:54
-#: templates/contracts/contracts_list.html:75
-#: templates/includes/_render_filter_form.html:48
 msgid "25 records"
 msgstr "25 سجلا"
 
-#: templates/activities/hearings_list.html:55
-#: templates/activities/tasks_list.html:55
-#: templates/cases/AdministrativeInvestigations_list.html:33
-#: templates/cases/notations_list.html:55
-#: templates/contracts/contracts_list.html:76
-#: templates/includes/_render_filter_form.html:49
 msgid "50 records"
 msgstr "50 سجلا"
 
-#: templates/activities/hearings_list.html:57
-#: templates/activities/tasks_list.html:57
-#: templates/cases/AdministrativeInvestigations_list.html:35
-#: templates/cases/notations_list.html:57
-#: templates/contracts/contracts_list.html:78
-#: templates/includes/_render_filter_form.html:41
 msgid "Number of records"
 msgstr "عدد السجلات"
 
-#: templates/activities/hearings_list.html:62
-#: templates/activities/tasks_list.html:62
-#: templates/cases/AdministrativeInvestigations_list.html:40
-#: templates/cases/notations_list.html:62
-#: templates/contracts/contracts_list.html:83
-#: templates/includes/_render_filter_form.html:58
-msgid "Search"
-msgstr "بحث"
-
-#: templates/activities/hearings_list.html:63
-#: templates/activities/tasks_list.html:63
-#: templates/cases/AdministrativeInvestigations_list.html:41
-#: templates/cases/notations_list.html:63
-#: templates/contracts/contracts_list.html:84
-#: templates/includes/_render_filter_form.html:61
 msgid "Clear"
 msgstr "الغاء"
 
-#: templates/activities/hearings_list.html:73
 msgid "New hearing"
 msgstr "مرافعة جديدة"
 
-#: templates/activities/hearings_list.html:115
-#: templates/activities/tasks_list.html:120
-#: templates/cases/AdministrativeInvestigations_list.html:72
-#: templates/cases/notations_list.html:96
-#: templates/contracts/contracts_list.html:120
-#: templates/includes/_docs_grid_list.html:16
-#: templates/includes/_docs_list.html:25 templates/includes/_hearings.html:23
-#: templates/includes/_paths_loop.html:70
-#: templates/includes/_paths_subloop.html:80
-#: templates/includes/_payments.html:25
-#: templates/includes/_render_table.html:18 templates/includes/_tasks.html:23
 msgid "No data available in table"
 msgstr "لا توجد بيانات في الجدول"
 
-#: templates/activities/hearings_list.html:125
-#: templates/activities/hearings_list.html:129
-#: templates/activities/tasks_list.html:130
-#: templates/activities/tasks_list.html:134
-#: templates/cases/AdministrativeInvestigations_list.html:99
-#: templates/cases/AdministrativeInvestigations_list.html:103
-#: templates/cases/notations_list.html:127
-#: templates/cases/notations_list.html:131
-#: templates/contracts/contracts_list.html:159
-#: templates/contracts/contracts_list.html:163
-#: templates/includes/_pagination.html:8
-#: templates/includes/_pagination.html:12
-msgid "Previous"
-msgstr "السابق"
-
-#: templates/activities/hearings_list.html:136
-#: templates/activities/tasks_list.html:141
-#: templates/cases/AdministrativeInvestigations_list.html:110
-#: templates/cases/notations_list.html:138
-#: templates/contracts/contracts_list.html:170
-#: templates/includes/_pagination.html:18
-msgid "current"
-msgstr "الحالي"
-
-#: templates/activities/hearings_list.html:151
-#: templates/activities/hearings_list.html:155
-#: templates/activities/tasks_list.html:156
-#: templates/activities/tasks_list.html:160
-#: templates/cases/AdministrativeInvestigations_list.html:125
-#: templates/cases/AdministrativeInvestigations_list.html:129
-#: templates/cases/notations_list.html:153
-#: templates/cases/notations_list.html:157
-#: templates/contracts/contracts_list.html:185
-#: templates/contracts/contracts_list.html:189
-#: templates/includes/_pagination.html:33
-#: templates/includes/_pagination.html:37
-msgid "Next"
-msgstr "التالي"
-
-#: templates/activities/hearings_list.html:209
-#: templates/activities/tasks_list.html:214
-#: templates/cases/AdministrativeInvestigations_list.html:170
-#: templates/cases/cases_list.html:66 templates/cases/notations_list.html:211
-#: templates/contracts/contracts_list.html:255
-#: templates/includes/_paths_table.html:44
 msgid "Are you sure you want to delete?"
 msgstr "هل انت متاكد من الحذف؟"
 
-#: templates/activities/hearings_list.html:232
-#: templates/activities/tasks_list.html:237
-#: templates/cases/AdministrativeInvestigations_list.html:193
-#: templates/cases/cases_list.html:89 templates/cases/notations_list.html:234
-#: templates/contracts/contracts_list.html:278
-#: templates/includes/_paths_table.html:63
 msgid "An error occurred while deleting."
 msgstr "حدث خطأ عند عملية الحذف."
 
-#: templates/activities/obj_view.html:11
-#: templates/includes/_comments_list.html:41
-#: templates/includes/_comments_list.html:57
-#: templates/includes/_form_buttons.html:6
-#: templates/includes/_important_developments_list.html:37
-#: templates/includes/_paths_obj_list.html:25
-#: templates/includes/_paths_obj_list.html:47 templates/paths_list.html:25
 msgid "Submit"
 msgstr "حفظ"
 
-#: templates/activities/tasks_list.html:73
 msgid "New task"
 msgstr "مهمة جديدة"
 
-#: templates/activities/tasks_list.html:88
-#: templates/cases/AdministrativeInvestigations_list.html:62
-#: templates/cases/notations_list.html:86
 msgid "Due Date"
 msgstr "تاريخ الانتهاء"
 
-#: templates/base.html:24
+msgid "Toggle navigation"
+msgstr "تبديل التنقل"
+
 msgid "Session Timeout"
 msgstr "انتهاء الجلسة"
 
-#: templates/base.html:27
 msgid "Your session is about to expire due to inactivity."
 msgstr "ستنتهي جلستك قريبًا بسبب عدم النشاط."
 
-#: templates/base.html:28
 msgid "You will be logged out in <span id=\"countdown\">60</span> seconds."
 msgstr "سيتم تسجيل خروجك خلال <span id=\"countdown\">60</span> ثانية."
 
-#: templates/base.html:31
 msgid "Stay Logged In"
 msgstr "البقاء في الجلسة"
 
-#: templates/cases/cases_list.html:15
+msgid "Previous"
+msgstr "السابق"
+
+msgid "current"
+msgstr "الحالي"
+
+msgid "Next"
+msgstr "التالي"
+
 msgid "Cases Count:"
 msgstr "عدد الدعاوى"
 
-#: templates/cases/email.html:287
 msgid "Legal App New Case #"
 msgstr "رقم الدعوى الجديدة"
 
-#: templates/cases/email.html:336
 msgid "Dear"
 msgstr "السيد"
 
-#: templates/cases/email.html:341 templates/cases/emailnew.html:190
 msgid "Case Category:"
 msgstr "فئة الدعوى"
 
-#: templates/cases/email.html:342 templates/cases/emailnew.html:191
 msgid "Judge:"
 msgstr "القاضي"
 
-#: templates/cases/email.html:343 templates/cases/emailnew.html:192
 msgid "Detective:"
 msgstr "القاضي"
 
-#: templates/cases/email.html:344 templates/cases/emailnew.html:193
 msgid "Case Type:"
 msgstr "نوع الدعوى"
 
-#: templates/cases/email.html:345 templates/cases/emailnew.html:194
 msgid "Court:"
 msgstr "المحكمة"
 
-#: templates/cases/email.html:346
 msgid "Shared With:"
 msgstr "مشاركة الخصوصية مع"
 
-#: templates/cases/email.html:347 templates/cases/emailnew.html:195
 msgid "Internal refrence number:"
 msgstr "رقم المرجع الداخلي"
 
-#: templates/cases/email.html:369
 msgid "V I E W IT N O W"
 msgstr "شاهد التفاصيل"
 
-#: templates/cases/email.html:497
 msgid "You are receiving this because you registered on Legal app"
 msgstr "أنت تتلقى هذا البريد الالكتروني لأنك سجلت في التطبيق القانوني"
 
-#: templates/cases/emailnew.html:189
 msgid "Case Number:"
 msgstr "رقم الدعوى:"
 
-#: templates/cases/notations_list.html:73
 msgid "New notation"
 msgstr "تدوين جديد"
 
-#: templates/cases/notations_list.html:115
-#: templates/contracts/contracts_list.html:147
 msgid "اخر تطور مهم"
-msgstr ""
+msgstr "آخر تطور مهم"
 
-#: templates/contracts/contracts_list.html:56
-#: templates/contracts/contracts_list.html:108
 msgid "Contract Type"
 msgstr "نوع العقد"
 
-#: templates/contracts/contracts_list.html:94
 msgid "New contract"
 msgstr "عقد جديد"
 
-#: templates/contracts/new_contract_form.html:16 templates/obj.html:23
-msgid "Basic Information"
-msgstr "المعلومات الرئيسية"
-
-#: templates/contracts/new_contract_form.html:22
-msgid "Payment information"
-msgstr "معلومات الدفعة"
-
-#: templates/contracts/new_contract_form.html:64
-msgid "Add Payment"
-msgstr "اضافة دفعة"
-
-#: templates/contracts/new_contract_form.html:67
-msgid "Save"
-msgstr "حفظ"
-
-#: templates/includes/_action_buttons.html:7
-msgid "Latest important development"
-msgstr "اخر تطور مهم"
-
-#: templates/includes/_base_footer.html:7
-msgid "ISC ©"
-msgstr "كي كارد ©"
-
-#: templates/includes/_base_header.html:6
-#: templates/includes/_base_header.html:8
-#: templates/includes/_base_header.html:10
-#: templates/includes/_base_header.html:12
-#: templates/includes/_base_header.html:20
-#: templates/includes/_base_header.html:21
-#: templates/includes/_base_header.html:27
-#: templates/includes/_base_header.html:28
-msgid "ISC Legal App"
-msgstr "النظام القانوني"
-
-#: templates/includes/_base_nav.html:17
 msgid "Home"
 msgstr "الصفحة الرئيسية"
 
-#: templates/includes/_base_nav.html:48
-msgid "My Profile"
-msgstr "ملفي الخاص"
+msgid "New court"
+msgstr "محكمة جديدة"
 
-#: templates/includes/_base_nav.html:49
-msgid "Logout"
-msgstr "تسجيل الخروج"
+# --- Enterprise list shell ---
+msgid "List toolbar"
+msgstr "شريط أدوات القائمة"
 
-#: templates/includes/_comments_list.html:17
-msgid "Replies..."
-msgstr "الردود..."
+msgid "Search court name"
+msgstr "ابحث باسم المحكمة"
 
-#: templates/includes/_comments_list.html:50
-#: templates/includes/_important_developments_list.html:29
-msgid "No data available"
-msgstr "لا توجد بيانات"
+msgid "ID"
+msgstr "المعرف"
 
-#: templates/includes/_create_count.html:13
-msgid "Count"
-msgstr "العدد"
+msgid "No rows match your filters"
+msgstr "لا توجد صفوف مطابقة للمرشحات"
 
-#: templates/includes/_docs.html:6
-msgid "Documents related"
-msgstr "الملفات المتعلقة"
+msgid "Try adjusting filters or clearing the search."
+msgstr "حاول تعديل المرشحات أو مسح كلمة البحث."
 
-#: templates/includes/_docs.html:11 templates/includes/_hearings.html:9
-#: templates/includes/_payments.html:9 templates/includes/_tasks.html:9
-msgid "Sequence"
-msgstr "التسلسل"
-
-#: templates/includes/_form_buttons.html:9
-msgid "Cancel"
-msgstr "الغاء"
-
-#: templates/includes/_form_buttons.html:15
 msgid "Edit"
 msgstr "تعديل"
 
-#: templates/includes/_form_buttons.html:17
-#: templates/includes/_obj_history.html:9
+msgid "Similar existing courts"
+msgstr "محاكم مشابهة موجودة"
+
+msgid ""
+"Arabic-aware duplicate detection: variants of alef/ya/hamza and minor typos "
+"will be flagged."
+msgstr ""
+"كشف التكرار بالعربية: سيتم رصد اختلافات الألف/الياء/الهمزة والأخطاء "
+"الإملائية البسيطة."
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Edit court"
+msgstr "تعديل المحكمة"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Delete court"
+msgstr "حذف المحكمة"
+
+#, python-format
+msgid "Are you sure you want to delete <strong>%(name)s</strong>?"
+msgstr "هل أنت متأكد من حذف <strong>%(name)s</strong>؟"
+
+msgid "More actions"
+msgstr "إجراءات إضافية"
+
+msgid "View details"
+msgstr "عرض التفاصيل"
+
+msgid "Latest important development"
+msgstr "اخر تطور مهم"
+
+msgid "Latest update"
+msgstr "آخر تحديث"
+
+#, fuzzy
+#| msgid "ISC ©"
+msgid "ISC"
+msgstr "كي كارد ©"
+
+msgid "Write a reply…"
+msgstr "اكتب ردًا…"
+
+msgid "No data available"
+msgstr "لا توجد بيانات"
+
+msgid "Add a comment…"
+msgstr "اضافة دفعة"
+
+msgid "Count"
+msgstr "العدد"
+
+msgid "Documents related"
+msgstr "الملفات المتعلقة"
+
+msgid "Sequence"
+msgstr "التسلسل"
+
+msgid "Open in editor"
+msgstr "فتح في المحرر"
+
 msgid "History"
 msgstr "التعديلات"
 
-#: templates/includes/_images_view.html:30
 msgid "Page"
 msgstr "صفحة"
 
-#: templates/includes/_important_developments_list.html:8
 msgid "Important developments"
 msgstr "تطورات مهمة"
 
-#: templates/includes/_notifications.html:17
-msgid "Read All"
+msgid "Share an important development…"
+msgstr "اخر تطور مهم"
+
+msgid "Active filters:"
+msgstr "المرشحات الفعّالة:"
+
+msgid "Remove filter"
+msgstr "إزالة المرشح"
+
+msgid "Clear all"
+msgstr "مسح الكل"
+
+msgid "Visible columns"
+msgstr "الأعمدة المرئية"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Filter"
+msgstr "تصفية"
+
+msgid "Refine the list with advanced filters."
+msgstr "صقل القائمة باستخدام مرشحات متقدمة."
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Rows per page"
+msgstr "عدد الصفوف في الصفحة"
+
+msgid "Apply filters"
+msgstr "تطبيق المرشحات"
+
+msgid "List"
+msgstr "قائمة"
+
+msgid "Records"
+msgstr "السجلات"
+
+msgid "Search…"
+msgstr "بحث…"
+
+msgid "Filters"
+msgstr "المرشحات"
+
+msgid "Columns"
+msgstr "الأعمدة"
+
+msgid "Density"
+msgstr "كثافة العرض"
+
+msgid "Share"
+msgstr "مشاركة"
+
+msgid "Owner"
+msgstr "المالك"
+
+msgid "Member"
+msgstr "عضو"
+
+msgid "You"
+msgstr "أنت"
+
+msgid "Remove access"
+msgstr "إزالة الوصول"
+
+msgid "No email"
+msgstr "لا يوجد بريد إلكتروني"
+
+msgid "No one has access yet."
+msgstr "لا أحد لديه صلاحية الوصول بعد."
+
+msgid "People with access"
+msgstr "الأشخاص الذين لديهم صلاحية الوصول"
+
+msgid "Add people by name or email…"
+msgstr "أضف أشخاصًا بالاسم أو البريد الإلكتروني…"
+
+msgid "Only people with access can open this item."
+msgstr "يمكن فقط للأشخاص الذين لديهم صلاحية الوصول فتح هذا العنصر."
+
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+msgid "Shared with you"
+msgstr "تمت مشاركته معك"
+
+msgid "You do not have permission to share this item."
+msgstr "ليس لديك صلاحية لمشاركة هذا العنصر."
+
+msgid "This item cannot be shared."
+msgstr "لا يمكن مشاركة هذا العنصر."
+
+msgid "Invalid action."
+msgstr "إجراء غير صالح."
+
+msgid "Complete the form below to create a new record."
+msgstr "أكمل النموذج أدناه لإنشاء سجل جديد."
+
+msgid "Your changes are saved only when you click Create."
+msgstr "لا تُحفظ تغييراتك إلا عند النقر على إنشاء."
+
+msgid "Saved"
+msgstr "تم الحفظ"
+
+msgid "Saved. Opening…"
+msgstr "تم الحفظ. جارٍ الفتح…"
+
+msgid "Open \"New\" records in a modal"
+msgstr "فتح سجلات \"جديد\" في نافذة منبثقة"
+
+msgid "When on, the \"New\" button opens the create form in a pop-up modal. When off, it navigates to a full page."
+msgstr "عند التفعيل، يفتح زر \"جديد\" نموذج الإنشاء في نافذة منبثقة. وعند الإيقاف، ينتقل إلى صفحة كاملة."
+
+msgid "After saving a new record"
+msgstr "بعد حفظ سجل جديد"
+
+msgid "Where to go after a new record is created."
+msgstr "الوجهة بعد إنشاء سجل جديد."
+
+msgid "Open the new record (details page)"
+msgstr "فتح السجل الجديد (صفحة التفاصيل)"
+
+msgid "Return to the list"
+msgstr "العودة إلى القائمة"
+
+
+msgid "Comfortable"
+msgstr "مريح"
+
+msgid "Compact"
+msgstr "مدمج"
+
+msgid "unread notifications"
+msgstr "إشعارات غير مقروءة"
+
+msgid "Mark all as read"
+msgstr "تعليم الكل كمقروء"
+
+msgid "Read all"
 msgstr "قراءة الكل"
 
-#: templates/includes/_notifications.html:22
-msgid "Delete All"
-msgstr "حذف الكل"
+# DUP #| msgid "Clear"
+# DUP msgid "Clear all"
+# DUP msgstr "الغاء"
+msgid "Created"
+msgstr "تم الإنشاء"
 
-#: templates/includes/_obj_history.html:40
-msgid "History List"
-msgstr "قائمة التعديلات"
+msgid "Updated"
+msgstr "حدث"
 
-#: templates/includes/_obj_history.html:40
+msgid "Deleted"
+msgstr "حذف"
+
+msgid "Unread"
+msgstr "غير مقروء"
+
+msgid "You're all caught up"
+msgstr "لقد اطّلعت على كل شيء"
+
+msgid "New notifications will appear here."
+msgstr "ستظهر الإشعارات الجديدة هنا."
+
+msgid "Load more"
+msgstr "تحميل المزيد"
+
+msgid "Audit trail"
+msgstr "سجل التدقيق"
+
 msgid "sorted from newest to oldest"
 msgstr "مرتبة من الاحدث للأقدم"
 
-#: templates/includes/_obj_history.html:52
-msgid "fields"
-msgstr "حقول"
+msgid "Last modified by"
+msgstr "آخر تعديل بواسطة"
 
-#: templates/includes/_obj_history.html:52
-msgid "field"
-msgstr "حقل"
+msgid "Filter by actor, action, or field…"
+msgstr "تصفية حسب المستخدم أو الإجراء أو الحقل…"
 
-#: templates/includes/_obj_history.html:59
-#: templates/includes/_obj_history.html:62
-msgid "See more"
-msgstr "رؤية المزيد"
+msgid "entries"
+msgstr "سجل"
 
-#: templates/includes/_obj_history.html:82
-msgid "from"
-msgstr "من"
+msgid "No history yet"
+msgstr "لا توجد تعديلات بعد"
 
-#: templates/includes/_obj_history.html:89
-msgid "to"
-msgstr "الى"
+msgid "changed"
+msgstr "غيّر"
 
-#: templates/includes/_paths_loop.html:17
-#: templates/includes/_paths_subloop.html:17
-msgid "Case Details"
-msgstr "تفاصيل الدعوى"
+msgid "See details"
+msgstr "عرض التفاصيل"
 
-#: templates/includes/_paths_loop.html:22
-#: templates/includes/_paths_subloop.html:22
-msgid "Administrative Investigation Details"
-msgstr "تفاصيل التحقيق الإداري"
+msgid "empty"
+msgstr "فارغ"
 
-#: templates/includes/_paths_loop.html:27
-#: templates/includes/_paths_subloop.html:27
-msgid "Notation Details"
-msgstr "تفاصيل التدوين"
+#, fuzzy
+#| msgid "Toggle navigation"
+msgid "Page navigation"
+msgstr "التنقل بين الصفحات"
 
-#: templates/includes/_paths_loop.html:32
-#: templates/includes/_paths_subloop.html:32
-msgid "Contract Details"
-msgstr "تفاصيل العقد"
+#, python-format
+msgid "Showing %(start)s–%(end)s of %(total)s"
+msgstr "عرض %(start)s–%(end)s من أصل %(total)s"
 
-#: templates/includes/_paths_obj_list.html:15
-msgid "New Path"
-msgstr "مجلد جديد"
+msgid "Legal Management Platform"
+msgstr "منصة إدارة الشؤون القانونية"
 
-#: templates/includes/_paths_obj_list.html:21
-msgid "Path Name"
-msgstr "اسم المجلد"
+msgid "All rights reserved."
+msgstr "جميع الحقوق محفوظة."
 
-#: templates/includes/_paths_obj_list.html:36 templates/paths_list.html:14
+msgid "System operational"
+msgstr "النظام يعمل بكفاءة"
+
+msgid "System status"
+msgstr "حالة النظام"
+
+msgid "Checking…"
+msgstr "جارٍ الفحص…"
+
+msgid "All systems operational"
+msgstr "جميع الخدمات تعمل بكفاءة"
+
+msgid "Degraded"
+msgstr "أداء متدنٍ"
+
+msgid "Service unreachable"
+msgstr "تعذّر الوصول إلى الخدمة"
+
+msgid "Database"
+msgstr "قاعدة البيانات"
+
+msgid "Background jobs"
+msgstr "المهام الخلفية"
+
+msgid "Last check"
+msgstr "آخر فحص"
+
+# Saved Views (P1 #7)
+msgid "Views"
+msgstr "العروض"
+
+msgid "Shared"
+msgstr "مشتركة"
+
+msgid "Delete view"
+msgstr "حذف العرض"
+
+msgid "Delete this view?"
+msgstr "حذف هذا العرض؟"
+
+msgid "Save current view"
+msgstr "حفظ العرض الحالي"
+
+msgid "e.g. My open tasks this week"
+msgstr "مثال: مهامي المفتوحة هذا الأسبوع"
+
+msgid "Share with all users"
+msgstr "مشاركة مع كل المستخدمين"
+
+msgid "View saved."
+msgstr "تم حفظ العرض."
+
+msgid "View updated."
+msgstr "تم تحديث العرض."
+
+msgid "View deleted."
+msgstr "تم حذف العرض."
+
+msgid "Please provide a name for the saved view."
+msgstr "يرجى إدخال اسم للعرض المحفوظ."
+
+msgid "Saved view"
+msgstr "عرض محفوظ"
+
+msgid "Saved views"
+msgstr "العروض المحفوظة"
+
+msgid "Model key"
+msgstr "مفتاح النموذج"
+
+msgid "Query"
+msgstr "الاستعلام"
+
+msgid "Folder actions"
+msgstr "إجراءات المجلد"
+
 msgid "Upload Documents"
 msgstr "رفع الملفات"
 
-#: templates/includes/_paths_table.html:9
-msgid "Related"
-msgstr "متعلق بـ"
+msgid "Open Linked Record"
+msgstr "فتح السجل المرتبط"
 
-#: templates/includes/_paths_table.html:11
-msgid "Document Count"
-msgstr "عدد الملفات"
+msgid "Subfolders"
+msgstr "المجلدات الفرعية"
 
-#: templates/includes/_paths_upload_title.html:4
+msgid "docs"
+msgstr "مستندات"
+
+msgid "folders"
+msgstr "مجلدات"
+
+msgid "No documents in this folder yet."
+msgstr "لا توجد مستندات في هذا المجلد حتى الآن."
+
+msgid "Upload your first document"
+msgstr "ارفع أول مستند"
+
+msgid "Administrative Investigation Details"
+msgstr "تفاصيل التحقيق الإداري"
+
+msgid "Notation Details"
+msgstr "تفاصيل التدوين"
+
+msgid "Contract Details"
+msgstr "تفاصيل العقد"
+
 msgid "Files and documents"
 msgstr "الملفات والمستندات"
 
-#: templates/includes/_payments.html:12
+msgid "Document Count"
+msgstr "عدد الملفات"
+
+msgid "View Switcher"
+msgstr "تبديل العرض"
+
+msgid "Grid"
+msgstr "شبكة"
+
+msgid "New Path"
+msgstr "مجلد جديد"
+
+msgid "Search folders & document text…"
+msgstr "ابحث في المجلدات ومحتوى المستندات…"
+
+msgid "Are you sure you want to delete this document?"
+msgstr "هل أنت متأكد من حذف هذه الوثيقة؟"
+
+msgid "Preview generated."
+msgstr ""
+
+msgid "Path Name"
+msgstr "اسم المجلد"
+
+msgid "Toggle"
+msgstr "تبديل"
+
+#, python-format
+msgid "Open %(label)s #%(id)s: %(name)s"
+msgstr ""
+
+#, python-format
+msgid "Open linked %(label)s #%(id)s"
+msgstr ""
+
+msgid "Generate preview"
+msgstr "توليد المعاينة"
+
+msgid "No preview yet — open or regenerate."
+msgstr "لا توجد معاينة بعد — افتح المستند أو أعد توليد المعاينة."
+
+msgid "Related"
+msgstr "متعلق بـ"
+
 msgid "Date"
 msgstr "التاريخ"
 
-#: templates/index.html:11
+msgid "Animations"
+msgstr "الحركات"
+
+msgid "On"
+msgstr "تشغيل"
+
+msgid "Off"
+msgstr "إيقاف"
+
+msgid "Primary"
+msgstr "أساسي"
+
+msgid "ISC Legal"
+msgstr "النظام القانوني"
+
+msgid "Primary navigation"
+msgstr "التنقل الأساسي"
+
+msgid "My Profile"
+msgstr "ملفي الخاص"
+
+msgid "Logout"
+msgstr "تسجيل الخروج"
+
+msgid "Online"
+msgstr ""
+
+msgid "Offline"
+msgstr ""
+
 msgid "Calendar"
 msgstr "التقويم"
 
-#: templates/socialaccount/login.html:10
+msgid "Calendar summary"
+msgstr "ملخّص التقويم"
+
+msgid "Due this month"
+msgstr "المستحقة هذا الشهر"
+
+msgid "Event types"
+msgstr "أنواع الأحداث"
+
+msgid "Jump to date"
+msgstr "انتقل إلى تاريخ"
+
+msgid "Month"
+msgstr "الشهر التالي"
+
+msgid "Year"
+msgstr "السنة"
+
+msgid "Legend"
+msgstr "وسيلة الإيضاح"
+
+msgid "Previous month"
+msgstr "الشهر السابق"
+
+msgid "Next month"
+msgstr "الشهر التالي"
+
+msgid "Today"
+msgstr "اليوم"
+
+msgid "Calendar views"
+msgstr "عروض التقويم"
+
+msgid "Week"
+msgstr "أسبوع"
+
+msgid "Day"
+msgstr "اليوم"
+
+msgid "Agenda"
+msgstr "جدول الأعمال"
+
+msgid "Create on this day"
+msgstr "إنشاء في هذا اليوم"
+
+msgid "Event"
+msgstr "حدث"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Copy link"
+msgstr "نسخ الرابط"
+
+msgid "Open record"
+msgstr "فتح السجل المرتبط"
+
+# DUP msgid "This week"
+# DUP msgstr ""
+msgid "This day"
+msgstr "هذا اليوم"
+
+# DUP msgid "Overdue"
+# DUP msgstr ""
+msgid "Tomorrow"
+msgstr "غداً"
+
+msgid "Yesterday"
+msgstr "أمس"
+
+msgid "in"
+msgstr "في"
+
+msgid "days"
+msgstr "أيام"
+
+msgid "days ago"
+msgstr "منذ أيام"
+
+msgid "Copied"
+msgstr "تم النسخ"
+
+msgid "Display list of all the Notifications in Real-Time"
+msgstr "عرض قائمة بجميع الإشعارات في الوقت الفعلي"
+
+msgid "Editing"
+msgstr "تحرير"
+
+msgid "Record"
+msgstr "سجل"
+
+#, python-format
+msgid "New %(m)s"
+msgstr "%(m)s جديد"
+
+msgid "Back to list"
+msgstr "العودة إلى القائمة"
+
+msgid "Last update"
+msgstr "آخر تحديث"
+
+msgid "Overview"
+msgstr "نظرة عامة"
+
+msgid "Basic Information"
+msgstr "المعلومات الرئيسية"
+
+msgid "Read-only"
+msgstr "للقراءة فقط"
+
+msgid "Payment information"
+msgstr "معلومات الدفعة"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Add Payment"
+msgstr "اضافة دفعة"
+
+msgid "All changes saved"
+msgstr "تم حفظ جميع التغييرات"
+
+msgid "Unsaved changes"
+msgstr "تغييرات غير محفوظة"
+
+msgid "Discard changes?"
+msgstr "هل تريد تجاهل التغييرات؟"
+
+msgid "Change Password"
+msgstr "تغيير كلمة المرور"
+
+msgid "Enter your current password and choose a new one."
+msgstr "أدخل كلمة المرور الحالية واختر كلمة مرور جديدة."
+
+msgid "Update Password"
+msgstr "تحديث كلمة المرور"
+
+msgid "Password Changed"
+msgstr "تم تغيير كلمة المرور"
+
+msgid "Password Changed Successfully"
+msgstr "تم تغيير كلمة المرور بنجاح"
+
+msgid "Your password has been updated."
+msgstr "تم تحديث كلمة المرور."
+
+msgid "Back to Profile"
+msgstr "العودة إلى الملف الشخصي"
+
+msgid "Report views"
+msgstr "عروض التقارير"
+
+msgid "My day"
+msgstr "يومي"
+
+msgid "Team"
+msgstr "الفريق"
+
+msgid "Executive"
+msgstr "تنفيذي"
+
+msgid "Executive overview"
+msgstr "نظرة عامة للإدارة التنفيذية"
+
+msgid "Firm-wide KPIs, trends and risk signals."
+msgstr "مؤشرات الأداء على مستوى الشركة، الاتجاهات وإشارات المخاطر."
+
+msgid "Cases opened vs. closed (12 months)"
+msgstr "الدعاوى المفتوحة مقابل المغلقة (12 شهراً)"
+
+msgid "Active cases by type"
+msgstr "الدعاوى النشطة حسب النوع"
+
+msgid "Case category mix"
+msgstr "توزيع فئات الدعاوى"
+
+msgid "Risk signals"
+msgstr "إشارات المخاطر"
+
+msgid "Auto-renewal active"
+msgstr "التجديد التلقائي مفعل"
+
+msgid "Capacity"
+msgstr "الطاقة الاستيعابية"
+
+msgid "Opened"
+msgstr "مفتوحة"
+
+msgid "Unspecified"
+msgstr "غير محدد"
+
+msgid "Personal workload, deadlines and assignments."
+msgstr "عبء العمل الشخصي والمواعيد النهائية والمهام المسندة."
+
+msgid "Today's hearings"
+msgstr "جلسات اليوم"
+
+msgid "All hearings"
+msgstr "كل الجلسات"
+
+msgid "No hearings scheduled for today."
+msgstr "لا توجد جلسات مجدولة لليوم."
+
+msgid "Today's tasks"
+msgstr "مهام اليوم"
+
+msgid "All tasks"
+msgstr "كل المهام"
+
+msgid "No tasks due today."
+msgstr "لا توجد مهام مستحقة اليوم."
+
+msgid "Open cases by stage"
+msgstr "الدعاوى المفتوحة حسب المرحلة"
+
+msgid "No overdue tasks. Great work."
+msgstr "لا توجد مهام متأخرة. عمل ممتاز."
+
+msgid "Team performance"
+msgstr "أداء الفريق"
+
+msgid "Workload, SLA and case flow across the team."
+msgstr "عبء العمل واتفاقيات مستوى الخدمة وتدفق الدعاوى عبر الفريق."
+
+msgid "From"
+msgstr "من"
+
+msgid "To"
+msgstr "الى"
+
+# DUP msgid "Apply"
+# DUP msgstr "تطبيق"
+msgid "Open cases per lawyer"
+msgstr "الدعاوى المفتوحة لكل محامٍ"
+
+msgid "Open tasks per assignee"
+msgstr "المهام المفتوحة لكل مسند إليه"
+
+msgid "Cases by stage"
+msgstr "الدعاوى حسب المرحلة"
+
+msgid "Hearings by court (period)"
+msgstr "الجلسات حسب المحكمة (الفترة)"
+
+msgid "Oldest open cases"
+msgstr "أقدم الدعاوى المفتوحة"
+
+msgid "No open cases."
+msgstr "لا توجد دعاوى مفتوحة."
+
+msgid "Unassigned"
+msgstr "غير مسند"
+
+msgid "Flush server-side caches if data looks stale (lists, KPIs, dropdowns)."
+msgstr ""
+"تفريغ الذاكرة المؤقتة على الخادم إذا بدت البيانات قديمة (القوائم والمؤشرات "
+"والقوائم المنسدلة)."
+
+#, fuzzy
+#| msgid "Clear all"
+msgid "Clear all caches?"
+msgstr "هل تريد مسح كل الذاكرة المؤقتة؟"
+
+msgid "Flush all caches"
+msgstr "تفريغ جميع الذاكرة المؤقتة"
+
+#, fuzzy
+#| msgid "Unsaved changes"
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Microsoft Sign-In"
+msgstr "تسجيل الدخول بمايكروسوفت"
+
+msgid ""
+"Toggle Microsoft (Azure AD) login and configure the app credentials. "
+"Credentials are validated against Microsoft Entra before saving."
+msgstr ""
+"تفعيل تسجيل الدخول بمايكروسوفت (Azure AD) وإعداد بيانات اعتماد التطبيق. يتم "
+"التحقق من البيانات عبر Microsoft Entra قبل الحفظ."
+
+#, python-format
+msgid "Credentials validated on %(ts)s."
+msgstr "تم التحقق من بيانات الاعتماد بتاريخ %(ts)s."
+
+msgid "Microsoft credentials have not been validated yet."
+msgstr "لم يتم التحقق من بيانات مايكروسوفت بعد."
+
+msgid ""
+"If turned off, users can only sign in via Microsoft. Requires Microsoft sign-"
+"in to be enabled and validated."
+msgstr ""
+"إذا تم إيقافه فلن يتمكن المستخدمون من تسجيل الدخول إلا عبر مايكروسوفت. "
+"يستلزم تفعيل تسجيل الدخول بمايكروسوفت والتحقق منه."
+
+msgid "Validate & save"
+msgstr "تحقق واحفظ"
+
+msgid "Theme & Branding"
+msgstr "المظهر والهوية"
+
+msgid "Pick the brand palette and logo. Colors apply live via CSS variables."
+msgstr "اختر ألوان الهوية والشعار. تُطبَّق الألوان مباشرةً عبر متغيرات CSS."
+
+#, fuzzy
+#| msgid "Second Party"
+msgid "Secondary"
+msgstr "ثانوي"
+
+msgid "Accent"
+msgstr "مميّز"
+
+#, fuzzy
+#| msgid "Previous"
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "Save theme"
+msgstr "حفظ المظهر"
+
+msgid "Manage active status, role flags, and reset passwords."
+msgstr "إدارة حالة النشاط، وأدوار المستخدمين، وإعادة تعيين كلمات المرور."
+
+msgid "Search by name, email, username"
+msgstr "ابحث بالاسم أو البريد أو اسم المستخدم"
+
+#, fuzzy
+#| msgid "Is active"
+msgid "Inactive"
+msgstr "غير نشط"
+
+#, fuzzy
+#| msgid "Reset My Password"
+msgid "Reset password for"
+msgstr "إعادة تعيين كلمة المرور لـ"
+
+#, fuzzy
+#| msgid "Reset My Password"
+msgid "Reset password"
+msgstr "إعادة تعيين كلمة المرور"
+
+msgid "No users found."
+msgstr "لا يوجد مستخدمون."
+
+#, fuzzy
+#| msgid "Is superuser"
+msgid "Superuser only"
+msgstr "للمستخدم الخارق فقط"
+
+msgid "Site name, default language, and timezone."
+msgstr "اسم الموقع واللغة والمنطقة الزمنية الافتراضية."
+
+msgid "Email (SMTP)"
+msgstr "البريد الإلكتروني (SMTP)"
+
+msgid ""
+"Outgoing mail server. Changes apply immediately; secrets are stored in the "
+"database."
+msgstr ""
+"خادم البريد الصادر. تُطبَّق التغييرات فوراً، وتُخزَّن البيانات السرية في قاعدة "
+"البيانات."
+
+msgid "Login"
+msgstr "تسجيل الدخول"
+
 msgid "To stay connected with us please login with your Qi email"
 msgstr "للبقاء على اتصال معنا، يرجى تسجيل الدخول باستخدام بريدك الإلكتروني كي"
 
-#: templates/socialaccount/snippets/login.html:8
-msgid "Or use a third-party"
-msgstr "أو استخدم جهة خارجية"
+msgid "Sign in with Microsoft"
+msgstr "تسجيل الدخول بواسطة Microsoft"
 
-#: templates/user_profile.html:24
-msgid "Full Name"
-msgstr "الاسم الكامل"
+#, fuzzy, python-format
+msgid "Sign in with %(name)s"
+msgstr "تسجيل الدخول بواسطة مفتاح المرور"
 
-#: templates/user_profile.html:42
+msgid "Joined"
+msgstr "تاريخ الانضمام"
+
 msgid "Last Login"
 msgstr "اخر دخول"
 
-#: templates/user_profile.html:60
-msgid "Theme"
-msgstr "لون التطبيق"
+msgid "ago"
+msgstr "منذ"
 
-#: templates/user_profile.html:69
-msgid "Enable Animations"
-msgstr "تفعيل الحركات"
-
-#: templates/user_profile.html:82
 msgid "Status Overview"
 msgstr "نظرة عامة"
 
-#~ msgid "Files and documents related to the case"
-#~ msgstr "المجلدات و المستندات المتعلقة بالدعوى"
+msgid "Preferences"
+msgstr "التفضيلات"
 
-#, fuzzy
-#~ msgid "Created By Counts"
-#~ msgstr "طلب بواسطة"
+# --- Audit log feature ---
+msgid "Audit log"
+msgstr "سجل التدقيق"
 
-#~ msgid "Profile Updated"
-#~ msgstr "تحديث الملف الشخصي"
+msgid "Audit entry"
+msgstr "إدخال التدقيق"
 
-#~ msgid "Previous Month"
-#~ msgstr "الشهر السابق"
+msgid "Audit log viewer"
+msgstr "مُشاهِد سجل التدقيق"
 
-#~ msgid "Next Month"
-#~ msgstr "الشهر التالي"
+msgid "Can view audit log"
+msgstr "يمكنه عرض سجل التدقيق"
 
-#~ msgid "Welcome to ISC Legal App"
-#~ msgstr "اهلا بك في النظام القانوني"
+msgid "Export CSV"
+msgstr "تصدير CSV"
 
-#~ msgid "Case History"
-#~ msgstr "تعديلات الدعوى"
+msgid "Total entries"
+msgstr "إجمالي الإدخالات"
 
-#~ msgid "Legal App - New Notification"
-#~ msgstr "النظام القانوني - اشعار جديد"
+msgid "Distinct actors"
+msgstr "المستخدمون الفريدون"
 
-#~ msgid "Are you sure you want to read all notifications?"
-#~ msgstr "هل انت متاكد من جعل كل الاشعارات مقروءة؟"
+msgid "Last 7 days"
+msgstr "آخر ٧ أيام"
 
-#~ msgid "An error occurred while read all notifications"
-#~ msgstr "حدث خطأ عند عملية جعل كل الاشعارات مقروءة."
+msgid "Timestamp"
+msgstr "الطابع الزمني"
 
-#~ msgid "Are you sure you want to delete all notifications?"
-#~ msgstr "هل انت متاكد من حذف كل الاشعارات؟"
+msgid "Model"
+msgstr "النموذج"
 
-#~ msgid "An error occurred while delete all notifications"
-#~ msgstr "حدث خطأ عند عملية الحذف كل الاشعارات."
+msgid "Object ID"
+msgstr "معرف العنصر"
 
-#~ msgid "ISC © 2022 Company, Inc"
-#~ msgstr "كي كارد 2025"
+msgid "IP address"
+msgstr "عنوان IP"
 
-#~ msgid "Please select method to login to system"
-#~ msgstr "اختر طريقة لتسجيل الدخول الى النظام"
+msgid "From date"
+msgstr "من تاريخ"
 
-#~ msgid "Read All Notifications"
-#~ msgstr "جعل كل الاشعارات مقروءة"
+msgid "To date"
+msgstr "إلى تاريخ"
 
-#~ msgid "Delete All Notifications"
-#~ msgstr "حذف كل الاشعارات"
+msgid "Correlation ID"
+msgstr "معرف الترابط"
 
-#~ msgid "Required. Add a valid email address."
-#~ msgstr "البريد الالكتروني اجباري"
+msgid "Source object"
+msgstr "العنصر المصدر"
 
-#~ msgid "Enter a valid phone number (e.g. 7801000000)."
-#~ msgstr "يجب ادخال رقم هاتف صحيح (مثال 7801000000)"
+msgid "Open in admin"
+msgstr "فتح في لوحة الإدارة"
 
-#~ msgid "Policy for terms of use"
-#~ msgstr "شروط الاستخدام"
+msgid "Changes"
+msgstr "التغييرات"
 
-#~ msgid "You must accept to policy for terms of use"
-#~ msgstr "يجب الموافق على الشروط والاحكام"
+msgid "Additional data"
+msgstr "بيانات إضافية"
 
-#~ msgid "date joined"
-#~ msgstr "تاريخ الانضمام"
+msgid "Field"
+msgstr "الحقل"
 
-#~ msgid "Detailed Columns"
-#~ msgstr "أعمدة مفصلة"
+msgid "Old value"
+msgstr "القيمة السابقة"
 
-#~ msgid "Login to ISC Legal App"
-#~ msgstr "تسجيل الدخول للنظام القانوني"
+msgid "New value"
+msgstr "القيمة الجديدة"
 
-#~ msgid "Hearing Types"
-#~ msgstr "انواع الموكل"
+msgid "Create"
+msgstr "إنشاء"
 
-#~ msgid "Hearing ID"
-#~ msgstr "رقم مرافعة"
+msgid "Access"
+msgstr "وصول"
 
-#~ msgid "Time Spent"
-#~ msgstr "الوقت المستغرق"
+msgid "System"
+msgstr "النظام"
 
-#~ msgid "Task ID"
-#~ msgstr "رقم مهمة"
+msgid "No field-level changes recorded."
+msgstr "لا توجد تغييرات مسجلة على مستوى الحقول."
 
-#~ msgid "Event Type"
-#~ msgstr "نوع الموكل"
+# Mentions & status workflow
+msgid "Mentioned you in"
+msgstr "أشار إليك في"
 
-#~ msgid "Event Types"
-#~ msgstr "انواع الموكل"
+msgid "Close Case"
+msgstr "غلق الدعوى"
 
-#~ msgid "From"
-#~ msgstr "من"
+msgid "Confirm"
+msgstr "تأكيد"
 
-#~ msgid "To"
-#~ msgstr "الى"
+msgid "Select…"
+msgstr "اختر…"
 
-#~ msgid "Attendees"
-#~ msgstr "الحضور"
+msgid "Case Close Status and Case Close Comment are required."
+msgstr "حالة غلق الدعوى وتعليق غلق الدعوى حقلان مطلوبان."
 
-#~ msgid "Event"
-#~ msgstr "حدث"
+msgid "Status updated."
+msgstr "تم تحديث الحالة."
 
-#~ msgid "Events"
-#~ msgstr "احداث"
+msgid "Missing parameters."
+msgstr "معطيات ناقصة."
 
-#~ msgid "Practice Area"
-#~ msgstr "نطاق العمل"
+msgid "Invalid object type."
+msgstr "نوع كائن غير صالح."
 
-#~ msgid "Practice Areas"
-#~ msgstr "نطاقات العمل"
+msgid "This object has no status."
+msgstr "لا توجد حالة لهذا الكائن."
 
-#~ msgid "Case Statuses"
-#~ msgstr "حالات الدعوى"
+msgid "No people found"
+msgstr "لا يوجد أشخاص"
 
-#~ msgid "Client Type"
-#~ msgstr "نوع الموكل"
+msgid "Case closed"
+msgstr "الدعوى مغلقة"
 
-#~ msgid "Client Types"
-#~ msgstr "انواع الموكل"
+msgid "added"
+msgstr "أُضيف"
 
-#~ msgid "Company category"
-#~ msgstr "فئة الشركة"
+msgid "removed"
+msgstr "أُزيل"
 
-#~ msgid "Company categories"
-#~ msgstr "فئات الشركات"
 
-#~ msgid "Sub-category"
-#~ msgstr "الفئة الفرعية"
-
-#~ msgid "Company sub-category"
-#~ msgstr "الفئة الفرعية للشركة"
-
-#~ msgid "Company sub-categories"
-#~ msgstr "الفئات الفرعية للشركات"
-
-#~ msgid "Group"
-#~ msgstr "مجموعة"
-
-#~ msgid "Company Group"
-#~ msgstr "مجموعة الشركة"
-
-#~ msgid "Company Groups"
-#~ msgstr "مجموعات الشركة"
-
-#~ msgid "Legal type"
-#~ msgstr "نوع الشركة القانوني"
-
-#~ msgid "Company legal type"
-#~ msgstr "نوع الشركة القانوني"
-
-#~ msgid "Company legal types"
-#~ msgstr "انواع الشركة القانوني"
-
-#~ msgid "Foreign Name"
-#~ msgstr "الاسم الاجنبي"
-
-#~ msgid "Company Legal Type"
-#~ msgstr "نوع الشركة القانوني"
-
-#~ msgid "State"
-#~ msgstr "المدينة"
-
-#~ msgid "Zip"
-#~ msgstr "الرمز"
-
-#~ msgid "Building Number"
-#~ msgstr "رقم المبنى"
-
-#~ msgid "District/Neighborhood"
-#~ msgstr "المنطقة / الحي"
-
-#~ msgid "Mobile"
-#~ msgstr "الجوال"
-
-#~ msgid "Fax"
-#~ msgstr "الفاكس"
-
-#~ msgid "City"
-#~ msgstr "المدينة"
-
-#~ msgid "Additional Street Name"
-#~ msgstr "اسم الشارع الإضافي"
-
-#~ msgid "Address Additional Number"
-#~ msgstr "الرقم الإضافي للعنوان"
-
-#~ msgid "Persons"
-#~ msgstr "اشخاص"
-
-#~ msgid "Case ID"
-#~ msgstr "رقم الدعوى"
-
-#~ msgid "Practice area"
-#~ msgstr "نطاق العمل"
-
-#~ msgid "Opponent"
-#~ msgstr "الخصم"
-
-#~ msgid "Assigned Team"
-#~ msgstr "الفريق المكلف"
-
-#~ msgid "Filed on"
-#~ msgstr " تاريخ التأسيس "
-
-#~ msgid "A"
-#~ msgstr "أ"
-
-#~ msgid "LOGOUT"
-#~ msgstr "تسجيل الخروج"
-
-#~ msgid "Iraq"
-#~ msgstr "العراق"
-
-#~ msgid "Useful links"
-#~ msgstr "روابط مهمة"
-
-#~ msgid "litigationcases"
-#~ msgstr "دعوى"
-
-#~ msgid "task"
-#~ msgstr "مهمة"
-
-#~ msgid "contract"
-#~ msgstr "عقد"
-
-#~ msgid "path"
-#~ msgstr "ملف"
-
-#~ msgid "administrativeinvestigation"
-#~ msgstr "تحقيق اداري"
-
-#~ msgid "hearing"
-#~ msgstr "مرافعة"

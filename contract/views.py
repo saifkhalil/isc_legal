@@ -3,6 +3,7 @@ from datetime import timedelta, datetime
 from urllib.parse import urlencode
 from auditlog.models import LogEntry
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.core.paginator import Paginator
@@ -10,6 +11,7 @@ from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import permissions
@@ -22,10 +24,12 @@ from rest_framework.response import Response
 from accounts.models import User
 from cases.forms import AdministrativeInvestigationForm
 from cases.models import AdministrativeInvestigation
-from cases.permissions import Manager_SuperUser, MyPermission
+from core.permissions import Manager_SuperUser, MyPermission
 from core.classes import StandardResultsSetPagination
 from core.classes import dict_item, GetUniqueDictionaries
 from core.models import Notification
+from core.notifications import notify, extract_mentioned_users, notify_mention
+from core.utils import post_create_redirect
 from .forms import ContractForm, PaymentFormSet
 from .models import Contract, Type, Payment, Duration
 from .serializers import ContractSerializer, PaymentSerializer, DurationSerializer, TypeSerializer
@@ -56,7 +60,6 @@ class ContractViewSet(viewsets.ModelViewSet):
     def create(self, request):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        notification_users: list = []
         req_name = request.data.get('name') if request.data.get('name') not in ('', None) else None
         req_payments = request.data.get('payments') if request.data.get('payments') not in ('', None) else None
         req_description = request.data.get('description') if request.data.get('description') not in ('', None) else None
@@ -100,31 +103,16 @@ class ContractViewSet(viewsets.ModelViewSet):
                 print('duration type', duration_type)
                 payment_date = datetime.strptime(payment_data.get('date'), '%Y-%m-%dT%H:%M:%S.%fZ')
                 Payment.objects.create(contract=contract, duration=Duration.objects.get(type=duration_type), amount=payment_data.get('amount'), date=payment_date)
-        notification_users.append(contract.assignee)
+        # post_save signal handles 'created' notification.
         if request.data.get('shared_with'):
             shared_with_list: list = list(request.data.get('shared_with'))
-            shared_with_users: list = []
             for sh in shared_with_list:
                 contract.shared_with.add(sh)
-                shu = User.objects.get(id=sh)
-                shared_with_users.append(shu)
             contract.shared_with.add(request.user)
-            notification_users.extend(shared_with_users)
         else:
             contract.shared_with.add(request.user)
-        managers_notifications = User.objects.filter(
-            is_manager=True, email_notification=True)
-        managers_users = [manager for manager in managers_notifications]
-        notification_users.extend(managers_users)
-        notification_users_set = set(notification_users)
-        if request.user in notification_users_set:
-            notification_users_set.remove(request.user)
-        for notification_user in notification_users_set:
-            Notification.objects.create_notification(action='create',
-                                                     content_type=ContentType.objects.get_for_model(contract),
-                                                     object_id=contract.id, action_by=request.user, user=notification_user,
-                                                     object_name=contract.name,
-                                                     role='manager')
+        # Send 'created' notification after shared_with is populated.
+        notify(contract, 'created', action_by=request.user)
         execution_time = contract.created_at + timedelta(days=30)
         # schedule, created = ClockedSchedule.objects.get_or_create(clocked_time=execution_time)
         # PeriodicTask.objects.create(clocked=schedule,
@@ -142,22 +130,8 @@ class ContractViewSet(viewsets.ModelViewSet):
         contracts = Contract.objects.get(id=pk)
         if contracts.is_deleted:
             return Response(data={"detail": "العقد غير موجود"}, status=status.HTTP_404_NOT_FOUND)
-        notification_users: list = []
-        managers_notifications = User.objects.filter(
-            is_manager=True, email_notification=True)
-        managers_users = [manager for manager in managers_notifications]
-        shared_with_users = [shared_with for shared_with in contracts.shared_with.all()]
-        notification_users.extend(managers_users)
-        notification_users.extend(shared_with_users)
-        notification_users_set = set(notification_users)
-        if request.user in notification_users_set:
-            notification_users_set.remove(request.user)
-        for notification_user in notification_users_set:
-            Notification.objects.create_notification(action='delete',
-                                                     content_type=ContentType.objects.get_for_model(contracts),
-                                                     object_id=contracts.id, object_name=contracts.name, action_by=request.user,
-                                                     user=notification_user,
-                                                     role='manager')
+        # Send delete notification before soft-delete.
+        notify(contracts, 'deleted', action_by=request.user)
         contracts.paths.all().delete()
         contract.update(is_deleted=True, modified_by=request.user,
                     modified_at=timezone.now())
@@ -255,7 +229,8 @@ def contracts_list(request):
         if request.GET.get('clear'):
             for key in ['keywords', 'type', 'assignee', 'out_side_iraq', 'auto_renewal', 'company', 'number_of_records']:
                 request.session.pop(key, None)
-            return redirect(request.path)
+            qs = request.GET.copy(); qs.pop('clear', None)
+            return redirect(request.path + (('?' + qs.urlencode()) if qs else ''))
 
         # Retrieve filter parameters from GET or session.
         if 'keywords' in request.GET:
@@ -447,6 +422,8 @@ def contracts_list(request):
         'filter_query': filter_query,  # New variable for pagination links.
 
     }
+    from core.list_context import enrich_list_context
+    context = enrich_list_context(request, context, view_key='contracts', page_title=_('Contracts'), queryset=hearings_qs, kpi_kind='contracts')
     return render(request, 'objs_list.html', context)
 
 
@@ -464,6 +441,7 @@ def contract_view(request, contract_id=None, mode='view'):
                     instance.modified_by = request.user  # ✅ Correctly update modified_by
                     instance.modified_at = timezone.now()  # ✅ Correctly update modified_at
                     instance.save()  # Now save the instance with updated fields
+                    form.save_m2m()
                     return redirect('contracts_list')
             else:
                 form = ContractForm(instance=instance, mode=mode)  # Read-only form
@@ -495,6 +473,9 @@ def contract_view(request, contract_id=None, mode='view'):
             instance.created_by = request.user  # ✅ Correctly update created_by
             instance.created_at = timezone.now()  # ✅ Correctly update created_at
             instance.save()  # ✅ Now save the instance
+            form.save_m2m()
+            # Send 'created' notification after assignee/shared_with are set.
+            notify(instance, 'created', action_by=request.user)
             return redirect('contracts_list')
     context = {
         'form': form,
@@ -508,23 +489,44 @@ def contract_view(request, contract_id=None, mode='view'):
         'obj_new_comment': 'new_contract_comment',
         'field_translations': field_translations,
         'operation_translations': OPERATION_TRANSLATIONS,
+        'module_key': 'contracts',
+        'module_label': _('Contract'),
+        'module_label_plural': _('Contracts'),
     }
     return render(request, 'obj.html', context)
 
 
 @require_POST
 def new_contract_ImportantDevelopment(request, notation_id=None):
-    url = request.POST.get('url')
     instance = get_object_or_404(Contract, pk=notation_id)
-    instance.ImportantDevelopment.create(title=request.POST.get('content'), created_by=request.user,
+    content = (request.POST.get('content') or '').strip()
+    target = request.POST.get('url') or ''
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+        target = redirect('contract_view', contract_id=notation_id).url
+    if not content:
+        messages.error(request, _('Content cannot be empty.'))
+        return redirect(target)
+    instance.ImportantDevelopment.create(title=content, created_by=request.user,
                                          created_at=timezone.now())
-    return redirect(url)
+    mentioned = extract_mentioned_users(content)
+    if mentioned:
+        imp_obj = instance.ImportantDevelopment.order_by('-id').first()
+        notify_mention(instance, mentioned, action_by=request.user, target=imp_obj)
+    return redirect(target)
 
 @require_POST
 def new_contract_comment(request, hearing_id=None):
     instance = get_object_or_404(Contract, pk=hearing_id)
-    instance.comments.create(comment=request.POST.get('content'),created_by=request.user,created_at=timezone.now())
-    return redirect('contract_view',hearing_id=hearing_id)
+    content = (request.POST.get('content') or '').strip()
+    if not content:
+        messages.error(request, _('Comment cannot be empty.'))
+        return redirect('contract_view', contract_id=hearing_id)
+    instance.comments.create(comment=content, created_by=request.user, created_at=timezone.now())
+    mentioned = extract_mentioned_users(content)
+    if mentioned:
+        comment_obj = instance.comments.order_by('-id').first()
+        notify_mention(instance, mentioned, action_by=request.user, target=comment_obj)
+    return redirect('contract_view', contract_id=hearing_id)
 
 @require_POST
 def delete_contract(request, pk=None):
@@ -553,13 +555,20 @@ def create_contract_with_payments(request):
                 payment.contract = contract
                 payment.save()
             formset.save_m2m()
-            return redirect('contract_list')  # or wherever you want
+            return post_create_redirect(request, 'contract_view', 'contracts_list', contract_id=contract.pk)
 
     else:
         form = ContractForm()
         formset = PaymentFormSet(request.POST or None, prefix='payments')
 
-    return render(request, 'contracts/new_contract_form.html', {
+    return render(request, 'obj.html', {
         'form': form,
         'formset': formset,
+        'obj': form.instance,
+        'mode': 'create',
+        'obj_edit': 'contract_edit',
+        'objs_list': 'contracts_list',
+        'module_key': 'contracts',
+        'module_label': _('Contract'),
+        'module_label_plural': _('Contracts'),
     })

@@ -7,3 +7,6 @@ class AccountsConfig(AppConfig):
     icon_name = 'group'
     verbose_name = _("Accounts")
 
+    def ready(self):
+        from . import adapters  # noqa: F401  register signal receivers
+

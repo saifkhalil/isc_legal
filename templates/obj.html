@@ -7,56 +7,712 @@
 {% block content %}
 <link href="{% static 'css/select2.min.css' %}" rel="stylesheet">
 <link href="{% static 'css/select2-bootstrap-5-theme.min.css' %}" rel="stylesheet">
-<style>
-    input, select {
-        width: 100%
-    }
-</style>
-<div class="content m-5">
-  <div class="row mb-50">
-    <div class="col-sm-12 col-md-12 col-lg-4 mb-3">
-      <form method="post">
-            {% include "includes/_form_buttons.html" with obj_status=obj_status obj_create_url=obj_create.url obj_edit=obj_edit obj_id=obj.id objs_list=objs_list %}
-        {% csrf_token %}
-        <table class="form form-table">
-          <div class="card shadow-sm p-3" {% if user.enable_transition %} data-aos="zoom-in-left" {% endif %}>
-          <p class="pb-3"><i class="bi bi-info-circle"></i> {% trans 'Basic Information' %}</p>
-          {% bootstrap_form form %}
-          </div>
-        </table>
-      </form>
-    </div>
 
-    {% if mode == "edit" or mode == "view" %}
-      <div class="col-sm-12 col-md-12 col-lg-4">
-        {% if obj.ImportantDevelopment %}
-        {% include 'includes/_important_developments_list.html' with new_ImportantDevelopment=new_ImportantDevelopment obj_id=obj.id ImportantDevelopments=obj.ImportantDevelopment.all %}
-        {% endif %}
-      {% if obj.comments %}
-        {% include 'includes/_comments_list.html' with obj_new_comment=obj_new_comment obj_id=obj.id comments=obj.comments.all %}
-        {% endif %}
-      </div>
-      <div class="col-sm-12 col-md-12 col-lg-4">
-        {% if obj.paths %}
-        {% include "includes/_paths_obj_list.html" with new_path=new_path obj_id=obj.id paths=obj.paths.all user=user %}
-        {% endif %}
-        {% if obj.documents %}
-            {% include 'includes/_docs.html' with docs=obj.documents.all %}
-        {% endif %}
-      {% if obj.payments %}
-            {% include "includes/_payments.html" with payments=obj.payments.all user=user %}
-        {% endif %}
-      {% if obj.tasks %}
-            {% include "includes/_tasks.html" with obj=obj.tasks.all user=user %}
-        {% endif %}
+<div class="content py-3 py-lg-4">
+  <div class="obj-page" data-obj-shell>
+
+    {# ---------- Hero header ---------- #}
+    <div class="obj-hero">
+      <div class="obj-hero__top">
+        <div class="obj-hero__main">
+          <div class="obj-hero__crumb">
+            <a href="{% url objs_list %}">{{ module_label_plural|default:_('Records') }}</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>
+              {% if mode == 'create' %}{% trans 'New' %}
+              {% elif mode == 'edit' %}{% trans 'Editing' %} · #{{ obj.pk|default:'—' }}
+              {% else %}#{{ obj.pk|default:'—' }}{% endif %}
+            </span>
+          </div>
+          <h1 class="obj-hero__title">
+            <span class="obj-hero__title-text">
+              {% if mode == 'create' %}
+                {% blocktrans with m=module_label|default:_('Record') %}New {{ m }}{% endblocktrans %}
+              {% else %}
+                {{ obj|default:module_label }}
+              {% endif %}
+            </span>
+            {% if mode == 'edit' %}
+              <span class="obj-hero__mode"><i class="bi bi-pencil-fill"></i> {% trans 'Editing' %}</span>
+            {% elif mode == 'create' %}
+              <span class="obj-hero__mode obj-hero__mode--create"><i class="bi bi-plus-circle-fill"></i> {% trans 'New' %}</span>
+            {% endif %}
+          </h1>
+          <div class="obj-hero__chips">
+            {% if module_label %}
+            <span class="obj-pill-module"><i class="bi bi-folder2-open"></i> {{ module_label }}</span>
+            {% endif %}
+            {% if obj_status and mode != 'create' %}
+              {% include 'includes/_status_with_icon.html' with value=obj_status %}
+            {% endif %}
+            {% if obj.priorities and mode != 'create' %}
+              {% include 'includes/_priority_with_icon.html' with value=obj.priorities %}
+            {% endif %}
+          </div>
+        </div>
+        <div class="obj-hero__actions">
+          {% if mode == 'view' and obj.pk %}
+            {% if module_key == 'cases' or module_key == 'tasks' or module_key == 'hearings' or module_key == 'notations' or module_key == 'admin_inv' or module_key == 'contracts' %}
+            <button type="button" class="obj-btn obj-btn--ghost obj-share-btn" id="objShareBtn"
+                    data-bs-toggle="modal" data-bs-target="#ShareModal">
+              <span class="obj-share-stack" id="objShareStack" aria-hidden="true"></span>
+              <i class="bi bi-person-plus obj-share-btn__icon"></i>
+              <span>{% trans 'Share' %}</span>
+            </button>
+            {% endif %}
+            {% if module_key == 'cases' or module_key == 'tasks' or module_key == 'hearings' %}
+            <div class="dropdown obj-status-dd">
+              <button class="obj-btn obj-btn--ghost dropdown-toggle" type="button"
+                      data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-flag"></i>
+                {% trans 'Status' %}{% if obj_status %}: {{ obj_status.get_status_display }}{% endif %}
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                {% for st in all_statuses %}
+                <li>
+                  <button type="button" class="dropdown-item obj-status-option"
+                          data-status-id="{{ st.id }}" data-status-name="{{ st.status }}">
+                    <i class="{{ st.icon|default:'bi bi-circle-fill' }} text-{{ st.color|default:'secondary' }}"></i>
+                    {{ st.get_status_display }}
+                  </button>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+            <a href="{% url obj_edit obj.pk %}" class="obj-btn obj-btn--primary"
+               {% if user.enable_transition %} data-aos="fade-left"{% endif %}>
+              <i class="bi bi-pencil-square"></i> {% trans 'Edit' %}
+            </a>
+            <button type="button" class="obj-btn obj-btn--ghost"
+                    data-bs-toggle="modal" data-bs-target="#ObjHistory">
+              <i class="bi bi-clock-history"></i> {% trans 'History' %}
+            </button>
+          {% endif %}
+          <a href="{% url objs_list %}" class="obj-btn obj-btn--icon"
+             aria-label="{% trans 'Back to list' %}" title="{% trans 'Back to list' %}">
+            <i class="bi bi-arrow-left"></i>
+          </a>
         </div>
       </div>
+    </div>
+
+    {# ---------- Meta strip ---------- #}
+    {% if mode != 'create' and obj.pk %}
+    <div class="obj-meta">
+      {% if obj.created_by %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-person"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Created by' %}</div>
+          <div class="obj-meta__value">{{ obj.created_by }}</div>
+        </div>
+      </div>
+      {% endif %}
+      {% if obj.created_at %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-calendar-plus"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Created' %}</div>
+          <div class="obj-meta__value" title="{{ obj.created_at|date:'Y-m-d H:i' }}">{{ obj.created_at|naturaltime }}</div>
+        </div>
+      </div>
+      {% endif %}
+      {% if obj.modified_at %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-clock-history"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Last update' %}</div>
+          <div class="obj-meta__value" title="{{ obj.modified_at|date:'Y-m-d H:i' }}">{{ obj.modified_at|naturaltime }}</div>
+        </div>
+      </div>
+      {% endif %}
+      {% if obj.modified_by %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-person-check"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Modified by' %}</div>
+          <div class="obj-meta__value">{{ obj.modified_by }}</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
     {% endif %}
+
+    {# ---------- Closed-case banner ---------- #}
+    {% if module_key == 'cases' and mode != 'create' and obj.case_status.status == 'Closed' %}
+    {% if obj.case_close_status == 'رابحة' %}
+      {% with verdict='win' %}{% include 'cases/_case_close_banner.html' %}{% endwith %}
+    {% elif obj.case_close_status == 'خاسرة' %}
+      {% with verdict='loss' %}{% include 'cases/_case_close_banner.html' %}{% endwith %}
+    {% else %}
+      {% with verdict='neutral' %}{% include 'cases/_case_close_banner.html' %}{% endwith %}
+    {% endif %}
+    {% endif %}
+
+    {# ---------- Form wrapper ---------- #}
+    <form id="obj-main-form" method="post" data-obj-form
+          {% if request.GET.embed %}action="?embed=1"{% endif %}
+          {% if mode == 'view' %}onsubmit="return false;"{% endif %}>
+      {% csrf_token %}
+      {% if link_case_id %}<input type="hidden" name="case_id" value="{{ link_case_id }}">{% endif %}
+      {% if formset %}{{ formset.management_form }}{% endif %}
+
+      {# ---------- Tabs ---------- #}
+      <div class="obj-tabs">
+        <div class="obj-tabs__list" role="tablist">
+          <button type="button" class="obj-tab" data-obj-tab="overview" role="tab">
+            <i class="bi bi-info-circle"></i> {% trans 'Overview' %}
+          </button>
+          {% if formset and module_key == 'contracts' and mode != 'view' %}
+          <button type="button" class="obj-tab" data-obj-tab="payments" role="tab">
+            <i class="bi bi-cash-coin"></i> {% trans 'Payments' %}
+          </button>
+          {% endif %}
+          {% if mode != 'create' and obj.pk %}
+            {% if obj.ImportantDevelopment %}
+            <button type="button" class="obj-tab" data-obj-tab="important" role="tab">
+              <i class="bi bi-megaphone"></i> {% trans 'Important Development' %}
+              <span class="obj-tab__count">{{ obj.ImportantDevelopment.count }}</span>
+            </button>
+            {% endif %}
+            {% if obj.comments %}
+            <button type="button" class="obj-tab" data-obj-tab="comments" role="tab">
+              <i class="bi bi-chat-left-text"></i> {% trans 'Comments' %}
+              <span class="obj-tab__count">{{ obj.comments.count }}</span>
+            </button>
+            {% endif %}
+            {% if obj.paths %}
+            <button type="button" class="obj-tab" data-obj-tab="paths" role="tab">
+              <i class="bi bi-diagram-3"></i> {% trans 'Paths' %}
+              <span class="obj-tab__count">{{ obj.paths.count }}</span>
+            </button>
+            {% endif %}
+            {% if obj.documents and module_key != 'cases' %}
+            <button type="button" class="obj-tab" data-obj-tab="documents" role="tab">
+              <i class="bi bi-paperclip"></i> {% trans 'Documents' %}
+              <span class="obj-tab__count">{{ obj.documents.count }}</span>
+            </button>
+            {% endif %}
+            {% if obj.payments and mode == 'view' %}
+            <button type="button" class="obj-tab" data-obj-tab="payments-view" role="tab">
+              <i class="bi bi-cash-coin"></i> {% trans 'Payments' %}
+              <span class="obj-tab__count">{{ obj.payments.count }}</span>
+            </button>
+            {% endif %}
+            {% if obj.tasks %}
+            <button type="button" class="obj-tab" data-obj-tab="tasks" role="tab">
+              <i class="bi bi-list-check"></i> {% trans 'Tasks' %}
+              <span class="obj-tab__count">{{ obj.tasks.count }}</span>
+            </button>
+            {% endif %}
+            {% if obj.hearing %}
+            <button type="button" class="obj-tab" data-obj-tab="hearings" role="tab">
+              <i class="bi bi-bank"></i> {% trans 'Hearings' %}
+              <span class="obj-tab__count">{{ obj.hearing.count }}</span>
+            </button>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+
+      {# ---------- Panes ---------- #}
+      <div class="obj-panes">
+
+        <div class="obj-pane" data-obj-pane="overview">
+          <div class="obj-card">
+            <div class="obj-card__head">
+              <h2 class="obj-card__title"><i class="bi bi-info-circle"></i> {% trans 'Basic Information' %}</h2>
+              {% if mode == 'view' %}<span class="obj-card__hint"><i class="bi bi-eye"></i> {% trans 'Read-only' %}</span>{% endif %}
+            </div>
+            <div class="obj-form-grid">
+              {% bootstrap_form form %}
+            </div>
+          </div>
+        </div>
+
+        {% if formset and module_key == 'contracts' and mode != 'view' %}
+        <div class="obj-pane" data-obj-pane="payments">
+          <div class="obj-card">
+            <div class="obj-card__head">
+              <h2 class="obj-card__title"><i class="bi bi-cash-coin"></i> {% trans 'Payment information' %}</h2>
+            </div>
+            <div class="obj-payments" id="obj-payments-list">
+              {% for f in formset %}
+              <div class="obj-payments__row payment-form">
+                <div>
+                  <label class="form-label">{% trans 'Duration' %}</label>
+                  {{ f.duration }}{{ f.duration.errors }}
+                </div>
+                <div>
+                  <label class="form-label">{% trans 'Amount' %}</label>
+                  {{ f.amount }}{{ f.amount.errors }}
+                </div>
+                <div>
+                  <label class="form-label">{% trans 'Date' %}</label>
+                  {{ f.date }}{{ f.date.errors }}
+                </div>
+                <div>
+                  {% if f.DELETE %}<div style="display:none">{{ f.DELETE }}</div>{% endif %}
+                  <button type="button" class="obj-payments__remove" aria-label="{% trans 'Remove' %}"><i class="bi bi-x-lg"></i></button>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            <button type="button" class="obj-payments__add" id="obj-payments-add">
+              <i class="bi bi-plus-lg"></i> {% trans 'Add Payment' %}
+            </button>
+          </div>
+        </div>
+        {% endif %}
+        </form>
+
+        {% if mode != 'create' and obj.pk %}
+          {% if obj.ImportantDevelopment %}
+          <div class="obj-pane" data-obj-pane="important">
+            {% include 'includes/_important_developments_list.html' with new_ImportantDevelopment=new_ImportantDevelopment obj_id=obj.id ImportantDevelopments=obj.ImportantDevelopment.all %}
+          </div>
+          {% endif %}
+          {% if obj.comments %}
+          <div class="obj-pane" data-obj-pane="comments">
+            {% include 'includes/_comments_list.html' with obj_new_comment=obj_new_comment obj_id=obj.id comments=obj.comments.all %}
+          </div>
+          {% endif %}
+          {% if obj.paths %}
+          <div class="obj-pane" data-obj-pane="paths">
+            {% include 'includes/_paths_obj_list.html' with new_path=new_path obj_id=obj.id paths=obj.paths.all user=user %}
+          </div>
+          {% endif %}
+          {% if obj.documents and module_key != 'cases' %}
+          <div class="obj-pane" data-obj-pane="documents">
+            {% include 'includes/_docs.html' with docs=obj.documents.all %}
+          </div>
+          {% endif %}
+          {% if obj.payments and mode == 'view' %}
+          <div class="obj-pane" data-obj-pane="payments-view">
+            {% include 'includes/_payments.html' with payments=obj.payments.all user=user %}
+          </div>
+          {% endif %}
+          {% if obj.tasks %}
+          <div class="obj-pane" data-obj-pane="tasks">
+            {% include 'includes/_tasks.html' with tasks=obj.tasks.all case_id=obj.pk user=user %}
+          </div>
+          {% endif %}
+          {% if obj.hearing %}
+          <div class="obj-pane" data-obj-pane="hearings">
+            {% include 'includes/_hearings_obj.html' with hearings=obj.hearing.all case_id=obj.pk user=user %}
+          </div>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      {# ---------- Sticky action bar (edit / create only) ---------- #}
+      {% if mode != 'view' %}
+      <div class="obj-action-bar" data-obj-actionbar>
+        <div class="obj-action-bar__inner">
+          <span class="obj-action-bar__status" data-obj-status
+                data-saved-label="{% trans 'All changes saved' %}"
+                data-unsaved-label="{% trans 'Unsaved changes' %}">
+            <i class="bi bi-check-circle-fill"></i>
+            <span data-obj-status-text>{% trans 'All changes saved' %}</span>
+          </span>
+          <a href="{% if obj.pk and mode == 'edit' %}{% url obj_edit obj.pk %}{% else %}{% url objs_list %}{% endif %}"
+             class="obj-btn obj-btn--ghost" data-obj-cancel
+             data-confirm="{% trans 'Discard changes?' %}">
+            <i class="bi bi-x-lg"></i> {% trans 'Cancel' %}
+          </a>
+          <button type="submit" form="obj-main-form" class="obj-btn obj-btn--primary">
+            <i class="bi bi-floppy"></i> {% trans 'Save' %}
+          </button>
+        </div>
+      </div>
+      {% endif %}
   </div>
+</div>
 
-
+{% if mode != 'create' and obj.pk %}
 {% include "includes/_obj_history.html" with obj=obj logs=logs %}
+{% endif %}
+
+{% if mode == 'view' and obj.pk and module_key == 'cases' %}
+<div class="modal fade" id="CloseCaseModal" tabindex="-1" aria-labelledby="CloseCaseLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="CloseCaseLabel"><i class="bi bi-lock-fill me-1"></i>{% trans 'Close Case' %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label" for="case_close_status">
+            {% trans 'Case Close Status' %} <span class="text-danger">*</span>
+          </label>
+          <select class="form-select" id="case_close_status" required>
+            <option value="">{% trans 'Select…' %}</option>
+            <option value="رابحة">{% trans 'رابحة' %}</option>
+            <option value="خاسرة">{% trans 'خاسرة' %}</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="case_close_comment">
+            {% trans 'Case Close Comment' %} <span class="text-danger">*</span>
+          </label>
+          <textarea class="form-control" id="case_close_comment" rows="3" required></textarea>
+        </div>
+        <div class="text-danger small" id="close_case_error" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+        <button type="button" class="btn qi-primary" id="confirm_close_case">
+          <i class="bi bi-check2 me-1"></i>{% trans 'Confirm' %}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if mode == 'view' and obj.pk %}
+{% if module_key == 'cases' or module_key == 'tasks' or module_key == 'hearings' or module_key == 'notations' or module_key == 'admin_inv' or module_key == 'contracts' %}
+<div class="modal fade share-modal" id="ShareModal" tabindex="-1" aria-labelledby="ShareModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content share-card">
+      <div class="modal-header share-card__head">
+        <div class="share-card__title">
+          <span class="share-card__icon"><i class="bi bi-people-fill"></i></span>
+          <div>
+            <h5 class="modal-title" id="ShareModalLabel">{% trans 'Share' %}</h5>
+            <p class="share-card__sub" id="shareObjName">{{ obj|truncatechars:60 }}</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+      </div>
+      <div class="modal-body share-card__body">
+        <div class="share-picker" id="sharePicker" hidden>
+          <div class="share-picker__input">
+            <i class="bi bi-search"></i>
+            <input type="text" id="shareSearch" autocomplete="off"
+                   placeholder="{% trans 'Add people by name or email…' %}">
+            <span class="share-picker__spin" id="sharePickerSpin" hidden></span>
+          </div>
+          <div class="share-picker__results" id="shareResults" hidden></div>
+        </div>
+        <div class="share-section">
+          <span class="share-section__label">{% trans 'People with access' %}</span>
+          <span class="share-section__count" id="shareCount"></span>
+        </div>
+        <div class="share-members" id="shareMembers">
+          <div class="share-loading"><span class="share-spin"></span>{% trans 'Loading…' %}</div>
+        </div>
+      </div>
+      <div class="modal-footer share-card__foot">
+        <span class="share-foot__hint"><i class="bi bi-shield-lock-fill"></i>{% trans 'Only people with access can open this item.' %}</span>
+        <button type="button" class="btn qi-primary" data-bs-dismiss="modal">
+          <i class="bi bi-check2 me-1"></i>{% trans 'Done' %}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+
 <script src="{% static 'js/jquery.min.js' %}"></script>
 <script src="{% static 'js/select2.min.js' %}"></script>
 <script src="{% static 'js/obj.js' %}"></script>
+<script src="{% static 'js/obj_shell.js' %}?v=0.1.0"></script>
+<script>
+  // Relocate in-page modals to <body> so they overlay above everything
+  // (escapes stacking contexts created by sticky tabs / backdrop-filter).
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.obj-page .modal').forEach(function (m) {
+      document.body.appendChild(m);
+    });
+
+    // Deep-link: when arriving from a notification (?hl_comment=ID /
+    // ?hl_imp=ID), open the right tab, scroll to the record and flash it.
+    var params = new URLSearchParams(window.location.search);
+    var targetId = null;
+    if (params.get('hl_comment')) targetId = 'comment-' + params.get('hl_comment');
+    else if (params.get('hl_imp')) targetId = 'imp-' + params.get('hl_imp');
+    if (targetId) {
+      setTimeout(function () {
+        var el = document.getElementById(targetId);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('so-item--highlight');
+        setTimeout(function () { el.classList.remove('so-item--highlight'); }, 3200);
+      }, 250);
+    }
+  });
+</script>
+{% if mode == 'view' and obj.pk %}
+<script>
+  (function () {
+    const STATUS_URL = "{% url 'set_object_status' %}";
+    const OBJ_APP = "{{ obj|app_label }}";
+    const OBJ_MODEL = "{{ obj|model_name|lower }}";
+    const OBJ_ID = "{{ obj.pk }}";
+    const CSRF = "{{ csrf_token }}";
+    let pendingStatusId = null;
+
+    function postStatus(statusId, extra) {
+      const body = new URLSearchParams();
+      body.append('app_label', OBJ_APP);
+      body.append('model', OBJ_MODEL);
+      body.append('object_id', OBJ_ID);
+      body.append('status_id', statusId);
+      if (extra) { Object.keys(extra).forEach(function (k) { body.append(k, extra[k]); }); }
+      return fetch(STATUS_URL, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); });
+    }
+
+    document.querySelectorAll('.obj-status-option').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const statusId = this.getAttribute('data-status-id');
+        const statusName = this.getAttribute('data-status-name');
+        if (statusName === 'Closed' && OBJ_MODEL === 'litigationcases') {
+          pendingStatusId = statusId;
+          const el = document.getElementById('CloseCaseModal');
+          if (el) { new bootstrap.Modal(el).show(); }
+          return;
+        }
+        postStatus(statusId).then(function (res) {
+          if (res.data.success) { window.location.reload(); }
+          else { alert(res.data.message || 'Error'); }
+        });
+      });
+    });
+
+    const confirmBtn = document.getElementById('confirm_close_case');
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', function () {
+        const cs = (document.getElementById('case_close_status').value || '').trim();
+        const cc = (document.getElementById('case_close_comment').value || '').trim();
+        const err = document.getElementById('close_case_error');
+        if (!cs || !cc) {
+          err.textContent = "{% trans 'Case Close Status and Case Close Comment are required.' %}";
+          err.hidden = false;
+          return;
+        }
+        err.hidden = true;
+        postStatus(pendingStatusId, { case_close_status: cs, case_close_comment: cc }).then(function (res) {
+          if (res.data.success) { window.location.reload(); }
+          else { err.textContent = res.data.message || 'Error'; err.hidden = false; }
+        });
+      });
+    }
+  })();
+</script>
+{% endif %}
+{% if mode == 'view' and obj.pk %}
+{% if module_key == 'cases' or module_key == 'tasks' or module_key == 'hearings' or module_key == 'notations' or module_key == 'admin_inv' or module_key == 'contracts' %}
+<script>
+  (function () {
+    const MEMBERS_URL = "{% url 'share_members' %}";
+    const SHARE_URL = "{% url 'share_object' %}";
+    const OBJ_APP = "{{ obj|app_label }}";
+    const OBJ_MODEL = "{{ obj|model_name|lower }}";
+    const OBJ_ID = "{{ obj.pk }}";
+    const CSRF = "{{ csrf_token }}";
+    const T = {
+      owner: "{% trans 'Owner' %}",
+      assignee: "{% trans 'Assignee' %}",
+      member: "{% trans 'Member' %}",
+      you: "{% trans 'You' %}",
+      remove: "{% trans 'Remove access' %}",
+      noResults: "{% trans 'No people found' %}",
+      noEmail: "{% trans 'No email' %}",
+      empty: "{% trans 'No one has access yet.' %}",
+    };
+    const ME = "{{ request.user.id }}";
+
+    const stackEl = document.getElementById('objShareStack');
+    const membersEl = document.getElementById('shareMembers');
+    const countEl = document.getElementById('shareCount');
+    const pickerEl = document.getElementById('sharePicker');
+    const searchEl = document.getElementById('shareSearch');
+    const resultsEl = document.getElementById('shareResults');
+    const spinEl = document.getElementById('sharePickerSpin');
+    let canEdit = false;
+    let searchTimer = null;
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function avatarHtml(u, cls) {
+      if (u.avatar) {
+        return '<span class="' + cls + '">' +
+          '<img src="' + esc(u.avatar) + '" alt="' + esc(u.name) + '" loading="lazy" ' +
+          'onerror="this.outerHTML=\'<span class=&quot;share-initials&quot;>' + esc(u.initials) + '</span>\'">' +
+          '</span>';
+      }
+      return '<span class="' + cls + '"><span class="share-initials">' + esc(u.initials) + '</span></span>';
+    }
+
+    function renderStack(members) {
+      if (!stackEl) return;
+      const shown = members.slice(0, 3);
+      let html = '';
+      shown.forEach(function (u) { html += avatarHtml(u, 'share-stack__item'); });
+      const extra = members.length - shown.length;
+      if (extra > 0) {
+        html += '<span class="share-stack__item share-stack__more">+' + extra + '</span>';
+      }
+      stackEl.innerHTML = html;
+    }
+
+    function renderMembers(members) {
+      if (countEl) countEl.textContent = members.length ? '(' + members.length + ')' : '';
+      if (!members.length) {
+        membersEl.innerHTML = '<div class="share-empty">' + esc(T.empty) + '</div>';
+        return;
+      }
+      let html = '';
+      members.forEach(function (u) {
+        const isMe = String(u.id) === ME;
+        const roleLabel = u.role === 'owner' ? T.owner : u.role === 'assignee' ? T.assignee : T.member;
+        const name = esc(u.name) + (isMe ? ' <span class="share-you">(' + esc(T.you) + ')</span>' : '');
+        const email = u.email ? esc(u.email) : '<span class="share-member__email--muted">' + esc(T.noEmail) + '</span>';
+        const removeBtn = (canEdit && u.removable)
+          ? '<button type="button" class="share-remove" data-uid="' + u.id + '" title="' + esc(T.remove) + '" aria-label="' + esc(T.remove) + '"><i class="bi bi-x-lg"></i></button>'
+          : '';
+        html += '<div class="share-member' + (u.is_active ? '' : ' is-inactive') + '" data-uid="' + u.id + '">' +
+          avatarHtml(u, 'share-avatar') +
+          '<div class="share-member__meta">' +
+            '<span class="share-member__name">' + name + '</span>' +
+            '<span class="share-member__email">' + email + '</span>' +
+          '</div>' +
+          '<span class="share-role share-role--' + esc(u.role) + '">' + esc(roleLabel) + '</span>' +
+          removeBtn +
+        '</div>';
+      });
+      membersEl.innerHTML = html;
+    }
+
+    function renderResults(candidates) {
+      if (!candidates.length) {
+        resultsEl.innerHTML = '<div class="share-result-empty">' + esc(T.noResults) + '</div>';
+        resultsEl.hidden = false;
+        return;
+      }
+      let html = '';
+      candidates.forEach(function (u) {
+        html += '<button type="button" class="share-result" data-uid="' + u.id + '">' +
+          avatarHtml(u, 'share-avatar') +
+          '<div class="share-member__meta">' +
+            '<span class="share-member__name">' + esc(u.name) + '</span>' +
+            '<span class="share-member__email">' + (u.email ? esc(u.email) : '') + '</span>' +
+          '</div>' +
+          '<span class="share-result__add"><i class="bi bi-plus-lg"></i></span>' +
+        '</button>';
+      });
+      resultsEl.innerHTML = html;
+      resultsEl.hidden = false;
+    }
+
+    function fetchMembers(q) {
+      const url = MEMBERS_URL + '?app_label=' + encodeURIComponent(OBJ_APP) +
+        '&model=' + encodeURIComponent(OBJ_MODEL) + '&object_id=' + encodeURIComponent(OBJ_ID) +
+        (q ? '&q=' + encodeURIComponent(q) : '');
+      return fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { return r.json(); });
+    }
+
+    function postShare(userId, action) {
+      const body = new URLSearchParams();
+      body.append('app_label', OBJ_APP);
+      body.append('model', OBJ_MODEL);
+      body.append('object_id', OBJ_ID);
+      body.append('user_id', userId);
+      body.append('action', action);
+      return fetch(SHARE_URL, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      }).then(function (r) { return r.json(); });
+    }
+
+    function loadPanel() {
+      membersEl.innerHTML = '<div class="share-loading"><span class="share-spin"></span></div>';
+      fetchMembers('').then(function (d) {
+        if (!d.success) return;
+        canEdit = !!d.can_edit;
+        pickerEl.hidden = !canEdit;
+        renderMembers(d.members);
+        renderStack(d.members);
+      });
+    }
+
+    // Initial header stack (no modal open required).
+    fetchMembers('').then(function (d) {
+      if (d && d.success) { canEdit = !!d.can_edit; renderStack(d.members); }
+    }).catch(function () {});
+
+    const modalEl = document.getElementById('ShareModal');
+    if (modalEl) {
+      modalEl.addEventListener('shown.bs.modal', function () {
+        loadPanel();
+        if (searchEl) { searchEl.value = ''; }
+        if (resultsEl) { resultsEl.hidden = true; resultsEl.innerHTML = ''; }
+      });
+    }
+
+    if (searchEl) {
+      searchEl.addEventListener('input', function () {
+        const q = this.value.trim();
+        clearTimeout(searchTimer);
+        if (!q) { resultsEl.hidden = true; resultsEl.innerHTML = ''; if (spinEl) spinEl.hidden = true; return; }
+        if (spinEl) spinEl.hidden = false;
+        searchTimer = setTimeout(function () {
+          fetchMembers(q).then(function (d) {
+            if (spinEl) spinEl.hidden = true;
+            if (d.success) renderResults(d.candidates);
+          });
+        }, 220);
+      });
+    }
+
+    if (resultsEl) {
+      resultsEl.addEventListener('click', function (e) {
+        const btn = e.target.closest('.share-result');
+        if (!btn) return;
+        const uid = btn.getAttribute('data-uid');
+        btn.classList.add('is-busy');
+        postShare(uid, 'add').then(function (d) {
+          if (d.success) {
+            renderMembers(d.members);
+            renderStack(d.members);
+            searchEl.value = '';
+            resultsEl.hidden = true;
+            resultsEl.innerHTML = '';
+            searchEl.focus();
+          } else { btn.classList.remove('is-busy'); alert(d.message || 'Error'); }
+        });
+      });
+    }
+
+    if (membersEl) {
+      membersEl.addEventListener('click', function (e) {
+        const btn = e.target.closest('.share-remove');
+        if (!btn) return;
+        const uid = btn.getAttribute('data-uid');
+        const row = btn.closest('.share-member');
+        if (row) row.classList.add('is-removing');
+        postShare(uid, 'remove').then(function (d) {
+          if (d.success) { renderMembers(d.members); renderStack(d.members); }
+          else { if (row) row.classList.remove('is-removing'); alert(d.message || 'Error'); }
+        });
+      });
+    }
+  })();
+</script>
+{% endif %}
+{% endif %}
 {% endblock %}

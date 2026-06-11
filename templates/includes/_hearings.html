@@ -3,7 +3,8 @@
 <div class="row mx-0" {% if user.enable_transition %} data-aos="zoom-in-right" data-aos-delay="200" {% endif %}>
 <div class="card shadow-sm p-3 mb-3">
           <p class="pb-3">{% trans 'Hearings' %}</p>
-    <table class="table {% if hearings|length > 0 %} table-hover {% endif %} shadow-sm" {% if user.enable_transition %} data-aos="zoom-in" {% endif %}>
+    <div class="table-responsive">
+    <table class="table align-middle {% if hearings|length > 0 %} table-hover {% endif %} shadow-sm" {% if user.enable_transition %} data-aos="zoom-in" {% endif %}>
     <thead {% if user.enable_transition %} data-aos="zoom-in" {% endif %}>
         <tr class="bg-gray-100">
           <td class="pt-3 pb-3 text-bold">{% trans 'Sequence' %}</td>
@@ -25,5 +26,6 @@
        {% endfor %}
        </tbody>
     </table>
+    </div>
      </div>
 </div>

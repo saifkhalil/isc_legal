@@ -48,10 +48,9 @@ class ContractForm(forms.ModelForm):
             'penal_clause': Textarea(attrs={'rows': '5'}, ),
             'end_time': DateInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%d'),
             'assignee':Select(attrs={'class': 'form-select select2'}),
-            'shared_with':SelectMultiple(attrs={'class': 'form-select select2'}),
             'type': Select(attrs={'class': 'form-check'}),
         }
-        fields = ['name','description','type','out_side_iraq','total_amount','company','first_party','second_party','third_party','penal_clause','auto_renewal','start_time','end_time','assignee','shared_with']
+        fields = ['name','description','type','out_side_iraq','total_amount','company','first_party','second_party','third_party','penal_clause','auto_renewal','start_time','end_time','assignee']
 
     def __init__(self, *args, **kwargs):
         mode = kwargs.pop("mode")

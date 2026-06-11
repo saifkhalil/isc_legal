@@ -4,14 +4,19 @@
         <tr {% if path_id %} class="collapse bg-warning bg-opacity-25 {% if docs|length == 1 %}shadow-up-down{% elif forloop.first %} shadow-down {% elif forloop.last %} shadow-up {% endif %}" id="parent_path_{{ path_id }}" {% endif %} {% if user.enable_transition %} data-aos="zoom-in" data-aos-delay="{{ forloop.counter }}00" {% endif %}>
           {% if path_id %}<td class="bg-transparent"></td>{% endif %}
           {% if count %}<td class="pt-2 pb-2 bg-transparent">{{ forloop.counter }}</td>{% endif %}
-          <td class="pt-2 pb-2 bg-transparent"><a class="btn btn-primary btn-sm" href="{% if doc.pdf_file %}{{ doc.pdf_file.url }}{% else %}{{ doc.attachment.url }}{% endif %}" target="_blank"
-                                   data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-html="true" title="{{ doc.name }}{% if doc.first_image %}</hr><img src='{{ doc.first_image.url }}' class='img-thumbnail'>">{% endif %}<i
+          <td class="pt-2 pb-2 bg-transparent"><a class="btn btn-primary btn-sm" href="{{ doc.attachment.url }}" target="_blank"
+                                   data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" data-bs-custom-class="so-preview-tip"
+                                   title="<div class='so-preview'><div class='so-preview__name'>{{ doc.name }}</div>{% if doc.first_image %}<img src='{{ doc.first_image.url }}' class='so-preview__img'>{% endif %}</div>"><i
             class="bi {{ doc.attachment.url|file_icon }}"></i> {{ doc.name|truncatechars:35 }} </a></td>
           <td class="pt-2 pb-2 bg-transparent">{{ doc.created_at|date:"Y-m-d" }}</td>
           <td class="pt-2 pb-2 bg-transparent">
+            {% if doc.is_editable_in_office %}
+              <a href="{% url 'open_document' doc.id %}" target="_blank" class="btn btn-sm btn-info"
+                 title="{% trans 'Open in editor' %}"><i class="bi bi-pencil-square"></i></a>
+            {% endif %}
             {% if user.is_manager or user.is_superuser %}
-              <button class="btn btn-sm btn-danger delete-task" data-task-id="{{ doc.id }}"><i
-                class="bi bi-trash3-fill"></i></button>
+              <button class="btn btn-sm btn-danger delete-document" data-doc-id="{{ doc.id }}"
+                      title="{% trans 'Delete' %}"><i class="bi bi-trash3-fill"></i></button>
             {% else %}
               <button class="btn btn-sm btn-danger" disabled><i class="bi bi-trash3-fill"></i></button>
             {% endif %}

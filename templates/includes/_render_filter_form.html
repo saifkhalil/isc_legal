@@ -2,14 +2,14 @@
 {% load static %}
 <link href="{% static 'css/select2.min.css' %}" rel="stylesheet">
 <link href="{% static 'css/select2-bootstrap-5-theme.min.css' %}" rel="stylesheet">
-  <div class="card shadow-sm m-5 mb-3 mt-3" {% if user.enable_transition %}data-aos="zoom-in"{% endif %}>
+  <div class="card shadow-sm mx-0 mx-md-3 mx-lg-4 my-3" {% if user.enable_transition %}data-aos="zoom-in"{% endif %}>
 <form method="GET">
     <div class="card-body mb-2 collapse {% if user.is_filter_show %}show{% endif %}" id="filter_section">
-      <div class="row g-3">
+      <div class="row g-3 align-items-end">
         {% for field in filters %}
-          <div class="col-md">
+          <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl">
               {% if field.type == "text" %}
-                <label for="{{ field.name }}">{{ field.label }}</label>
+                <label for="{{ field.name }}" class="form-label">{{ field.label }}</label>
                 <input type="text"
                        class="form-control"
                        id="{{ field.name }}"
@@ -18,7 +18,7 @@
                        value="{{ field.value|default:'' }}">
 
               {% elif field.type == "select" %}
-                 <label for="{{ field.name }}">{{ field.label }}</label>
+                 <label for="{{ field.name }}" class="form-label">{{ field.label }}</label>
                 <select class="form-select select2"
                         id="{{ field.name }}"
                         name="{{ field.name }}"
@@ -37,9 +37,9 @@
         {% endfor %}
 
         <!-- Record Count Field -->
-        <div class="col-md">
-        <label for="number_of_records">{% trans 'Number of records' %}</label>
-            <select class="form-control"
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl">
+        <label for="number_of_records" class="form-label">{% trans 'Number of records' %}</label>
+            <select class="form-select"
                     id="number_of_records"
                     onchange="this.form.submit()"
                     name="number_of_records"
@@ -52,8 +52,8 @@
         </div>
 
         <!-- Buttons -->
-        <div class="col-md mt-4 text-center">
-          <div class="start-50">
+        <div class="col-12 col-md-auto">
+          <div class="d-grid d-md-flex gap-2 justify-content-md-end">
             <button type="submit" name="search" value="search" class="btn btn-warning">
               <i class="bi bi-search"></i> {% trans 'Search' %}
             </button>

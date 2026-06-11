@@ -1,19 +1,33 @@
+{% load i18n %}
 {% load allauth socialaccount %}
 {% get_providers as socialaccount_providers %}
 {% if socialaccount_providers %}
-    {% element provider_list %}
-        {% for provider in socialaccount_providers %}
-            {% if provider.id == "openid" %}
-                {% for brand in provider.get_brands %}
-                    {% provider_login_url provider openid=brand.openid_url process=process as href %}
-                    {% element provider name=brand.name provider_id=provider.id href=href %}
-                    {% endelement %}
-                {% endfor %}
-            {% endif %}
-            {% provider_login_url provider process=process scope=scope auth_params=auth_params as href %}
-            {% element provider name=provider.name provider_id=provider.id href=href %}
-            {% endelement %}
-          <br>
+  <div class="d-grid gap-2 social-providers">
+    {% for provider in socialaccount_providers %}
+      {% if provider.id == "openid" %}
+        {% for brand in provider.get_brands %}
+          {% provider_login_url provider openid=brand.openid_url process=process as href %}
+          <a href="{{ href }}" class="btn btn-outline-secondary btn-lg social-btn d-flex align-items-center justify-content-center">
+            <span class="me-2">{{ brand.name }}</span>
+          </a>
         {% endfor %}
-    {% endelement %}
+      {% else %}
+        {% provider_login_url provider process=process scope=scope auth_params=auth_params as href %}
+        <a href="{{ href }}"
+           class="btn btn-lg social-btn social-btn--{{ provider.id }} d-flex align-items-center justify-content-center">
+          {% if provider.id == "microsoft" %}
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 23 23" class="me-2" aria-hidden="true">
+              <rect x="1"  y="1"  width="10" height="10" fill="#F25022"/>
+              <rect x="12" y="1"  width="10" height="10" fill="#7FBA00"/>
+              <rect x="1"  y="12" width="10" height="10" fill="#00A4EF"/>
+              <rect x="12" y="12" width="10" height="10" fill="#FFB900"/>
+            </svg>
+            <span class="fw-semibold">{% trans "Sign in with Microsoft" %}</span>
+          {% else %}
+            <span class="fw-semibold">{% blocktrans with name=provider.name %}Sign in with {{ name }}{% endblocktrans %}</span>
+          {% endif %}
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
 {% endif %}

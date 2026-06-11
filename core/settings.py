@@ -14,7 +14,7 @@ import os
 import environ
 
 env = environ.Env(
-
+    DEBUG=(bool, False),
 )
 
 from pathlib import Path
@@ -44,11 +44,39 @@ envr: str = "LOCAL"
 SECRET_KEY = env('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.bool('DEBUG', default=False)
 
 
+ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", "").split(",") if host]
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if origin]
 
-ALLOWED_HOSTS = ['*']
+if not any(ALLOWED_HOSTS):
+    ALLOWED_HOSTS = []
+
+USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# --- Production hardening (only when DEBUG is off) ---
+if not DEBUG:
+    SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=True)
+    SECURE_HSTS_SECONDS = env.int('SECURE_HSTS_SECONDS', default=31536000)  # 1 year
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = 'same-origin'
+    X_FRAME_OPTIONS = 'DENY'
+    SESSION_COOKIE_HTTPONLY = True
+    CSRF_COOKIE_HTTPONLY = False  # Django needs JS access to CSRF cookie for AJAX
+
+# --- OnlyOffice DocumentServer ---
+ONLYOFFICE_DS_URL = os.getenv("ONLYOFFICE_DS_URL", "http://localhost:8081/")
+ONLYOFFICE_DS_INTERNAL_URL = os.getenv("ONLYOFFICE_DS_INTERNAL_URL", ONLYOFFICE_DS_URL)
+ONLYOFFICE_JWT_ENABLED = os.getenv("ONLYOFFICE_JWT_ENABLED", "true").lower() == "true"
+ONLYOFFICE_JWT_SECRET = os.getenv("ONLYOFFICE_JWT_SECRET", "")
+ONLYOFFICE_JWT_HEADER = os.getenv("ONLYOFFICE_JWT_HEADER", "Authorization")
+
 
 # Application definition
 
@@ -56,7 +84,6 @@ INSTALLED_APPS = [
     'daphne',
     # 'material',
     # 'material.admin',
-    'pghistory.admin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -89,12 +116,15 @@ INSTALLED_APPS = [
     'corsheaders',
     'haystack',
     'formtools',
+    'mcp_server',
+
     # 'django-environ',
     'accounts',
     'core',
     'cases',
     'activities',
     'contract',
+    'reports',
     'logentry_admin',
     'celery',
     'django_celery_beat',
@@ -117,6 +147,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.middleware.locale.LocaleMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -127,6 +158,7 @@ MIDDLEWARE = [
     'core.current_user.RequestMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'core.middleware.EmbedFrameMiddleware',
     # 'drf_api_logger.middleware.api_logger_middleware.APILoggerMiddleware',
     'core.middleware.AuditlogMiddleware',
     'django.contrib.admindocs.middleware.XViewMiddleware',
@@ -145,9 +177,18 @@ ACCOUNT_DEFAULT_HTTP_PROTOCOL = env(envr+'_HTTP_PROTOCOL')
 ACCOUNT_CHANGE_EMAIL = False
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_ONLY  = False
+SOCIALACCOUNT_LOGIN_ON_GET = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+SOCIALACCOUNT_AUTO_SIGNUP = False
+SOCIALACCOUNT_ADAPTER = 'accounts.adapters.AutoConnectByEmailAdapter'
 ACCOUNT_MAX_EMAIL_ADDRESSES = 1
 MICROSOFT_AUTHORIZATION_URL = f"https://login.microsoftonline.com/{env('MICROSOFT_TENANT')}/oauth2/v2.0/authorize"
 MICROSOFT_TOKEN_URL = f"https://login.microsoftonline.com/{env('MICROSOFT_TENANT')}/oauth2/v2.0/token"
+
+# Outlook calendar sync (Microsoft Graph, app-only client credentials).
+# Reuses MICROSOFT_TENANT / MICROSOFT_CLIENT_ID / MICROSOFT_SECRET above.
+OUTLOOK_SYNC_ENABLED = env.bool('OUTLOOK_SYNC_ENABLED', default=False)
 
 SOCIALACCOUNT_PROVIDERS = {
     "microsoft": {
@@ -162,12 +203,11 @@ SOCIALACCOUNT_PROVIDERS = {
                     "graph_url": "https://graph.microsoft.com",
                 }
             }
-        ]
+        ],
     },
 }
 
 AUTHENTICATION_BACKENDS = [
-    'django.contrib.auth.backends.ModelBackend',
     'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
@@ -187,6 +227,8 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'core.context_processors.users_json_context',
                 'core.context_processors.session_timeout',
+                'core.context_processors.site_settings_context',
+                'core.context_processors.statuses_context',
             ],
         },
     },
@@ -196,16 +238,21 @@ WSGI_APPLICATION = 'core.wsgi.application'
 
 ASGI_APPLICATION = 'core.asgi.application'
 
+import dj_database_url
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME':  env('PG_DATABASE'),
-        'USER': env('PG_USER'),
-        'PASSWORD': env('PG_PASSWORD'),
-        'HOST':  env('PG_DATABASE_HOST'),
-        'PORT':  env('PG_DATABASE_PORT'),
-    }
+  "default": dj_database_url.config(default=os.getenv("DATABASE_URL"))
 }
+
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME':  env('PG_DATABASE'),
+#         'USER': env('PG_USER'),
+#         'PASSWORD': env('PG_PASSWORD'),
+#         'HOST':  env('PG_DATABASE_HOST'),
+#         'PORT':  env('PG_DATABASE_PORT'),
+#     }
+# }
 
 # Password validation
 # https://docs.djangoproject.com/en/3.1/ref/settings/#auth-password-validators
@@ -251,15 +298,47 @@ LOCALE_PATHS = [
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.1/howto/static-files/
 
-STATIC_URL = '/static/'
-#STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+
+INSTALLED_APPS += ["storages"]
+
+
+USE_S3_MEDIA = os.getenv("USE_S3_MEDIA", "0") == "1"
+if USE_S3_MEDIA:
+    AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
+    AWS_s3_region_NAME = os.getenv("AWS_REGION") or os.getenv("AWS_DEFAULT_REGION") or os.getenv("AWS_s3_region_NAME")
+    DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
+    AWS_QUERYSTRING_AUTH = True
+    MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.eu-central-1.amazonaws.com/"
+else:
+    # Local filesystem media — MUST be set, otherwise `{{ obj.photo.url }}`
+    # resolves to an empty/invalid path and every user image returns 404.
+    MEDIA_URL = "/media/"
+
+AWS_DEFAULT_ACL = None
+AWS_QUERYSTRING_AUTH = False
+
+# Media
+
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+
+STATICFILES_STORAGE = "core.storage.ForgivingCompressedManifestStaticFilesStorage"
+# Don't fail collectstatic if a CSS/JS file references something that wasn't
+# collected (e.g. .map sourcemap pointers in vendored bootstrap files).
+WHITENOISE_MANIFEST_STRICT = False
+
+# Silence system checks that report known third-party issues we can't fix here.
+# ckeditor.W001: django-ckeditor bundles CKEditor 4 (EOL); awaiting migration to v5.
+SILENCED_SYSTEM_CHECKS = ["ckeditor.W001"]
+
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-MEDIA_URL = '/media/'
 
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static'),
-]
+
+# STATICFILES_DIRS = [
+#     os.path.join(BASE_DIR, 'static'),
+# ]
 
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -300,17 +379,22 @@ REST_FRAMEWORK = {
     # }
 }
 
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': 'redis://:mayanredispassword@127.0.0.1:6379/1',  # Replace with your Redis server address
+REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
 
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
     },
     "select2": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": "redis://:mayanredispassword@127.0.0.1:6379/2",
-    }
+        "LOCATION": REDIS_URL,
+    },
 }
+
+CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", REDIS_URL)
+CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", REDIS_URL)
+
 
 SELECT2_CACHE_BACKEND = "select2"
 
@@ -355,9 +439,6 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
     "http://localhost:8443",
 ]
 
-JAZZMIN_SETTINGS = {
-    "show_ui_builder": True
-}
 JAZZMIN_UI_TWEAKS = {
     "theme": "flatly",
     "dark_mode_theme": "darkly",
@@ -406,8 +487,7 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
 # result_backend = "redis://localhost:6379"
 # CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
-CELERY_BROKER_URL = "redis://:mayanredispassword@localhost:6379"
-CELERY_RESULT_BACKEND = "redis://:mayanredispassword@localhost:6379"
+
 accept_content = ['application/json']
 result_serializer = 'json'
 task_serializer = 'json'
@@ -504,7 +584,7 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": ["redis://:mayanredispassword@127.0.0.1:6379/3"],
+            "hosts": [REDIS_URL],
         },
     },
 }
@@ -566,34 +646,84 @@ HAYSTACK_SIGNAL_PROCESSOR = 'accounts.signals.EmployeesSignalProcessor'
 HAYSTACK_DEFAULT_OPERATOR = 'OR'  # Change to 'OR' if you prefer
 HAYSTACK_SEARCH_RESULTS_PER_PAGE = 10  # Adjust as needed
 
-#LOGGING = {
-#    'version': 1,
-#    'disable_existing_loggers': False,
-#    'formatters': {
-#        'verbose': {
-#            'format' : "[%(asctime)s] %(levelname)s [%(name)s:%(lineno)s] %(message)s",
-#            'datefmt' : "%d/%b/%Y %H:%M:%S"
-#        },
-#       'simple': {
-#            'format': '%(levelname)s %(message)s'
-#        },
-#    },
-#    'handlers': {
-#        'file': {
-#            'level': 'DEBUG',
-#            'class': 'logging.FileHandler',
-#            'filename': 'mysite.log',
-#            'formatter': 'verbose'
-#        },
-#    },
-#    'loggers': {
-#        'django': {
-#            'handlers':['file'],
-#            'propagate': True,
-#            'level':'DEBUG',
-#        },
-#        'MYAPP': {
-#            'handlers': ['file'],
+# MCP Server Configuration
+MCP_SERVER_CONFIG = {
+    'HOST': '0.0.0.0',
+    'PORT': 8000,
+    'DEBUG': True,
+    'TIMEOUT': 300,  # 5 minutes timeout
+    'MAX_CONNECTIONS': 100,
+    'KEEP_ALIVE': True,
+    'KEEP_ALIVE_TIMEOUT': 30,
+}
+
+# WSL-specific settings for MCP
+if os.environ.get('WSL_DISTRO_NAME'):
+    MCP_SERVER_CONFIG.update({
+        'TIMEOUT': 600,  # 10 minutes for WSL
+        'MAX_CONNECTIONS': 50,  # Reduce connections for WSL
+        'KEEP_ALIVE_TIMEOUT': 60,
+    })
+
+# Enhanced Logging Configuration for MCP and WSL
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': "[%(asctime)s] %(levelname)s [%(name)s:%(lineno)s] %(message)s",
+            'datefmt': "%d/%b/%Y %H:%M:%S"
+        },
+        'simple': {
+            'format': '%(levelname)s %(message)s'
+        },
+        'mcp': {
+            'format': '[%(asctime)s] MCP [%(levelname)s] %(message)s',
+            'datefmt': '%Y-%m-%d %H:%M:%S'
+        },
+    },
+    'handlers': {
+        'file': {
+            'level': 'DEBUG',
+            'class': 'logging.FileHandler',
+            'filename': 'django.log',
+            'formatter': 'verbose'
+        },
+        'mcp_file': {
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': 'mcp_server.log',
+            'formatter': 'mcp'
+        },
+        'console': {
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple'
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['file', 'console'],
+            'propagate': True,
+            'level': 'WARNING',
+        },
+        'mcp_server': {
+            'handlers': ['mcp_file', 'console'],
+            'propagate': False,
+            'level': 'WARNING',
+        },
+        'core.mcp': {
+            'handlers': ['mcp_file', 'console'],
+            'propagate': False,
+            'level': 'WARNING',
+        },
+        'core.wsl_health_check': {
+            'handlers': ['mcp_file', 'console'],
+            'propagate': False,
+            'level': 'WARNING',
+        },
+    },
+}
 #            'level': 'DEBUG',
 #        },
 #    }
@@ -671,3 +801,9 @@ SELECT2_CSS = [
     '/static/css/select2.min.css',
     '/static/css/select2-bootstrap-5-theme.min.css',
 ]
+
+AUDITLOG_TWO_STEP_MIGRATION = True
+AUDITLOG_USE_TEXT_CHANGES_IF_JSON_IS_NOT_PRESENT = True
+
+AWS_QUERYSTRING_AUTH = True
+AWS_QUERYSTRING_EXPIRE = 3600

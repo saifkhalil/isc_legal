@@ -1,0 +1,50 @@
+{% load i18n %}
+<div class="mb-4">
+  <h3 class="h5 mb-1">{% trans "Theme & Branding" %}</h3>
+  <p class="text-secondary small mb-0">{% trans "Pick the brand palette and logo. Colors apply live via CSS variables." %}</p>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="section" value="theme">
+
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="{{ forms.theme.brand_primary.id_for_label }}" class="form-label small fw-semibold">{% trans "Primary" %}</label>
+      {{ forms.theme.brand_primary }}
+    </div>
+    <div class="col-12 col-md-4">
+      <label for="{{ forms.theme.brand_secondary.id_for_label }}" class="form-label small fw-semibold">{% trans "Secondary" %}</label>
+      {{ forms.theme.brand_secondary }}
+    </div>
+    <div class="col-12 col-md-4">
+      <label for="{{ forms.theme.brand_accent.id_for_label }}" class="form-label small fw-semibold">{% trans "Accent" %}</label>
+      {{ forms.theme.brand_accent }}
+    </div>
+
+    <div class="col-12 col-md-8">
+      <label for="{{ forms.theme.brand_logo.id_for_label }}" class="form-label small fw-semibold">{% trans "Logo" %}</label>
+      {{ forms.theme.brand_logo }}
+      {% if settings_obj.brand_logo %}
+        <div class="mt-2"><img src="{{ settings_obj.brand_logo.url }}" alt="logo" style="height:48px"></div>
+      {% endif %}
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="border rounded p-3 text-center">
+        <div class="small text-secondary mb-2">{% trans "Preview" %}</div>
+        <div class="d-flex justify-content-center gap-2">
+          <span class="badge" style="background:{{ settings_obj.brand_primary }}">primary</span>
+          <span class="badge" style="background:{{ settings_obj.brand_secondary }}">secondary</span>
+          <span class="badge" style="background:{{ settings_obj.brand_accent }}">accent</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-end mt-4">
+    <button type="submit" class="btn btn-primary px-4">
+      <i class="bi bi-check2 me-1"></i>{% trans "Save theme" %}
+    </button>
+  </div>
+</form>

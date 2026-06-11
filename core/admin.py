@@ -143,3 +143,15 @@ admin.site.register(documentPage, documentPageAdmin)
 admin.site.register(court, courtAdmin)
 admin.site.register(comments, commentsAdmin)
 admin.site.register(replies, repliesAdmin)
+
+
+from .models import SavedView
+
+
+@admin.register(SavedView)
+class SavedViewAdmin(admin.ModelAdmin):
+    list_display = ('name', 'model_key', 'user', 'is_shared', 'created_at')
+    list_filter = ('model_key', 'is_shared', 'created_at')
+    search_fields = ('name', 'model_key', 'user__username', 'query')
+    raw_id_fields = ('user',)
+

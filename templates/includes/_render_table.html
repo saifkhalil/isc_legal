@@ -1,13 +1,13 @@
 {% load file_filters i18n %}
 {% load static %}
-<section class="px-5">
+<section class="px-0 px-md-3 px-lg-4">
 <div class="table-responsive">
-<table class="table table-hover shadow-sm" {% if user.enable_transition %}data-aos="zoom-in"{% endif %}>
-  <thead>
+<table class="table table-hover align-middle shadow-sm">
+  <thead class="table-light">
     <tr class="bg-gray-100 fw-bold">
-    <td class="pt-3 pb-3 text-bold qi-light"></td>
+    <td class="pt-3 pb-3 text-bold"></td>
       {% for header in headers %}
-        <td class="pt-3 pb-3 text-bold qi-light">{% if not forloop.last %}<a href="{% with field_name=fields_to_show|index:forloop.counter0  %}{{ request.get_full_path|set_orderby:field_name }}{% endwith %}">{% with field_name=fields_to_show|index:forloop.counter0  %}{% with check_order=request.get_full_path|same_order:field_name %} {%  if check_order == 'same' %}<i class="fa fa-long-arrow-up" aria-hidden="true"></i><i class="fa fa-long-arrow-down opacity-50" aria-hidden="true"></i>{% elif check_order == 'reverse' %}<i class="fa fa-long-arrow-up opacity-50" aria-hidden="true"></i><i class="fa fa-long-arrow-down" aria-hidden="true"></i>{% else %}<i class="fa fa-long-arrow-up opacity-50" aria-hidden="true"></i><i class="fa fa-long-arrow-down opacity-50" aria-hidden="true"></i>{% endif %} {% endwith %}{% endwith %}{{ header }}</a>{% else %}{{ header }}{% endif %}</td>
+        <td class="pt-3 pb-3 text-bold">{% if not forloop.last %}<a href="{% with field_name=fields_to_show|index:forloop.counter0  %}{{ request.get_full_path|set_orderby:field_name }}{% endwith %}">{% with field_name=fields_to_show|index:forloop.counter0  %}{% with check_order=request.get_full_path|same_order:field_name %} {%  if check_order == 'same' %}<i class="fa fa-long-arrow-up" aria-hidden="true"></i><i class="fa fa-long-arrow-down opacity-50" aria-hidden="true"></i>{% elif check_order == 'reverse' %}<i class="fa fa-long-arrow-up opacity-50" aria-hidden="true"></i><i class="fa fa-long-arrow-down" aria-hidden="true"></i>{% else %}<i class="fa fa-long-arrow-up opacity-50" aria-hidden="true"></i><i class="fa fa-long-arrow-down opacity-50" aria-hidden="true"></i>{% endif %} {% endwith %}{% endwith %}{{ header }}</a>{% else %}{{ header }}{% endif %}</td>
       {% endfor %}
     </tr>
   </thead>

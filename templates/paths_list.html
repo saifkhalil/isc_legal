@@ -1,31 +1,29 @@
 {% extends "base.html" %}
 {% load static i18n file_filters %}
+{% block page_title %}{% trans 'Paths' %}{% endblock %}
+
 {% block content %}
-{% include "includes/_render_filter_form.html" with filters=filter_fields session=session %}
-{% include "includes/_create_count.html" with objs_count=objs_count path_actions=True %}
-  <div class="table-responsive mx-5">
-{% include "includes/_paths_table.html" with count=True new_path=new_path paths=objs user=user %}
-  </div>
-  {% include 'includes/_pagination.html' with objs=objs filter_query=filter_query %}
-<div class="modal fade modal-lg" id="NewDocs" tabindex="-1" aria-labelledby="New Docs" aria-hidden="true">
-  <div class="modal-dialog modal-sm">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="NewPath">{% trans 'Upload Documents' %}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<section class="ls-page px-2 px-md-3 px-lg-4 py-3">
+
+  <header class="ls-header">
+    <div class="ls-header__titles">
+      <div class="ls-breadcrumb">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <i class="bi bi-chevron-right mx-1" style="font-size:10px;"></i>
+        <span>{% trans 'Paths' %}</span>
       </div>
-      <form action="{% url 'new_path_docs' 9999 %}" id="upload-form" method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        <input type="hidden" name="url" id="url" value="">
-        <div class="modal-body">
-          <input type="file" class="form-control" name="attachments" id="attachments" placeholder="{% trans 'Documents' %}"
-                 aria-label="Path Name" required multiple>
-        </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-primary">{% trans 'Submit' %}</button>
-        </div>
-      </form>
+      <h1 class="ls-title">
+        {% trans 'Paths' %}
+        {% if objs_count is not None %}
+          <span class="text-muted fs-6 fw-normal ms-2">({{ objs_count }})</span>
+        {% endif %}
+      </h1>
     </div>
-  </div>
-</div>
+  </header>
+
+  {% include 'includes/_paths_obj_list.html' with paths=objs new_path=None obj_id=None show_search=True keywords=keywords %}
+
+  {% include 'includes/_pagination.html' with objs=objs filter_query=filter_query %}
+
+</section>
 {% endblock %}

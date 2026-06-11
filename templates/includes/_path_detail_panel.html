@@ -1,0 +1,109 @@
+{% load i18n static file_filters %}
+
+<article class="path-detail" data-path-id="{{ path.id }}">
+
+  {# Cover sheet header #}
+  <header class="path-detail-cover">
+    <p class="path-detail-eyebrow">
+      <i class="bi bi-calendar3"></i>
+      <span>{{ path.created_at|date:"d M Y" }}</span>
+    </p>
+    <h1 class="path-detail-title">{{ path.name }}</h1>
+  </header>
+
+  {# Actions #}
+  <div class="path-actions-bar" role="toolbar" aria-label="{% trans 'Folder actions' %}">
+    {% if can_upload %}
+      <button type="button" class="path-action path-action--primary"
+              data-path-action="upload" data-path-id="{{ path.id }}">
+        <i class="bi bi-cloud-upload"></i>
+        <span>{% trans 'Upload Documents' %}</span>
+      </button>
+    {% endif %}
+    {% if linked %}
+      <a href="{% url linked.detail_url_name linked.detail_id %}" target="_blank"
+         class="path-action path-action--ghost">
+        <i class="bi bi-box-arrow-up-right"></i>
+        <span>{% trans 'Open Linked Record' %}</span>
+      </a>
+    {% endif %}
+    {% if can_delete %}
+      <button type="button" class="path-action path-action--danger"
+              data-path-action="delete" data-path-id="{{ path.id }}">
+        <i class="bi bi-trash3"></i>
+        <span>{% trans 'Delete' %}</span>
+      </button>
+    {% endif %}
+  </div>
+
+  {# ── Subfolders section ─────────────────────────────── #}
+  {% if children %}
+  <section class="path-section">
+    <h2 class="path-section-title">
+      <span>{% trans 'Subfolders' %}</span>
+      <span class="path-section-count">{{ children|length }}</span>
+    </h2>
+    <div class="path-subfolder-grid">
+      {% for child in children %}
+        <a href="#path-{{ child.id }}"
+           class="path-subfolder-tile"
+           data-path-link="{{ child.id }}">
+          <div class="path-subfolder-icon">
+            <i class="bi bi-folder-fill"></i>
+          </div>
+          <div class="path-subfolder-meta">
+            <p class="path-subfolder-name" title="{{ child.name }}">{{ child.name|truncatechars:36 }}</p>
+            <p class="path-subfolder-stats">
+              {{ child.documents.count }} {% trans 'docs' %}
+              {% with sub_count=child.children.count %}
+                {% if sub_count %}· {{ sub_count }} {% trans 'folders' %}{% endif %}
+              {% endwith %}
+            </p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {# ── Documents section ──────────────────────────────── #}
+  <section class="path-section">
+    <h2 class="path-section-title">
+      <span>{% trans 'Documents' %}</span>
+      <span class="path-section-count">{{ docs|length }}</span>
+    </h2>
+
+    {% if docs %}
+      <ul class="path-doc-list">
+        {% for doc in docs %}
+          <li class="path-doc-row">
+            <a href="{{ doc.attachment.url }}" target="_blank" class="path-doc-link"
+               {% if doc.first_image %}
+                 data-bs-toggle="tooltip" data-bs-html="true"
+                 title="<img src='{{ doc.first_image.url }}' style='max-width: 220px; max-height: 220px;'>"
+               {% endif %}>
+              <span class="path-doc-icon">
+                <i class="bi {{ doc.attachment.url|file_icon }}"></i>
+              </span>
+              <span class="path-doc-name">{{ doc.name|truncatechars:60 }}</span>
+              <span class="path-doc-date">{{ doc.created_at|date:"d M Y" }}</span>
+              <span class="path-doc-open"><i class="bi bi-arrow-up-right"></i></span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="path-doc-empty">
+        <i class="bi bi-file-earmark-x"></i>
+        <p>{% trans 'No documents in this folder yet.' %}</p>
+        {% if can_upload %}
+          <button type="button" class="path-action path-action--ghost"
+                  data-path-action="upload" data-path-id="{{ path.id }}">
+            <i class="bi bi-cloud-upload"></i> {% trans 'Upload your first document' %}
+          </button>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+</article>

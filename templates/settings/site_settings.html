@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="container-fluid py-3">
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <h2 class="h4 mb-0"><i class="bi bi-gear-fill me-2"></i>{% trans "Site Settings" %}</h2>
+    <span class="badge text-bg-light border">
+      <i class="bi bi-shield-lock me-1"></i>{% trans "Superuser only" %}
+    </span>
+  </div>
+
+  <div class="row g-3">
+    <aside class="col-12 col-lg-3">
+      <div class="list-group shadow-sm">
+        {% for slug, label in tabs %}
+          <a href="?tab={{ slug }}"
+             class="list-group-item list-group-item-action d-flex align-items-center gap-2 {% if active_tab == slug %}active{% endif %}">
+            <i class="bi
+              {% if slug == 'general' %}bi-sliders
+              {% elif slug == 'theme' %}bi-palette-fill
+              {% elif slug == 'microsoft' %}bi-microsoft
+              {% elif slug == 'email' %}bi-envelope-at
+              {% elif slug == 'users' %}bi-people-fill
+              {% elif slug == 'cache' %}bi-stack
+              {% endif %}"></i>
+            <span>{{ label }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <div class="col-12 col-lg-9">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          {% if active_tab == 'general' %}{% include "settings/_tab_form.html" with form=forms.general section="general" title=_('General') description=_('Site name, default language, and timezone.') %}{% endif %}
+          {% if active_tab == 'theme' %}{% include "settings/_tab_theme.html" %}{% endif %}
+          {% if active_tab == 'microsoft' %}
+            {% include "settings/_tab_microsoft.html" %}
+          {% endif %}
+          {% if active_tab == 'email' %}{% include "settings/_tab_form.html" with form=forms.email section="email" title=_('Email (SMTP)') description=_('Outgoing mail server. Changes apply immediately; secrets are stored in the database.') %}{% endif %}
+          {% if active_tab == 'users' %}{% include "settings/_tab_users.html" %}{% endif %}
+          {% if active_tab == 'cache' %}{% include "settings/_tab_cache.html" %}{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

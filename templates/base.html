@@ -1,21 +1,109 @@
 <!DOCTYPE html>
 {% load i18n %}
 {% load django_bootstrap5 %}
-{% with CURRENT_LANGUAGE=user.language %}
+{% get_current_language as ACTIVE_LANGUAGE %}
+{% with CURRENT_LANGUAGE=user.language|default:ACTIVE_LANGUAGE %}
 {% get_available_languages as AVAILABLE_LANGUAGES %}
 {% get_language_info_list for AVAILABLE_LANGUAGES as languages %}
 {% load static %}
 <html lang="{{CURRENT_LANGUAGE}}" dir="{% if CURRENT_LANGUAGE == 'en' %}ltr{% else %}rtl{% endif %}">
 {% include 'includes/_base_header.html' %}
-<body class="d-flex flex-column h-100" data-bs-theme="{% if user.is_authenticated %}{{ user.theme_color }}{% else %}light{% endif %}">
-{% if user.is_authenticated %}
-{% include 'includes/_base_nav.html' %}
-{% endif %}
-  <div class="my-50">
-  {% bootstrap_messages %}
+{% if site_theme_vars %}<style>
+:root,
+html[dir="rtl"] body,
+html[dir="ltr"] body { {{ site_theme_vars|safe }} }
+.btn-primary,.bg-primary{background-color:var(--brand-primary)!important;border-color:var(--brand-primary)!important;color:#fff!important}
+.btn-primary:hover,.btn-primary:focus{background-color:var(--bs-link-hover-color)!important;border-color:var(--bs-link-hover-color)!important}
+.text-primary{color:var(--brand-primary)!important}
+.border-primary{border-color:var(--brand-primary)!important}
+a:not(.btn):not(.nav-link):not(.dropdown-item):not(.text-success):not(.text-danger):not(.text-warning):not(.text-info){color:var(--brand-primary)}
+.qi-primary{background-color:var(--brand-secondary)!important;color:var(--brand-primary)!important;border-color:var(--brand-secondary)!important}
+.qi-primary:hover{background-color:var(--brand-primary)!important;color:var(--brand-secondary)!important;border-color:var(--brand-primary)!important}
+.qi-light{background-color:var(--brand-primary)!important;color:#fff!important}
+.qi-text-primary{color:var(--brand-primary)!important}
+.qi-nav,footer.qi-nav{background-color:var(--brand-primary)!important;color:#fff!important}
+.qi-nav .navbar-brand,.qi-nav a{color:#fff!important}
+/* Accent — only brand-specific elements (focus rings, form inputs, switches, accent utility classes). */
+.bg-accent,.badge.bg-accent{background-color:var(--brand-accent)!important;color:#fff!important;border-color:var(--brand-accent)!important}
+.text-accent{color:var(--brand-accent)!important}
+.border-accent{border-color:var(--brand-accent)!important}
+.btn-accent{background-color:var(--brand-accent)!important;border-color:var(--brand-accent)!important;color:#fff!important}
+.btn-accent:hover{filter:brightness(0.92)}
+:focus-visible{outline-color:var(--brand-accent)!important}
+.form-control:focus,.form-select:focus{border-color:var(--brand-accent)!important;box-shadow:0 0 0 .2rem rgba(var(--brand-accent-rgb),.25)!important}
+.form-check-input:checked{background-color:var(--brand-accent)!important;border-color:var(--brand-accent)!important}
+.form-switch .form-check-input:checked{background-color:var(--brand-accent)!important;border-color:var(--brand-accent)!important}
+.nav-pills .nav-link.active{background-color:var(--brand-accent)!important;color:#fff!important}
+/* Bootstrap list-group active item + pagination active page — themed with brand primary */
+.list-group-item.active{background-color:var(--brand-primary)!important;border-color:var(--brand-primary)!important;color:#fff!important}
+.list-group-item.active *{color:#fff!important}
+.page-item.active .page-link{background-color:var(--brand-primary)!important;border-color:var(--brand-primary)!important;color:#fff!important}
+.page-link{color:var(--brand-primary)}
+.page-link:focus{box-shadow:0 0 0 .2rem rgba(var(--brand-primary-rgb),.25)!important}
+/* List-shell primary buttons — force readable white text */
+.ls-btn-primary,.ls-btn-primary:hover,.ls-btn-primary:focus,.ls-btn-primary *{color:#fff!important}
+.ls-btn-primary i{color:#fff!important}
+.obj-btn--primary,.obj-btn--primary:hover,.obj-btn--primary *{color:#fff!important}
+/* Reports module — tabs / primary buttons readable text */
+.rp-tab.is-active,.rp-tab.is-active *{color:#fff!important}
+.rp-btn--primary,.rp-btn--primary *{color:#fff!important}
+/* Calendar — today date number readable on any primary color */
+.fc .fc-day-today .fc-daygrid-day-number{background:var(--cal-today-bg)!important;color:var(--cal-today-color)!important;text-shadow:none!important}
+.fc{--fc-today-bg-color:rgba(var(--brand-secondary-rgb),.18)!important}
+/* Dark theme tweaks */
+[data-bs-theme="dark"] .qi-light{background-color:{{ site_settings.brand_primary }}!important}
+[data-bs-theme="dark"] .btn-outline-secondary{color:#e2e8f0;border-color:#475569}
+[data-bs-theme="dark"] .card,[data-bs-theme="dark"] .modal-content,[data-bs-theme="dark"] .obj-card,[data-bs-theme="dark"] .ls-shell,[data-bs-theme="dark"] .rp-page{background-color:#1e293b!important;color:#e2e8f0!important;border-color:rgba(148,163,184,.18)}
+[data-bs-theme="dark"] .text-secondary,[data-bs-theme="dark"] .text-muted{color:#94a3b8!important}
+[data-bs-theme="dark"] .form-control,[data-bs-theme="dark"] .form-select{background-color:#243348;color:#e2e8f0;border-color:rgba(148,163,184,.25)}
+[data-bs-theme="dark"] .table{--bs-table-bg:#1e293b;color:#e2e8f0}
+[data-bs-theme="dark"] .ls-shell .ls-kpi,[data-bs-theme="dark"] .ls-shell .ls-table th,[data-bs-theme="dark"] .ls-shell .ls-table td{background-color:#1e293b;color:#e2e8f0;border-color:rgba(148,163,184,.18)}
+</style>{% endif %}
+{% if request.GET.embed %}<style>
+  /* Embedded inside the create/edit modal — strip the app chrome. */
+  html,body.is-embed{background:transparent!important}
+  body.is-embed .app-main{margin:0!important;width:100%!important}
+  body.is-embed .app-content{padding:0!important;max-width:none!important}
+  body.is-embed .obj-page .obj-hero{display:none!important}
+  body.is-embed .obj-page .obj-action-bar{display:none!important}
+  body.is-embed .obj-page{padding:0!important}
+  body.is-embed .content{padding:0!important}
+</style>{% endif %}
+<body class="app-body{% if user.is_authenticated %} is-authenticated{% endif %}{% if request.GET.embed %} is-embed{% endif %}"
+      data-bs-theme="{% if user.is_authenticated %}{{ user.theme_color }}{% else %}light{% endif %}">
+<script>
+// Apply sidebar collapse state immediately to prevent flash
+(function(){
+  if(window.matchMedia('(min-width:1200px)').matches && localStorage.getItem('qi.sidebar.collapsed')==='1'){
+    document.body.classList.add('sidebar-collapsed');
+  }
+})();
+</script>
 
-  {% block content %}{% endblock %}
-  </div>
+{% if not request.GET.embed %}{% include 'includes/_sidebar.html' %}{% endif %}
+<div class="app-main">
+  {% if user.is_authenticated and not request.GET.embed %}
+    <header class="app-topbar">
+      <button class="btn qi-burger" type="button" id="appSidebarToggle"
+              aria-controls="appSidebar" aria-label="{% trans 'Toggle navigation' %}">
+        <span class="qi-burger-bars" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+      </button>
+
+      <h1 class="app-topbar-title mb-0">{% block page_title %}{% endblock %}</h1>
+      <div class="app-topbar-actions ms-auto d-flex align-items-center gap-3">
+        {% include 'includes/_notifications.html' %}
+      </div>
+    </header>
+  {% endif %}
+  <main class="app-content container-fluid px-3 px-lg-4 py-3">
+    {% bootstrap_messages %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if not request.GET.embed %}{% include 'includes/_base_footer.html' %}{% endif %}
+</div>
+
 <!-- Session Timeout Warning Modal -->
 <div class="modal fade" id="sessionTimeoutModal" tabindex="-1" aria-labelledby="sessionTimeoutLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -33,40 +121,98 @@
     </div>
   </div>
 </div>
-<!-- Hidden div to store translated texts -->
+
 <div id="translations"
      data-created="{% trans 'create' %}"
      data-updated="{% trans 'update' %}"
-     data-deleted="{% trans 'delete' %}">
-</div>
+     data-deleted="{% trans 'delete' %}"
+     data-assign="{% trans 'assign' %}"
+     data-reminder="{% trans 'reminder' %}"
+     data-mention="{% trans 'Mentioned you in' %}"
+     data-shared="{% trans 'Shared with you' %}"
+     data-late="{% trans 'late' %}"></div>
 <div id="models"
      data-litigationcases="{% trans 'Litigation Case' %}"
      data-task="{% trans 'Task' %}"
      data-hearing="{% trans 'Hearing' %}"
      data-notation="{% trans 'Notation' %}"
      data-administrativeinvestigation="{% trans 'Administrative Investigation' %}"
-     data-path="{% trans 'Path' %}"
->
-</div>
-{% include 'includes/_base_footer.html' %}
-    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-    <script src="{% static 'js/tinymce/tinymce.min.js' %}"></script>
-    <script src="{% static 'js/custom.js' %}?v=1.1"></script>
-    <script src="{% static 'js/swiper.min.js' %}"></script>
-    <script src="{% static 'js/jquery.magnific-popup.min.js' %}"></script>
-    <script src="{% static 'js/jquery.ajaxchimp.js' %}"></script>
-    <script src="{% static 'js/jquery.countTo.js' %}"></script>
-    <script src="{% static 'js/jquery.inview.min.js' %}"></script>
-    <script src="{% static 'js/jquery.easypiechart.min.js' %}"></script>
-    <script src="{% static 'js/jquery-ui.min.js' %}"></script>
-    <script src="{% static 'js/owl.carousel.min.js' %}"></script>
-    <script src="{% static 'js/isotope.min.js' %}"></script>
-    <script src="{% static 'js/aos.js' %}"></script>
+     data-path="{% trans 'Path' %}"></div>
+
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/tinymce/tinymce.min.js' %}"></script>
+<script src="{% static 'js/custom.js' %}?v=1.1"></script>
+<script src="{% static 'js/swiper.min.js' %}"></script>
+<script src="{% static 'js/jquery.magnific-popup.min.js' %}"></script>
+<script src="{% static 'js/jquery.ajaxchimp.js' %}"></script>
+<script src="{% static 'js/jquery.countTo.js' %}"></script>
+<script src="{% static 'js/jquery.inview.min.js' %}"></script>
+<script src="{% static 'js/jquery.easypiechart.min.js' %}"></script>
+<script src="{% static 'js/jquery-ui.min.js' %}"></script>
+<script src="{% static 'js/owl.carousel.min.js' %}"></script>
+<script src="{% static 'js/isotope.min.js' %}"></script>
+<script src="{% static 'js/aos.js' %}"></script>
 
 <script>
-  {% include 'js/base.js' %}
+  {% if not request.GET.embed %}{% include 'js/base.js' %}{% endif %}
 </script>
+
 <script>
+  // ── Sidebar toggle + persisted collapse state ────────────────
+  (function () {
+    const body = document.body;
+    const toggleBtn = document.getElementById('appSidebarToggle');
+    const sidebar = document.getElementById('appSidebar');
+    if (!toggleBtn || !sidebar) return;
+
+    const DESKTOP_MQ = window.matchMedia('(min-width: 1200px)');
+    const STORAGE_KEY = 'qi.sidebar.collapsed';
+
+    if (DESKTOP_MQ.matches && localStorage.getItem(STORAGE_KEY) === '1') {
+      body.classList.add('sidebar-collapsed');
+    }
+
+    // Tooltips on sidebar links — only active in collapsed (icon-rail) mode.
+    // We init/destroy based on the collapsed state so they don't interfere
+    // with normal clicks on mobile or expanded sidebar.
+    var sidebarTooltips = [];
+    function syncTooltips() {
+      sidebarTooltips.forEach(function(t) { t.dispose(); });
+      sidebarTooltips = [];
+      if (DESKTOP_MQ.matches && body.classList.contains('sidebar-collapsed') && bootstrap.Tooltip) {
+        var isRtl = document.documentElement.dir === 'rtl';
+        sidebar.querySelectorAll('.app-sidebar-nav .nav-link[title]').forEach(function(el) {
+          sidebarTooltips.push(new bootstrap.Tooltip(el, {
+            placement: isRtl ? 'left' : 'right',
+            container: 'body',
+            trigger: 'hover focus'
+          }));
+        });
+      }
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      if (DESKTOP_MQ.matches) {
+        body.classList.toggle('sidebar-collapsed');
+        localStorage.setItem(STORAGE_KEY,
+          body.classList.contains('sidebar-collapsed') ? '1' : '0');
+        toggleBtn.setAttribute('aria-expanded',
+          body.classList.contains('sidebar-collapsed') ? 'false' : 'true');
+        syncTooltips();
+      } else if (window.bootstrap) {
+        bootstrap.Offcanvas.getOrCreateInstance(sidebar).toggle();
+      }
+    });
+
+    sidebar.addEventListener('shown.bs.offcanvas',
+      () => toggleBtn.setAttribute('aria-expanded', 'true'));
+    sidebar.addEventListener('hidden.bs.offcanvas',
+      () => toggleBtn.setAttribute('aria-expanded', 'false'));
+
+    // Init tooltips if already collapsed on load.
+    syncTooltips();
+  })();
+
   function setTheme(theme) {
     if (['light', 'dark', 'auto'].includes(theme)) {
       document.body.setAttribute('data-bs-theme', theme);
@@ -74,7 +220,6 @@
     }
   }
 
-  // Load saved theme on page load
 
 </script>
 

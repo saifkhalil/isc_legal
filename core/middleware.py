@@ -27,7 +27,7 @@ class LanguageMiddleware(MiddlewareMixin):
             cur_language = get_language()
             path = request.get_full_path()
             fist_segment = parse.urlparse(path).path.split('/')[1]
-            if cur_language != user_language and fist_segment not in ['', 'media','static','lang','load-more-notifications']:
+            if cur_language != user_language and fist_segment not in ['', 'media','static','lang','load-more-notifications','mcp','healthz','api']:
                 url = translate_url(path,user_language)
                 return redirect(url)
 
@@ -46,6 +46,22 @@ class SessionTimeoutMiddleware(MiddlewareMixin):
             return redirect('login')  # or any timeout page
 
         request.session['last_activity'] = current_time
+
+
+class EmbedFrameMiddleware(MiddlewareMixin):
+    """Allow same-origin iframing for create-in-modal (embed) requests.
+
+    The default ``X_FRAME_OPTIONS = 'DENY'`` blocks the create form from
+    rendering inside the list-page modal iframe. When ``?embed=1`` is present we
+    relax the header to ``SAMEORIGIN`` for that response only. Setting it here
+    means the built-in ``XFrameOptionsMiddleware`` (which only writes the header
+    when it is absent) leaves our value intact.
+    """
+
+    def process_response(self, request, response):
+        if request.GET.get('embed'):
+            response['X-Frame-Options'] = 'SAMEORIGIN'
+        return response
 
 
 class NotificationMiddleware(MiddlewareMixin):

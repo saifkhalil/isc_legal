@@ -1,0 +1,19 @@
+{% load i18n %}
+{# Active filter chips. Reads from `session_dict` (the parsed session dict) and `filter_fields`. #}
+{% if active_filters %}
+  <div class="ls-chips">
+    <span class="text-muted small me-1">{% trans 'Active filters:' %}</span>
+    {% for chip in active_filters %}
+      <span class="ls-chip">
+        <span class="ls-chip__label">{{ chip.label }}:</span>
+        <span>{{ chip.display }}</span>
+        <a class="ls-chip__close" href="?{{ chip.remove_query }}" aria-label="{% trans 'Remove filter' %}">&times;</a>
+      </span>
+    {% endfor %}
+    <form method="GET" class="d-inline">
+      <button type="submit" name="clear" value="clear" class="ls-chip__clear-all" style="border:0;background:transparent;">
+        <i class="bi bi-x-circle"></i> {% trans 'Clear all' %}
+      </button>
+    </form>
+  </div>
+{% endif %}

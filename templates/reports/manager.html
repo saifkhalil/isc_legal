@@ -1,0 +1,117 @@
+{% extends "reports/base.html" %}
+{% load i18n humanize %}
+
+{% block rp_title %}{% trans 'Team performance' %}{% endblock %}
+{% block rp_sub %}{% trans 'Workload, SLA and case flow across the team.' %}{% endblock %}
+
+{% block rp_filters %}
+<form method="get" class="rp-filters">
+  <label class="rp-field">
+    <span>{% trans 'From' %}</span>
+    <input type="date" name="start" value="{{ range.start|date:'Y-m-d' }}">
+  </label>
+  <label class="rp-field">
+    <span>{% trans 'To' %}</span>
+    <input type="date" name="end" value="{{ range.end_display|date:'Y-m-d' }}">
+  </label>
+  <button class="rp-btn rp-btn--primary" type="submit">
+    <i class="bi bi-funnel"></i>{% trans 'Apply' %}
+  </button>
+</form>
+{% endblock %}
+
+{% block rp_body %}
+<div class="rp-grid rp-grid--2">
+  <section class="rp-card">
+    <header class="rp-card__head"><h3>{% trans 'Open cases per lawyer' %}</h3></header>
+    <div class="rp-chart"><canvas id="rpWorkload"></canvas></div>
+  </section>
+  <section class="rp-card">
+    <header class="rp-card__head"><h3>{% trans 'Open tasks per assignee' %}</h3></header>
+    <div class="rp-chart"><canvas id="rpTaskLoad"></canvas></div>
+  </section>
+</div>
+
+<div class="rp-grid rp-grid--2">
+  <section class="rp-card">
+    <header class="rp-card__head"><h3>{% trans 'Cases by stage' %}</h3></header>
+    <div class="rp-chart"><canvas id="rpStageBar"></canvas></div>
+  </section>
+  <section class="rp-card">
+    <header class="rp-card__head"><h3>{% trans 'Hearings by court (period)' %}</h3></header>
+    <div class="rp-chart"><canvas id="rpCourt"></canvas></div>
+  </section>
+</div>
+
+<section class="rp-card">
+  <header class="rp-card__head">
+    <h3>{% trans 'Oldest open cases' %}</h3>
+  </header>
+  {% if data.oldest_open_cases %}
+  <div class="table-responsive">
+    <table class="table rp-table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>{% trans 'Case' %}</th>
+          <th>{% trans 'Stage' %}</th>
+          <th>{% trans 'Assignee' %}</th>
+          <th class="text-end">{% trans 'Opened' %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in data.oldest_open_cases %}
+        <tr>
+          <td><a href="{% url 'case_view' c.id %}">{{ c.name|truncatechars:50 }}</a></td>
+          <td>{{ c.Stage__name|default:'—' }}</td>
+          <td>{{ c.assignee__first_name|default:'' }} {{ c.assignee__last_name|default:'' }}</td>
+          <td class="text-end">{{ c.created_at|date:'Y-m-d' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="rp-empty">{% trans 'No open cases.' %}</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block rp_scripts %}
+<script>
+(function(){
+  if (!window.Chart) return;
+  const accents = ['#4F758B','#FFDD00','#6FA0BC','#A88A1F','#7B8A99','#C0392B','#3F6276','#94A3B8','#FFE65A','#5A6B7B'];
+  function label(row){ return ((row.assignee__first_name||'') + ' ' + (row.assignee__last_name||'')).trim() || '{% trans "Unassigned" %}'; }
+
+  const wl = {{ workload_cases_js }};
+  new Chart(document.getElementById('rpWorkload'), {
+    type: 'bar',
+    data: { labels: wl.map(label), datasets: [{ data: wl.map(r => r.n), backgroundColor: '#4F758B', borderRadius: 4 }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+
+  const tl = {{ workload_tasks_js }};
+  new Chart(document.getElementById('rpTaskLoad'), {
+    type: 'bar',
+    data: { labels: tl.map(label), datasets: [{ data: tl.map(r => r.n), backgroundColor: '#FFDD00', borderRadius: 4 }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+
+  const stages = {{ by_stage_js }};
+  new Chart(document.getElementById('rpStageBar'), {
+    type: 'bar',
+    data: { labels: stages.map(s => s.Stage__name || '{% trans "Unspecified" %}'),
+            datasets: [{ data: stages.map(s => s.n), backgroundColor: accents, borderRadius: 4 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+
+  const courts = {{ by_court_js }};
+  new Chart(document.getElementById('rpCourt'), {
+    type: 'bar',
+    data: { labels: courts.map(c => c.court__name || '{% trans "Unspecified" %}'),
+            datasets: [{ data: courts.map(c => c.n), backgroundColor: '#4F758B', borderRadius: 4 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+})();
+</script>
+{% endblock %}
