@@ -142,7 +142,18 @@ __pypackages__/
 
 # Celery stuff
 celerybeat-schedule
+celerybeat-schedule.*
 celerybeat.pid
+build.log
+django.log
+
+# Generated artifacts
+models.png
+myapp_models.png
+.forestadmin-schema.json
+
+# Admin / local env files
+.admin.env
 
 # SageMath parsed files
 *.sage.py

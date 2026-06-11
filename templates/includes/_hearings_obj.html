@@ -1,0 +1,65 @@
+{% load i18n %}
+{% load static %}
+
+<div class="so-section">
+  <div class="so-section__head">
+    <h3 class="so-section__title">
+      <i class="bi bi-bank"></i>
+      {% trans 'Hearings' %}
+      <span class="so-section__count">{{ hearings|length|default:0 }}</span>
+    </h3>
+    {% if case_id %}
+    <div class="so-section__tools">
+      <a class="so-iconbtn so-iconbtn-primary so-tree__newbtn"
+         href="{% url 'hearing_create' %}?case_id={{ case_id }}"
+         title="{% trans 'Add Hearing' %}" aria-label="{% trans 'Add Hearing' %}">
+        <i class="bi bi-plus-lg"></i>
+        <span>{% trans 'Add Hearing' %}</span>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+  <div class="so-section__body so-section__body--flush">
+    <div class="so-table-wrap">
+      <table class="so-table">
+        <thead>
+          <tr>
+            <th style="width:48px;">#</th>
+            <th>{% trans 'Subject' %}</th>
+            <th style="width:160px;">{% trans 'Court' %}</th>
+            <th style="width:160px;">{% trans 'Hearing Date' %}</th>
+            <th style="width:90px;">{% trans 'Latest' %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for hearing in hearings %}
+            <tr>
+              <td><span class="so-table__seq">{{ forloop.counter }}</span></td>
+              <td>
+                <a class="so-table__link" href="{% url 'hearing_view' hearing.id %}" target="_blank">
+                  {{ hearing.name|default:hearing.id }}
+                </a>
+              </td>
+              <td>{% if hearing.court %}{{ hearing.court }}{% else %}—{% endif %}</td>
+              <td class="so-table__date">{{ hearing.hearing_date|date:'Y-m-d H:i'|default:'—' }}</td>
+              <td>
+                {% if hearing.latest %}
+                  <i class="bi bi-check-circle-fill text-success" title="{% trans 'Latest' %}"></i>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="so-empty">
+                  <i class="bi bi-inbox"></i>
+                  <span class="so-empty__label">{% trans 'No data available in table' %}</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -42,12 +42,15 @@ from cases.views import cases_list, delete_case, notations_list, delete_notation
 from contract.views import contracts_list, delete_contract, create_contract_with_payments, contract_view, \
     new_contract_ImportantDevelopment, new_contract_comment
 from . import views
+from . import views_settings
 from .consumers import NotificationConsumer
 from .views import (
     APIPathListView, APIPathView, myhome, about, load_more_notifications, read_all_notifications, read_notification,
+    open_notification,
     delete_all_notifications, delete_notification, new_path_docs, new_case_comment_reply,
     new_comment_reply, delete_path, Paths_list, doc_images, open_document, save_document,
-    path_detail_panel
+    path_detail_panel, courts_list, court_create, court_update, court_delete,
+    delete_document, regenerate_doc_thumbnail,
 )
 from activities.views import ContactWizard,show_message_form_condition
 
@@ -83,6 +86,7 @@ router.register(r'log', views.LogsViewSet, basename='log')
 
 urlpatterns = [
                   path('api/health/', views.aws_health_check, name='aws_health_check'),
+                  path('healthz/', views.healthz, name='healthz'),
                   path('admin/doc/', include('django.contrib.admindocs.urls')),
                   path('api/', include(router.urls), name='home'),
                   path('api/accounts/', include('accounts.urls'), name='accounts'),
@@ -117,10 +121,17 @@ urlpatterns += i18n_patterns(
     path('set-filter-show/',views.set_filter_show, name='set_filter_show'),
     path('is-grid/',views.set_grid_view, name='set_grid_view'),
     path('set-list-columns/',views.set_list_columns, name='set_list_columns'),
+    path('set-object-status/', views.set_object_status, name='set_object_status'),
+    path('share/members/', views.share_members, name='share_members'),
+    path('share/object/', views.share_object, name='share_object'),
     path("select2/", include("django_select2.urls")),
     path('',myhome,name='home'),
     path('calendar/events/', login_required(views.calendar_events_view), name='calendar_events'),
     path('myprofile/',login_required(account_view),name='my_profile'),
+    path('settings/', views_settings.site_settings_view, name='site_settings'),
+    path('settings/users/<int:user_id>/update/', views_settings.site_settings_user_update, name='site_settings_user_update'),
+    path('settings/users/<int:user_id>/reset-password/', views_settings.site_settings_user_reset_password, name='site_settings_user_reset_password'),
+    path('settings/cache/flush/', views_settings.site_settings_cache_flush, name='site_settings_cache_flush'),
     path('password-change/done/', login_required(auth_views.PasswordChangeDoneView.as_view(
         template_name='registration/password_change_done.html')), name='password_change_done'),
     path('password-change/', login_required(auth_views.PasswordChangeView.as_view(
@@ -177,7 +188,18 @@ urlpatterns += i18n_patterns(
     path('contracts/<int:contract_id>/new_comment', login_required(new_contract_comment), name='new_contract_comment'),
     path('paths/', login_required(Paths_list), name='paths_list'),
     path('paths/<int:path_id>/detail/', login_required(path_detail_panel), name='path_detail_panel'),
+    path('courts/', courts_list, name='courts_list'),
+    path('courts/create/', court_create, name='court_create'),
+    path('courts/<int:court_id>/edit/', court_update, name='court_update'),
+    path('courts/<int:court_id>/delete/', court_delete, name='court_delete'),
+    path('saved-views/save/', views.saved_view_create, name='saved_view_create'),
+    path('saved-views/<int:view_id>/delete/', views.saved_view_delete, name='saved_view_delete'),
+    path('audit-log/', views.audit_log_list, name='audit_log_list'),
+    path('audit-log/export/', views.audit_log_export, name='audit_log_export'),
+    path('audit-log/<int:entry_id>/', views.audit_log_detail, name='audit_log_detail'),
     path('docs/<int:doc_id>/images', login_required(doc_images), name='doc_images'),
+    path('documents/<int:doc_id>/delete/', delete_document, name='delete_document'),
+    path('documents/<int:doc_id>/regen-thumbnail/', regenerate_doc_thumbnail, name='regenerate_doc_thumbnail'),
     path('open/<int:doc_id>/', open_document, name='open_document'),
     path('save/<int:doc_id>/', save_document, name='save_document'),
 
@@ -185,6 +207,7 @@ urlpatterns += i18n_patterns(
     path("load-more-notifications/", load_more_notifications, name="load_more_notifications"),
     path("notifications/read_all", read_all_notifications, name="read_all_notifications"),
     path("notifications/<int:notification_id>/read", read_notification, name="read_notification"),
+    path("notifications/<int:notification_id>/open", open_notification, name="open_notification"),
     path("notifications/delete_all", delete_all_notifications, name="delete_all_notifications"),
     path("notifications/<int:notification_id>/delete", delete_notification, name="delete_notification"),
     path("notifications/count/", views.notification_count_view, name="notification_count"),

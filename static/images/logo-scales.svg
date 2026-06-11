@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ISC Legal">
+  <defs>
+    <linearGradient id="isc-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="isc-grad-soft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".25"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Shield -->
+  <path d="M32 3 L57 12 V31 C57 46 47 56 32 61 C17 56 7 46 7 31 V12 Z"
+        fill="url(#isc-grad)"/>
+  <path d="M32 3 L57 12 V31 C57 46 47 56 32 61 C17 56 7 46 7 31 V12 Z"
+        fill="url(#isc-grad-soft)"/>
+  <!-- Scales of justice -->
+  <g stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none">
+    <line x1="32" y1="18" x2="32" y2="44"/>
+    <line x1="20" y1="22" x2="44" y2="22"/>
+  </g>
+  <!-- Pans -->
+  <path d="M14 22 L26 22 L21 32 A6 6 0 0 1 19 32 Z" fill="#fff" opacity=".92"/>
+  <path d="M38 22 L50 22 L45 32 A6 6 0 0 1 43 32 Z" fill="#fff" opacity=".92"/>
+  <!-- Base -->
+  <rect x="24" y="44" width="16" height="2.6" rx="1.3" fill="#fff"/>
+  <rect x="28" y="46.6" width="8" height="2" rx="1" fill="#fff" opacity=".75"/>
+</svg>

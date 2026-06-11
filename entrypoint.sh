@@ -7,7 +7,9 @@ PORT="${PORT:-8000}"
 echo "Starting in RUN_MODE=${RUN_MODE}"
 
 if [ "$RUN_MODE" = "web" ]; then
-  python manage.py collectstatic --noinput || true
+  # -v 0 silences the harmless "Found another file with the destination path"
+  # spam caused by overlapping admin/select2 assets across installed apps.
+  python manage.py collectstatic --noinput -v 0 || true
   python manage.py migrate --noinput || true
 fi
 

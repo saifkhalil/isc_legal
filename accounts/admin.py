@@ -61,6 +61,8 @@ class UserAdmin(admin.ModelAdmin):
                     "is_cases_public_manager",
                     "is_cases_private_manager",
                     "is_contract_manager",
+                    "is_court_manager",
+                    "can_view_audit_log",
                     "is_sub_manager",
                     "is_blocked",
                     "is_verified",
@@ -88,7 +90,8 @@ class UserAdmin(admin.ModelAdmin):
     change_password_form = AdminPasswordChangeForm
     list_display = (
         "username", "email", "is_staff", 'is_active', 'is_manager', 'is_superuser', 'is_sub_manager',
-        'is_cases_public_manager', 'is_cases_private_manager', 'is_contract_manager'
+        'is_cases_public_manager', 'is_cases_private_manager', 'is_contract_manager', 'is_court_manager',
+        'can_view_audit_log',
     )
     list_filter = ("is_staff", "is_superuser", "is_active", "groups")
     search_fields = ("username", "first_name", "last_name", "email")

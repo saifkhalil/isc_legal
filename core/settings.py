@@ -14,7 +14,7 @@ import os
 import environ
 
 env = environ.Env(
-DEBUG=(bool, True)
+    DEBUG=(bool, False),
 )
 
 from pathlib import Path
@@ -44,19 +44,38 @@ envr: str = "LOCAL"
 SECRET_KEY = env('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.bool('DEBUG', default=False)
 
 
 ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", "").split(",") if host]
 CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if origin]
 
-# Optional: Ensure it defaults to an empty list if the env var is an empty string
-# (This is handled by the default value above, but good for custom handling)
 if not any(ALLOWED_HOSTS):
     ALLOWED_HOSTS = []
 
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# --- Production hardening (only when DEBUG is off) ---
+if not DEBUG:
+    SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=True)
+    SECURE_HSTS_SECONDS = env.int('SECURE_HSTS_SECONDS', default=31536000)  # 1 year
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = 'same-origin'
+    X_FRAME_OPTIONS = 'DENY'
+    SESSION_COOKIE_HTTPONLY = True
+    CSRF_COOKIE_HTTPONLY = False  # Django needs JS access to CSRF cookie for AJAX
+
+# --- OnlyOffice DocumentServer ---
+ONLYOFFICE_DS_URL = os.getenv("ONLYOFFICE_DS_URL", "http://localhost:8081/")
+ONLYOFFICE_DS_INTERNAL_URL = os.getenv("ONLYOFFICE_DS_INTERNAL_URL", ONLYOFFICE_DS_URL)
+ONLYOFFICE_JWT_ENABLED = os.getenv("ONLYOFFICE_JWT_ENABLED", "true").lower() == "true"
+ONLYOFFICE_JWT_SECRET = os.getenv("ONLYOFFICE_JWT_SECRET", "")
+ONLYOFFICE_JWT_HEADER = os.getenv("ONLYOFFICE_JWT_HEADER", "Authorization")
 
 
 # Application definition
@@ -139,6 +158,7 @@ MIDDLEWARE = [
     'core.current_user.RequestMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'core.middleware.EmbedFrameMiddleware',
     # 'drf_api_logger.middleware.api_logger_middleware.APILoggerMiddleware',
     'core.middleware.AuditlogMiddleware',
     'django.contrib.admindocs.middleware.XViewMiddleware',
@@ -166,6 +186,10 @@ ACCOUNT_MAX_EMAIL_ADDRESSES = 1
 MICROSOFT_AUTHORIZATION_URL = f"https://login.microsoftonline.com/{env('MICROSOFT_TENANT')}/oauth2/v2.0/authorize"
 MICROSOFT_TOKEN_URL = f"https://login.microsoftonline.com/{env('MICROSOFT_TENANT')}/oauth2/v2.0/token"
 
+# Outlook calendar sync (Microsoft Graph, app-only client credentials).
+# Reuses MICROSOFT_TENANT / MICROSOFT_CLIENT_ID / MICROSOFT_SECRET above.
+OUTLOOK_SYNC_ENABLED = env.bool('OUTLOOK_SYNC_ENABLED', default=False)
+
 SOCIALACCOUNT_PROVIDERS = {
     "microsoft": {
         "APPS": [
@@ -179,12 +203,11 @@ SOCIALACCOUNT_PROVIDERS = {
                     "graph_url": "https://graph.microsoft.com",
                 }
             }
-        ]
+        ],
     },
 }
 
 AUTHENTICATION_BACKENDS = [
-    'django.contrib.auth.backends.ModelBackend',
     'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
@@ -204,6 +227,8 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'core.context_processors.users_json_context',
                 'core.context_processors.session_timeout',
+                'core.context_processors.site_settings_context',
+                'core.context_processors.statuses_context',
             ],
         },
     },
@@ -303,6 +328,10 @@ STATICFILES_STORAGE = "core.storage.ForgivingCompressedManifestStaticFilesStorag
 # collected (e.g. .map sourcemap pointers in vendored bootstrap files).
 WHITENOISE_MANIFEST_STRICT = False
 
+# Silence system checks that report known third-party issues we can't fix here.
+# ckeditor.W001: django-ckeditor bundles CKEditor 4 (EOL); awaiting migration to v5.
+SILENCED_SYSTEM_CHECKS = ["ckeditor.W001"]
+
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
@@ -363,8 +392,8 @@ CACHES = {
     },
 }
 
-CELERY_broker_url = os.getenv("CELERY_BROKER_URL", REDIS_URL)
-result_backend = os.getenv("CELERY_RESULT_BACKEND", REDIS_URL)
+CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", REDIS_URL)
+CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", REDIS_URL)
 
 
 SELECT2_CACHE_BACKEND = "select2"

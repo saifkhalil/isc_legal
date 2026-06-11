@@ -1,19 +1,24 @@
 {% load i18n %}
-{# Column visibility dropdown — persists via /set-list-columns/ session endpoint. #}
+{# Column visibility + order dropdown. Drag rows to reorder, tick to show/hide. #}
 <form class="dropdown-menu dropdown-menu-end ls-cols-menu p-2"
       method="POST" action="{% url 'set_list_columns' %}" id="lsColsForm">
   {% csrf_token %}
   <input type="hidden" name="view_key" value="{{ view_key }}">
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
   {% for col in columns %}<input type="hidden" name="all" value="{{ col.key }}">{% endfor %}
-  <div class="ls-cols-title">{% trans 'Visible columns' %}</div>
-  {% for col in columns %}
-    <label class="form-check d-flex align-items-center gap-2">
-      <input class="form-check-input" type="checkbox" name="visible" value="{{ col.key }}"
-             {% if col.key not in hidden_cols %}checked{% endif %}>
-      <span class="form-check-label">{{ col.label }}</span>
-    </label>
-  {% endfor %}
+  <div class="ls-cols-title">{% trans 'Columns' %}</div>
+  <ul class="ls-cols-list" id="lsColsList">
+    {% for col in columns %}
+      <li class="ls-cols-item" draggable="true" data-col="{{ col.key }}">
+        <span class="ls-cols-grip" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
+        <label class="form-check d-flex align-items-center gap-2 m-0 flex-grow-1">
+          <input class="form-check-input" type="checkbox" name="visible" value="{{ col.key }}"
+                 {% if col.key not in hidden_cols %}checked{% endif %}>
+          <span class="form-check-label">{{ col.label }}</span>
+        </label>
+      </li>
+    {% endfor %}
+  </ul>
   <div class="d-flex justify-content-end pt-2 mt-1 border-top">
     <button type="submit" class="ls-btn-primary" style="padding:.35rem .8rem;font-size:.8rem;">
       <i class="bi bi-check2"></i> {% trans 'Apply' %}

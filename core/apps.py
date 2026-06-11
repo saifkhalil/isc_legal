@@ -10,18 +10,12 @@ class CoreConfig(AppConfig):
     verbose_name = _('Core')
 
     def ready(self):
-        import core.signals
+        import core.signals  # noqa: F401 — registers post_save handler
 
-        # Dynamically connect the signal handler to all Many-to-Many relationships
-        models = self.get_models()
-        for model in models:
-            for field in model._meta.get_fields():
-                if isinstance(field, ManyToManyField):
-                    # Get the through model using the through attribute of the field's remote field
-                    through_model = field.remote_field.through
-                    m2m_changed.connect(
-                        core.signals.update_child_modified_fields,
-                        sender=through_model,
-                        weak=False,
-                        dispatch_uid=f'update_child_modified_{model.__name__}_{field.name}'
-                    )
+        # Apply DB-backed SiteSetting overrides at boot (best-effort: DB / table
+        # may not exist yet during the first migration).
+        try:
+            from .models import SiteSetting
+            SiteSetting.load()._apply_runtime_settings()
+        except Exception:
+            pass

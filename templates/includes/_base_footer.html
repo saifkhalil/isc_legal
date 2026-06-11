@@ -1,10 +1,93 @@
 {% load i18n static %}
-<footer class="footer mt-auto py-3 qi-nav justify-content-center align-items-center border-top">
-  <div class="container">
-    <div class="justify-content-center d-flex align-items-center">
-      <a class="navbar-brand" href="{% url 'home' %}"><img src="{% static 'images/qilogo.svg' %}" width="30"
-                                                           height="30" alt="alternative"> </a>
-      <span class="mb-md-0 text-white px-2">{% trans 'ISC ©' %} {% now "Y" %}</span>
+<footer class="qi-footer" role="contentinfo">
+  <div class="qi-footer__inner">
+    <div class="qi-footer__brand">
+      <a class="qi-footer__logo" href="{% url 'home' %}" aria-label="{% trans 'Home' %}">
+        {% if site_settings.brand_logo %}
+          <img src="{{ site_settings.brand_logo.url }}" alt="" loading="lazy">
+        {% else %}
+          <img src="{% static 'images/qilogo.svg' %}" alt="" loading="lazy">
+        {% endif %}
+      </a>
+      <div class="qi-footer__brand-text">
+        <span class="qi-footer__brand-name">
+          {% if site_settings.site_name %}{{ site_settings.site_name }}{% else %}{% trans 'ISC' %}{% endif %}
+        </span>
+        <span class="qi-footer__brand-tag">{% trans 'Legal Management Platform' %}</span>
+      </div>
+    </div>
+
+    <div class="qi-footer__meta">
+      <span class="qi-footer__copy">&copy; {% now "Y" %} {% if site_settings.site_name %}{{ site_settings.site_name }}{% else %}{% trans 'ISC' %}{% endif %}. {% trans 'All rights reserved.' %}</span>
+      {% if user.is_authenticated %}
+        <span class="qi-footer__dot" aria-hidden="true">•</span>
+        <button type="button"
+                class="qi-footer__status is-pending"
+                id="qi-health-pill"
+                data-bs-toggle="popover"
+                data-bs-trigger="focus"
+                data-bs-placement="top"
+                data-bs-html="true"
+                title="{% trans 'System status' %}"
+                aria-label="{% trans 'System status' %}">
+          <span class="qi-footer__pulse" aria-hidden="true"></span>
+          <span class="qi-footer__status-label">{% trans 'Checking…' %}</span>
+        </button>
+      {% endif %}
     </div>
   </div>
 </footer>
+
+{% if user.is_authenticated %}
+<script>
+(function(){
+  var pill = document.getElementById('qi-health-pill');
+  if (!pill) return;
+  var label = pill.querySelector('.qi-footer__status-label');
+  var T = {
+    healthy: "{% trans 'All systems operational' %}",
+    degraded: "{% trans 'Degraded' %}",
+    down: "{% trans 'Service unreachable' %}",
+    db: "{% trans 'Database' %}",
+    cache: "{% trans 'Cache' %}",
+    broker: "{% trans 'Background jobs' %}",
+    last: "{% trans 'Last check' %}"
+  };
+  function setState(state, html, title){
+    pill.classList.remove('is-pending','is-healthy','is-degraded','is-down');
+    pill.classList.add('is-' + state);
+    label.textContent = title;
+    pill.setAttribute('data-bs-content', html || '');
+    if (window.bootstrap && bootstrap.Popover){
+      var inst = bootstrap.Popover.getInstance(pill);
+      if (inst) { inst.dispose(); }
+      new bootstrap.Popover(pill);
+    }
+  }
+  function row(name, c){
+    if(!c) return '<div>'+name+': —</div>';
+    var dot = c.ok ? '#22c55e' : '#ef4444';
+    var lat = (c.latency_ms != null) ? (' · '+c.latency_ms+'ms') : '';
+    return '<div style="display:flex;align-items:center;gap:.4rem;font-size:.8rem">'
+         + '<span style="width:8px;height:8px;border-radius:50%;background:'+dot+';display:inline-block"></span>'
+         + '<strong>'+name+'</strong>'+lat+'</div>';
+  }
+  function check(){
+    fetch('/healthz/', {headers:{'Accept':'application/json'}, credentials:'same-origin'})
+      .then(function(r){ return r.json().then(function(j){ return {status:r.status, body:j}; }); })
+      .then(function(res){
+        var b = res.body || {};
+        var c = b.components || {};
+        var ts = new Date().toLocaleTimeString();
+        var html = row(T.db, c.database) + row(T.cache, c.cache) + row(T.broker, c.broker)
+                 + '<div style="font-size:.7rem;opacity:.65;margin-top:.35rem">'+T.last+': '+ts+'</div>';
+        if (b.status === 'healthy'){ setState('healthy', html, T.healthy); }
+        else { setState('degraded', html, T.degraded); }
+      })
+      .catch(function(){ setState('down', '<div style="font-size:.8rem">'+T.down+'</div>', T.down); });
+  }
+  check();
+  setInterval(check, 60000);
+})();
+</script>
+{% endif %}

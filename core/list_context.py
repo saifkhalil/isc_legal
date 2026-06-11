@@ -118,6 +118,29 @@ def kpis_for_admin_inv(queryset) -> list[dict]:
     ]
 
 
+def kpis_for_courts(queryset) -> list[dict]:
+    total = queryset.count()
+    return [
+        {"label": _("Total courts"), "value": intcomma(total), "icon": "bi-bank", "tone": "accent"},
+    ]
+
+
+def kpis_for_audit(queryset) -> list[dict]:
+    now = timezone.now()
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    week_ago = now - timedelta(days=7)
+    total = queryset.count()
+    today_count = queryset.filter(timestamp__gte=today_start).count()
+    week = queryset.filter(timestamp__gte=week_ago).count()
+    actors = queryset.exclude(actor__isnull=True).values('actor').distinct().count()
+    return [
+        {"label": _("Total entries"), "value": intcomma(total), "icon": "bi-journal-text", "tone": "accent"},
+        {"label": _("Today"), "value": intcomma(today_count), "icon": "bi-calendar-day", "tone": "info"},
+        {"label": _("Last 7 days"), "value": intcomma(week), "icon": "bi-calendar-week", "tone": "warn"},
+        {"label": _("Distinct actors"), "value": intcomma(actors), "icon": "bi-people", "tone": "success"},
+    ]
+
+
 KPI_BUILDERS = {
     "cases": kpis_for_cases,
     "tasks": kpis_for_tasks,
@@ -125,6 +148,20 @@ KPI_BUILDERS = {
     "contracts": kpis_for_contracts,
     "notations": kpis_for_notations,
     "admin_inv": kpis_for_admin_inv,
+    "courts": kpis_for_courts,
+    "audit": kpis_for_audit,
+}
+
+# Mapping from list-page view_key → Django model label used for SavedView scoping.
+_MODEL_KEY_BY_VIEW = {
+    "cases":      "cases.litigationcases",
+    "tasks":      "activities.task",
+    "hearings":   "activities.hearing",
+    "contracts":  "contract.contract",
+    "notations":  "cases.notation",
+    "admin_inv":  "cases.administrativeinvestigation",
+    "courts":     "core.court",
+    "audit":      "auditlog.logentry",
 }
 
 
@@ -173,15 +210,69 @@ def _build_active_filters(filter_fields, keywords_value):
 
 def enrich_list_context(request, context: dict, *, view_key: str, page_title,
                         queryset=None, kpi_kind: str | None = None,
-                        page_subtitle=None, extra_kpis=None) -> dict:
+                        page_subtitle=None, extra_kpis=None,
+                        model_key: str | None = None) -> dict:
     """Add KPI / column / chip data expected by `_ls_shell.html`."""
-    fields_to_show = context.get("fields_to_show") or []
-    headers = context.get("headers") or []
+    fields_to_show = list(context.get("fields_to_show") or [])
+    headers = list(context.get("headers") or [])
     filter_fields = context.get("filter_fields") or []
 
     columns = _columns_from_context(fields_to_show, headers)
-    prefs = request.session.get("list_columns", {}) or {}
-    hidden_cols = prefs.get(view_key, [])
+    all_keys = [c["key"] for c in columns]
+
+    # ------------------------------------------------------------------
+    # Column preferences: visibility + order.
+    # Source priority:
+    #   1. `?_cols=k1,k2,...` query param (visible-in-order) — used by
+    #      saved-view chips. Persists to session on read.
+    #   2. session['list_columns'][view_key] — new shape {hidden, order} or
+    #      legacy shape [hidden_keys].
+    # ------------------------------------------------------------------
+    prefs_all = request.session.get("list_columns", {}) or {}
+    cols_param = request.GET.get("_cols")
+    # `?_reset_cols=1` (sent by the "All" chip) clears any persisted layout.
+    if request.GET.get("_reset_cols"):
+        if view_key in prefs_all:
+            prefs_all.pop(view_key, None)
+            request.session["list_columns"] = prefs_all
+            request.session.modified = True
+        hidden_cols, order = [], []
+    elif cols_param:
+        url_order = [k for k in cols_param.split(",") if k and k in all_keys]
+        if url_order:
+            hidden_cols = [k for k in all_keys if k not in set(url_order)]
+            order = url_order
+            prefs_all[view_key] = {"hidden": hidden_cols, "order": order}
+            request.session["list_columns"] = prefs_all
+            request.session.modified = True
+        else:
+            hidden_cols, order = [], []
+    else:
+        entry = prefs_all.get(view_key)
+        if isinstance(entry, list):
+            hidden_cols, order = list(entry), []
+        elif isinstance(entry, dict):
+            hidden_cols = list(entry.get("hidden") or [])
+            order = list(entry.get("order") or [])
+        else:
+            hidden_cols, order = [], []
+
+    # Reorder fields_to_show + headers in lockstep based on saved order.
+    if order:
+        order_set = set(order)
+        ordered_keys = [k for k in order if k in all_keys] + [k for k in all_keys if k not in order_set]
+        # headers includes a trailing "Actions" header; keep it last.
+        actions_header = headers[-1] if len(headers) > len(fields_to_show) else None
+        header_by_key = {k: h for k, h in zip(fields_to_show, headers)}
+        fields_to_show = ordered_keys
+        new_headers = [header_by_key.get(k, k) for k in ordered_keys]
+        if actions_header is not None:
+            new_headers.append(actions_header)
+        headers = new_headers
+        # Rebuild columns so the picker reflects the new order too.
+        columns = [{"key": k, "label": header_by_key.get(k, k)} for k in ordered_keys]
+        context["fields_to_show"] = fields_to_show
+        context["headers"] = headers
 
     keywords_value = ""
     for f in filter_fields:
@@ -197,6 +288,9 @@ def enrich_list_context(request, context: dict, *, view_key: str, page_title,
         v = request.GET.get(key) or request.session.get(key)
         if v and str(v) not in ("0", "None", ""):
             preserve.append((key, v))
+    # Keep the saved-view column layout across non-chip navigations.
+    if request.GET.get("_cols"):
+        preserve.append(("_cols", request.GET.get("_cols")))
 
     kpis = []
     if kpi_kind and queryset is not None and kpi_kind in KPI_BUILDERS:
@@ -207,8 +301,13 @@ def enrich_list_context(request, context: dict, *, view_key: str, page_title,
     if extra_kpis:
         kpis = list(extra_kpis) + list(kpis)
 
+    # Auto-derive model_key (Saved Views) from view_key when not provided
+    if not model_key:
+        model_key = _MODEL_KEY_BY_VIEW.get(view_key, view_key)
+
     context.update({
         "view_key": view_key,
+        "model_key": model_key,
         "page_title": page_title,
         "page_subtitle": page_subtitle,
         "columns": columns,

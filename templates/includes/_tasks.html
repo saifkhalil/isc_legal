@@ -6,8 +6,18 @@
     <h3 class="so-section__title">
       <i class="bi bi-list-check"></i>
       {% trans 'Tasks' %}
+      <span class="so-section__count">{{ tasks|length|default:0 }}</span>
     </h3>
-    <span class="so-section__count">{{ tasks|length|default:0 }}</span>
+    {% if case_id %}
+    <div class="so-section__tools">
+      <a class="so-iconbtn so-iconbtn-primary so-tree__newbtn"
+         href="{% url 'task_create' %}?case_id={{ case_id }}"
+         title="{% trans 'Add Task' %}" aria-label="{% trans 'Add Task' %}">
+        <i class="bi bi-plus-lg"></i>
+        <span>{% trans 'Add Task' %}</span>
+      </a>
+    </div>
+    {% endif %}
   </div>
   <div class="so-section__body so-section__body--flush">
     <div class="so-table-wrap">
@@ -16,6 +26,8 @@
           <tr>
             <th style="width:48px;">#</th>
             <th>{% trans 'Subject' %}</th>
+            <th style="width:160px;">{% trans 'Status' %}</th>
+            <th style="width:140px;">{% trans 'Due Date' %}</th>
             <th style="width:140px;">{% trans 'Created At' %}</th>
           </tr>
         </thead>
@@ -28,11 +40,13 @@
                   {{ task.title }}
                 </a>
               </td>
+              <td>{% if task.task_status %}{{ task.task_status }}{% else %}—{% endif %}</td>
+              <td class="so-table__date">{{ task.due_date|date:'Y-m-d'|default:'—' }}</td>
               <td class="so-table__date">{{ task.created_at|date:'Y-m-d' }}</td>
             </tr>
           {% empty %}
             <tr>
-              <td colspan="3">
+              <td colspan="5">
                 <div class="so-empty">
                   <i class="bi bi-inbox"></i>
                   <span class="so-empty__label">{% trans 'No data available in table' %}</span>

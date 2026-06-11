@@ -8,8 +8,8 @@
   {# Brand #}
   <div class="app-sidebar-brand">
     <a class="d-flex align-items-center gap-2 text-decoration-none" href="{% url 'home' %}">
-      <img src="{% static 'images/qilogo.svg' %}" width="32" height="32" alt="">
-      <span class="brand-label fw-semibold">{% trans 'ISC Legal' %}</span>
+      {% if site_settings.brand_logo %}<img src="{{ site_settings.brand_logo.url }}" height="32" alt="" style="max-width:48px;width:auto;object-fit:contain">{% else %}<img src="{% static 'images/qilogo.svg' %}" width="32" height="32" alt="">{% endif %}
+      <span class="brand-label fw-semibold">{% if site_settings.site_name %}{{ site_settings.site_name }}{% else %}{% trans 'ISC Legal' %}{% endif %}</span>
     </a>
     <button type="button" class="btn-close btn-close-white d-xl-none ms-auto"
             data-bs-dismiss="offcanvas" data-bs-target="#appSidebar"
@@ -94,6 +94,17 @@
           <span class="nav-label">{% trans 'Administrative investigations' %}</span>
         </a>
       </li>
+      {% if user.is_superuser or user.is_manager or user.is_court_manager %}
+      <li class="nav-item">
+        <a class="nav-link {% if url_name == 'courts_list' %}active{% endif %}"
+           href="{% url 'courts_list' %}"
+           {% if url_name == 'courts_list' %}aria-current="page"{% endif %}
+           title="{% trans 'Courts' %}">
+          <i class="bi bi-bank"></i>
+          <span class="nav-label">{% trans 'Courts' %}</span>
+        </a>
+      </li>
+      {% endif %}
       <li class="nav-item">
         <a class="nav-link {% if url_name|slice:':8' == 'reports_' %}active{% endif %}"
            href="{% url 'reports_home' %}"
@@ -103,6 +114,28 @@
           <span class="nav-label">{% trans 'Reports' %}</span>
         </a>
       </li>
+      {% if user.is_superuser %}
+      <li class="nav-item">
+        <a class="nav-link {% if url_name == 'site_settings' %}active{% endif %}"
+           href="{% url 'site_settings' %}"
+           {% if url_name == 'site_settings' %}aria-current="page"{% endif %}
+           title="{% trans 'Site Settings' %}">
+          <i class="bi bi-gear-fill"></i>
+          <span class="nav-label">{% trans 'Site Settings' %}</span>
+        </a>
+      </li>
+      {% endif %}
+      {% if user.is_superuser or user.can_view_audit_log %}
+      <li class="nav-item">
+        <a class="nav-link {% if url_name == 'audit_log_list' or url_name == 'audit_log_detail' %}active{% endif %}"
+           href="{% url 'audit_log_list' %}"
+           {% if url_name == 'audit_log_list' or url_name == 'audit_log_detail' %}aria-current="page"{% endif %}
+           title="{% trans 'Audit log' %}">
+          <i class="bi bi-shield-check"></i>
+          <span class="nav-label">{% trans 'Audit log' %}</span>
+        </a>
+      </li>
+      {% endif %}
     </ul>
   </nav>
 

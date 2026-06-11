@@ -1,120 +1,69 @@
 # signals.py
-from django.contrib.contenttypes.models import ContentType
+"""Automatic notification signals.
+
+``post_save`` handles **update** notifications for every model registered in
+``core.notifications.NOTIFIED_MODELS``.
+
+**Create** and **delete** notifications are sent explicitly by the views
+(via ``core.notifications.notify``) because:
+
+* On create, M2M relations (assignee / shared_with) are populated *after*
+  ``.save()``, so a post_save handler would miss them.
+* On delete, soft-delete uses ``QuerySet.update(is_deleted=True)`` which does
+  not trigger Django signals at all.
+"""
 from django.core.cache import cache
-from django.core.exceptions import FieldDoesNotExist
-from django.db.models.signals import m2m_changed
-from django.db.models.signals import post_save, pre_delete
+from django.db.models.signals import post_save
 from django.dispatch import receiver
-from django.utils import timezone
 from django.utils.deprecation import MiddlewareMixin
 
-from accounts.models import User
-from .models import Notification
+from django.contrib.auth import get_user_model
+from core.notifications import NOTIFIED_MODELS, notify
+from django.contrib.contenttypes.models import ContentType
 
-ALLOWED_APPS = {"activities", "cases", "contract", "core"}
 
-
-def get_users_to_notify(instance, action_by):
-    users_to_notify = set()
-    if hasattr(instance, "assignee") and instance.assignee:
-        if type(instance.assignee) == User:
-            users_to_notify.add(instance.assignee)
-        else:
-            for user in instance.assignee.all():
-                users_to_notify.add(user)
-    if hasattr(instance, "shared_with_users"):
-        for user in instance.shared_with_users.all():
-            users_to_notify.add(user)
-    manager_users = User.objects.filter(Manager=True)  # Fixed Manager field
-    users_to_notify.update(manager_users)
-    if action_by and action_by in users_to_notify:
-        users_to_notify.remove(action_by)
-    return users_to_notify
+# Fields that are updated by internal cascades. A save() that ONLY touches
+# these fields should NOT emit a notification.
+_META_ONLY_FIELDS = frozenset({"modified_by", "modified_at"})
 
 
 @receiver(post_save)
-def create_update_notification(sender, instance, created, **kwargs):
+def auto_notify_on_update(sender, instance, created, **kwargs):
+    """Emit an 'updated' notification when a tracked model is saved.
+
+    'created' is intentionally skipped here — the create views send it
+    explicitly after M2M relations (assignee/shared_with) are populated.
     """
-    Handles notifications for object creation and updates.
-    """
-    if sender == Notification:  # Prevent recursive notifications
+    from core.models import Notification
+    if sender is Notification:
+        return
+    if created:
+        return  # create notifications are sent explicitly by the views
+
+    ct = ContentType.objects.get_for_model(sender)
+    if (ct.app_label, ct.model) not in NOTIFIED_MODELS:
         return
 
-    content_type = ContentType.objects.get_for_model(sender)
-
-    if content_type.app_label not in ALLOWED_APPS:
+    # Skip cascade saves that only bump modified_by/modified_at.
+    update_fields = kwargs.get("update_fields")
+    if update_fields and set(update_fields).issubset(_META_ONLY_FIELDS):
         return
 
-    action = "created" if created else "updated"
-
-    action_by = getattr(instance, "modified_by", None) or getattr(instance, "created_by", None)
-    users_to_notify = get_users_to_notify(instance, action_by)
-    print(f'{users_to_notify=}')
-    for user in users_to_notify:
-        print(f'{user=}')
-        Notification.objects.create_notification(
-            action=action,
-            content_type=content_type,
-            object_id=instance.id,
-            object_name=str(instance),
-            user=user,  # User receiving the notification
-            action_by=action_by,  # User who triggered the change
-            role="admin" if user.Manager else "user"  # Fixed Manager field
-        )
+    action_by = (
+        getattr(instance, "modified_by", None)
+        or getattr(instance, "created_by", None)
+    )
+    notify(instance, "updated", action_by)
 
 
-@receiver(pre_delete)
-def delete_notification(sender, instance, **kwargs):
-    """
-    Handles notifications for object deletion.
-    """
-    if sender == Notification:  # Prevent recursive notifications
-        return
-
-    content_type = ContentType.objects.get_for_model(sender)
-
-    if content_type.app_label not in ALLOWED_APPS:
-        return
-
-    action_by = getattr(instance, "modified_by", None) or getattr(instance, "created_by", None)
-
-    users_to_notify = get_users_to_notify(instance, action_by)
-    for user in users_to_notify:
-        Notification.objects.create_notification(
-            action="deleted",
-            content_type=content_type,
-            object_id=instance.id,
-            object_name=str(instance),
-            user=user,
-            action_by=action_by,
-            role="admin" if user.Manager else "user"  # Fixed Manager field
-        )
-
-
-# Connect signals to all models
-post_save.connect(create_update_notification)
-pre_delete.connect(delete_notification)
-
-@receiver(m2m_changed)
-def update_child_modified_fields(sender, instance, action, model, pk_set, **kwargs):
-    if action in ['post_add', 'post_remove']:
-        modified_at = timezone.now()
-        if action == 'post_add':
-            for child_id in pk_set:
-                try:
-                    child = model.objects.get(pk=child_id)
-                    try:
-                        instance._meta.get_field('modified_by')
-                        instance.modified_by = child.created_by if child._meta.model.__name__ != 'Employees' else None
-                        instance.modified_at = modified_at
-                        instance.save()
-                    except FieldDoesNotExist:
-                        pass
-                except model.DoesNotExist:
-                    pass
-
-        if action == 'post_remove':
-            model.objects.filter(pk__in=pk_set).update(modified_by=None, modified_at=modified_at)
+@receiver(post_save)
+def invalidate_status_cache_on_save(sender, instance, **kwargs):
+    """Drop the cached status list when a Status record changes."""
+    from core.models import Status
+    if sender is Status:
+        cache.delete("all_statuses")
+    if sender is get_user_model():
+        cache.delete("mention_usernames")
 
 
 class CacheClearMiddleware(MiddlewareMixin):

@@ -17,7 +17,7 @@ class Contract(models.Model):
         blank=False,
         null=False,
         verbose_name=_('Title'),
-        help_text="Name of Contract"
+        help_text=_("Name of Contract")
     )
     description = models.CharField(max_length=500, blank=True, null=True, verbose_name=_('Subject'))
     type = models.ForeignKey('Type', on_delete=models.CASCADE, blank=True, null=True, verbose_name=_('type'))
@@ -35,7 +35,7 @@ class Contract(models.Model):
     assignee = models.ForeignKey(User, related_name='%(class)s_assignee', on_delete=models.CASCADE, null=True, blank=True, verbose_name=_('Assignee'))
     shared_with = models.ManyToManyField(User, related_name='%(class)s_shared_with', blank=True, verbose_name=_('Shared With'))
     ImportantDevelopment = models.ManyToManyField(ImportantDevelopment, related_name='%(class)s_ImportantDevelopment', blank=True, verbose_name=_('Important Development'))
-    comments = models.ManyToManyField(comments, verbose_name="Comments", blank=True)
+    comments = models.ManyToManyField(comments, verbose_name=_("Comments"), blank=True)
     is_deleted = models.BooleanField(default=False, verbose_name=_("Is Deleted"))
     created_at = models.DateTimeField(auto_now_add=True, editable=False)
     modified_at = models.DateTimeField(auto_now=True, editable=False)

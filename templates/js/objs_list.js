@@ -12,7 +12,7 @@ window.addEventListener("load", function() {
              });
            });
       const sessionData = JSON.parse('{{ session | escapejs }}');
-      const objDeleteURL = "{% url obj_delete 0 %}";
+      const objDeleteURL = "{% if obj_delete %}{% url obj_delete 0 %}{% endif %}";
       const popoverTriggerList = [].slice.call(document.querySelectorAll("[data-bs-toggle=\"popover\"]"));
       const popoverList = popoverTriggerList.map(function(popoverTriggerEl) {
         return new bootstrap.Popover(popoverTriggerEl, { html: true, trigger: "hover click" });
@@ -29,6 +29,7 @@ window.addEventListener("load", function() {
       document.querySelectorAll(".delete-obj").forEach(function(button) {
         button.addEventListener("click", function() {
           const objId = this.getAttribute("data-obj-id");
+          if (!objDeleteURL) { return; }
           if (confirm("{% trans 'Are you sure you want to delete?' %}")) {
             fetch(objDeleteURL.replace("0", objId), {
               method: "POST",

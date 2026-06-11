@@ -2,7 +2,6 @@
 {% load static %}
 {% load file_filters %}
 {% load humanize %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tributejs@5.1.3/dist/tribute.css">
 
 <div class="so-section">
   <div class="so-section__head">
@@ -16,7 +15,7 @@
 
     <div class="so-feed">
       {% for impdev in ImportantDevelopments %}
-        <article class="so-item so-item--accent">
+        <article class="so-item so-item--accent" id="imp-{{ impdev.id }}">
           <div class="so-item__avatar" aria-hidden="true">
             {% if impdev.created_by.photo %}
               <img src="{{ impdev.created_by.photo.url }}" alt="" loading="lazy">
@@ -25,9 +24,9 @@
             {% endif %}
           </div>
           <div class="so-item__body">
-            <h4 class="so-item__title">{{ impdev.title }}</h4>
+            <h4 class="so-item__title">{{ impdev.title|highlight_mentions }}</h4>
             <div class="so-item__meta">
-              {% include 'includes/_user_with_photo.html' with value=impdev.created_by %}
+              {% include 'includes/_user_with_photo.html' with value=impdev.created_by hide_photo=True %}
             </div>
           </div>
           <time class="so-item__time" data-bs-toggle="tooltip" data-bs-placement="top"

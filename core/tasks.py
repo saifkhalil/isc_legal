@@ -1,9 +1,24 @@
 from celery import shared_task
 from celery.utils.log import get_task_logger
+from django.conf import settings
+from django.core.mail import EmailMessage
 from .models import documents
 
 logger = get_task_logger(__name__)
 from cases.models import Notation
+
+
+@shared_task(
+    name="core.tasks.send_html_mail",
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    retry_jitter=True,
+    max_retries=3,
+)
+def send_html_mail(subject, html_content, recipient_list):
+    msg = EmailMessage(subject, html_content, settings.EMAIL_HOST_USER, list(recipient_list))
+    msg.content_subtype = "html"
+    msg.send()
 
 
 @shared_task()

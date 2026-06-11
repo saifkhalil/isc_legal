@@ -1,53 +1,20 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>{{ file }}</title>
+  <meta charset="utf-8">
+  <title>{{ filename }}</title>
+  <style>
+    html, body { height:100vh; margin:0; padding:0; width:100vw; }
+    #editor { width:100%; height:100%; }
+  </style>
 </head>
-<style>
-  body {
-      height: 100vh;
-      margin: 0;
-      padding: 0;
-      width: 100vw;
-  }
-</style>
 <body>
   <div id="editor"></div>
-    <script src="http://localhost/web-apps/apps/api/documents/api.js"></script>
+  <script src="{{ ds_url }}web-apps/apps/api/documents/api.js"></script>
   <script>
-    var docEditor = new DocsAPI.DocEditor("editor", {
-      document: {
-        title: "{{ file }}",
-        url: "{{ document_url }}",
-        fileType: "{{ file_type }}",
-        key: "{{ key }}",  // just needs to be unique per file
-        lang: "{{ user.language }}"
-      },
-      documentType: "{{ document_type }}",
-      editorConfig: {
-        mode: "view",  // use "view" if you want read-only
-        callbackUrl: "{{ save_document_url }}",  // handled in Django
-        saveAsUrl:'{{ save_document_url }}',
-        user: {
-          id: "{{ user.id }}",
-          name: "{{ user.username }}"
-        },
-        customization: {
-          uiTheme: "{{ theme }}",
-          {#autosave: false,    // ❌ disables autosave#}
-          {#forcesave: true,    // ✅ enables manual save (Save button)#}
-          logo:{
-            image: "https://example.com/logo.png",
-            imageDark: "https://example.com/dark-logo.png",
-            imageLight: "https://example.com/light-logo.png",
-            visible: true,
-          }
-        },
-      },
-      width: "100%",
-      height: "100%",
-      lang: "{{ user.language }}",
-    });
+    var cfg = {{ editor_config_json|safe }};
+    {% if token %}cfg.token = "{{ token }}";{% endif %}
+    var docEditor = new DocsAPI.DocEditor("editor", cfg);
   </script>
 </body>
 </html>

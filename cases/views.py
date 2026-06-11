@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 import django_filters.rest_framework
 from auditlog.models import LogEntry
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.core.paginator import Paginator
@@ -16,7 +17,8 @@ from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
-from django.utils.dateparse import parse_date
+from django.utils.dateparse import parse_date, parse_datetime
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 from django_celery_beat.models import ClockedSchedule, PeriodicTask
@@ -31,16 +33,18 @@ from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.response import Response
 
 from accounts.models import User
-from cases.permissions import Manager_SuperUser, Manager_SuperUser_Sub_Manager
+from core.permissions import Manager_SuperUser, Manager_SuperUser_Sub_Manager
 from contract.models import Contract
 from core.classes import StandardResultsSetPagination
 from core.classes import dict_item, GetUniqueDictionaries
 from core.mixins import CSVRendererMixin, CSVRendererMixin2
 from core.models import Notification, priorities
+from core.notifications import notify, extract_mentioned_users, notify_mention, apply_default_status
+from core.utils import post_create_redirect
 from .forms import CaseForm, NotationForm, AdministrativeInvestigationForm
 from .models import LitigationCases, stages, case_type, court, client_position, opponent_position, Folder, \
     ImportantDevelopment, Status, AdministrativeInvestigation, Notation, characteristic
-from .permissions import MyPermission
+from core.permissions import MyPermission
 from .serializers import LitigationCasesSerializer, stagesSerializer, case_typeSerializer, courtSerializer, \
     client_positionSerializer, opponent_positionSerializer, FoldersSerializer, \
     ImportantDevelopmentsSerializer, AdministrativeInvestigationsSerializer, NotationSerializer, \
@@ -79,7 +83,8 @@ def cases_list(request):
         if request.GET.get('clear'):
             for key in ['keywords', 'stage', 'assignee', 'type', 'status', 'orderby', 'number_of_records']:
                 request.session.pop(key, None)
-            return redirect(request.path)
+            qs = request.GET.copy(); qs.pop('clear', None)
+            return redirect(request.path + (('?' + qs.urlencode()) if qs else ''))
 
         # Retrieve filter parameters from GET or session.
         if 'keywords' in request.GET:
@@ -158,7 +163,6 @@ def cases_list(request):
                     assignee__id__exact=current_user_id)
                 queryset = queryset.filter(filter_query).distinct()
             cache.set(cases_list_cache_key, queryset, timeout=None)
-            return queryset
 
         # Retrieve filter dropdown data from cache or compute if not cached.
         cache_key = "litigation_cases_objects"
@@ -315,6 +319,7 @@ def case_view(request, case_id=None, mode='view'):
                     instance.modified_by = request.user  # ✅ Correctly update modified_by
                     instance.modified_at = timezone.now()  # ✅ Correctly update modified_at
                     instance.save()  # Now save the instance with updated fields
+                    form.save_m2m()
                     return redirect('cases_list')
             else:
                 form = CaseForm(instance=instance, mode=mode)  # Read-only form
@@ -345,8 +350,12 @@ def case_view(request, case_id=None, mode='view'):
             instance = form.save(commit=False)  # ✅ Correct way to update before saving
             instance.created_by = request.user  # ✅ Correctly update created_by
             instance.created_at = timezone.now()  # ✅ Correctly update created_at
+            apply_default_status(instance)  # default status -> "New" when unset
             instance.save()  # ✅ Now save the instance
-            return redirect('cases_list')
+            form.save_m2m()
+            # Send 'created' notification after assignee/shared_with are set.
+            notify(instance, 'created', action_by=request.user)
+            return post_create_redirect(request, 'case_view', 'cases_list', case_id=instance.pk)
     context = {
         'form': form,
         'obj': instance,
@@ -386,23 +395,45 @@ def delete_case(request, pk=None):
 @require_POST
 def new_case_path(request, case_id=None):
     instance = get_object_or_404(LitigationCases, pk=case_id)
-    instance.paths.create(name=request.POST.get('name'))
+    name = (request.POST.get('name') or '').strip()
+    if not name:
+        messages.error(request, _('Path name cannot be empty.'))
+        return redirect('case_view', case_id=case_id)
+    instance.paths.create(name=name)
     return redirect('case_view', case_id=case_id)
 
 
 @require_POST
 def new_case_ImportantDevelopment(request, case_id=None):
-    url = request.POST.get('url')
     instance = get_object_or_404(LitigationCases, pk=case_id)
-    instance.ImportantDevelopment.create(title=request.POST.get('content'), created_by=request.user,
+    content = (request.POST.get('content') or '').strip()
+    target = request.POST.get('url') or ''
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+        target = redirect('case_view', case_id=case_id).url
+    if not content:
+        messages.error(request, _('Content cannot be empty.'))
+        return redirect(target)
+    instance.ImportantDevelopment.create(title=content, created_by=request.user,
                                          created_at=timezone.now())
-    return redirect(url)
+    mentioned = extract_mentioned_users(content)
+    if mentioned:
+        imp_obj = instance.ImportantDevelopment.order_by('-id').first()
+        notify_mention(instance, mentioned, action_by=request.user, target=imp_obj)
+    return redirect(target)
 
 
 @require_POST
 def new_case_comment(request, case_id=None):
     instance = get_object_or_404(LitigationCases, pk=case_id)
-    instance.comments.create(comment=request.POST.get('content'), created_by=request.user, created_at=timezone.now())
+    content = (request.POST.get('content') or '').strip()
+    if not content:
+        messages.error(request, _('Comment cannot be empty.'))
+        return redirect('case_view', case_id=case_id)
+    instance.comments.create(comment=content, created_by=request.user, created_at=timezone.now())
+    mentioned = extract_mentioned_users(content)
+    if mentioned:
+        comment_obj = instance.comments.order_by('-id').first()
+        notify_mention(instance, mentioned, action_by=request.user, target=comment_obj)
     return redirect('case_view', case_id=case_id)
 
 
@@ -417,7 +448,8 @@ def notations_list(request):
         if request.GET.get('clear'):
             for key in ['keywords', 'court', 'assignee', 'priority', 'number_of_records']:
                 request.session.pop(key, None)
-            return redirect(request.path)
+            qs = request.GET.copy(); qs.pop('clear', None)
+            return redirect(request.path + (('?' + qs.urlencode()) if qs else ''))
 
         # Retrieve filter parameters from GET or session.
         if 'keywords' in request.GET:
@@ -584,23 +616,45 @@ def notations_list(request):
 @require_POST
 def new_notation_path(request, notation_id=None):
     instance = get_object_or_404(Notation, pk=notation_id)
-    instance.paths.create(name=request.POST.get('name'))
+    name = (request.POST.get('name') or '').strip()
+    if not name:
+        messages.error(request, _('Path name cannot be empty.'))
+        return redirect('notation_view', notation_id=notation_id)
+    instance.paths.create(name=name)
     return redirect('notation_view', notation_id=notation_id)
 
 
 @require_POST
 def new_notation_ImportantDevelopment(request, notation_id=None):
-    url = request.POST.get('url')
     instance = get_object_or_404(Notation, pk=notation_id)
-    instance.ImportantDevelopment.create(title=request.POST.get('content'), created_by=request.user,
+    content = (request.POST.get('content') or '').strip()
+    target = request.POST.get('url') or ''
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+        target = redirect('notation_view', notation_id=notation_id).url
+    if not content:
+        messages.error(request, _('Content cannot be empty.'))
+        return redirect(target)
+    instance.ImportantDevelopment.create(title=content, created_by=request.user,
                                          created_at=timezone.now())
-    return redirect(url)
+    mentioned = extract_mentioned_users(content)
+    if mentioned:
+        imp_obj = instance.ImportantDevelopment.order_by('-id').first()
+        notify_mention(instance, mentioned, action_by=request.user, target=imp_obj)
+    return redirect(target)
 
 
 @require_POST
 def new_notation_comment(request, notation_id=None):
     instance = get_object_or_404(Notation, pk=notation_id)
-    instance.comments.create(comment=request.POST.get('content'), created_by=request.user, created_at=timezone.now())
+    content = (request.POST.get('content') or '').strip()
+    if not content:
+        messages.error(request, _('Comment cannot be empty.'))
+        return redirect('notation_view', notation_id=notation_id)
+    instance.comments.create(comment=content, created_by=request.user, created_at=timezone.now())
+    mentioned = extract_mentioned_users(content)
+    if mentioned:
+        comment_obj = instance.comments.order_by('-id').first()
+        notify_mention(instance, mentioned, action_by=request.user, target=comment_obj)
     return redirect('notation_view', notation_id=notation_id)
 
 
@@ -619,6 +673,7 @@ def notation_view(request, notation_id=None, mode='view'):
                     instance.modified_by = request.user  # ✅ Correctly update modified_by
                     instance.modified_at = timezone.now()  # ✅ Correctly update modified_at
                     instance.save()  # Now save the instance with updated fields
+                    form.save_m2m()
                     return redirect('notations_list')
             else:
                 form = NotationForm(instance=instance, mode=mode)  # Read-only form
@@ -637,7 +692,7 @@ def notation_view(request, notation_id=None, mode='view'):
                     field.name: _(field.verbose_name)
                     for field in Notation._meta.many_to_many
                 })
-                log = LogEntry.objects.filter(content_type__model='notations', object_id=instance.pk)
+                log = LogEntry.objects.filter(content_type__model='notation', object_id=instance.pk)
                 for field in form.fields:
                     form.fields[field].widget.attrs['disabled'] = True  # Disable all fields
 
@@ -650,7 +705,10 @@ def notation_view(request, notation_id=None, mode='view'):
             instance.created_by = request.user  # ✅ Correctly update created_by
             instance.created_at = timezone.now()  # ✅ Correctly update created_at
             instance.save()  # ✅ Now save the instance
-            return redirect('notations_list')
+            form.save_m2m()
+            # Send 'created' notification after assignee/shared_with are set.
+            notify(instance, 'created', action_by=request.user)
+            return post_create_redirect(request, 'notation_view', 'notations_list', notation_id=instance.pk)
     context = {
         'form': form,
         'obj': instance,
@@ -696,7 +754,8 @@ def AdministrativeInvestigations_list(request):
         if request.GET.get('clear'):
             for key in ['keywords', 'priority', 'number_of_records']:
                 request.session.pop(key, None)
-            return redirect(request.path)
+            qs = request.GET.copy(); qs.pop('clear', None)
+            return redirect(request.path + (('?' + qs.urlencode()) if qs else ''))
 
         # Retrieve filter parameters from GET or session.
         if 'keywords' in request.GET:
@@ -834,6 +893,7 @@ def AdministrativeInvestigations_view(request, administrative_investigation_id=N
                     instance.modified_by = request.user  # ✅ Correctly update modified_by
                     instance.modified_at = timezone.now()  # ✅ Correctly update modified_at
                     instance.save()  # Now save the instance with updated fields
+                    form.save_m2m()
                     return redirect('administrative_investigations_list')
             else:
                 form = AdministrativeInvestigationForm(instance=instance, mode=mode)  # Read-only form
@@ -852,7 +912,7 @@ def AdministrativeInvestigations_view(request, administrative_investigation_id=N
                     field.name: _(field.verbose_name)
                     for field in AdministrativeInvestigation._meta.many_to_many
                 })
-                log = LogEntry.objects.filter(content_type__model='AdministrativeInvestigation', object_id=instance.pk)
+                log = LogEntry.objects.filter(content_type__model='administrativeinvestigation', object_id=instance.pk)
                 for field in form.fields:
                     form.fields[field].widget.attrs['disabled'] = True  # Disable all fields
 
@@ -865,7 +925,10 @@ def AdministrativeInvestigations_view(request, administrative_investigation_id=N
             instance.created_by = request.user  # ✅ Correctly update created_by
             instance.created_at = timezone.now()  # ✅ Correctly update created_at
             instance.save()  # ✅ Now save the instance
-            return redirect('administrative_investigations_list')
+            form.save_m2m()
+            # Send 'created' notification after assignee/shared_with are set.
+            notify(instance, 'created', action_by=request.user)
+            return post_create_redirect(request, 'administrative_investigation_view', 'administrative_investigations_list', administrative_investigation_id=instance.pk)
     context = {
         'form': form,
         'obj': instance,
@@ -904,8 +967,13 @@ def delete_AdministrativeInvestigation(request, pk=None):
 def new_AdministrativeInvestigation_ImportantDevelopment(request, administrative_investigation_id=None):
     url = request.POST.get('url')
     instance = get_object_or_404(AdministrativeInvestigation, pk=administrative_investigation_id)
-    instance.ImportantDevelopment.create(title=request.POST.get('content'), created_by=request.user,
+    content = (request.POST.get('content') or '').strip()
+    instance.ImportantDevelopment.create(title=content, created_by=request.user,
                                          created_at=timezone.now())
+    mentioned = extract_mentioned_users(content)
+    if mentioned:
+        imp_obj = instance.ImportantDevelopment.order_by('-id').first()
+        notify_mention(instance, mentioned, action_by=request.user, target=imp_obj)
     return redirect(url)
 
 
@@ -1000,7 +1068,6 @@ class LitigationCasesViewSet(CSVRendererMixin2, viewsets.ModelViewSet):
     def create(self, request):
         serializer = self.get_serializer(data=request.data)
         # serializer.is_valid(raise_exception=True)
-        notification_users: list = []
         req_name = request.data.get('name')
         req_description = request.data.get('description')
         req_case_category = request.data.get('case_category')
@@ -1066,6 +1133,12 @@ class LitigationCasesViewSet(CSVRendererMixin2, viewsets.ModelViewSet):
             req_created_by = request.user
         if req_created_at in ('', None):
             req_created_at = timezone.now()
+        elif isinstance(req_created_at, str):
+            parsed = parse_datetime(req_created_at)
+            if parsed is not None:
+                if timezone.is_naive(parsed):
+                    parsed = timezone.make_aware(parsed, timezone.get_current_timezone())
+                req_created_at = parsed
         req_case_status = Status.objects.get(status='جديدة')
         req_start_time = request.data.get('start_time') if not request.data.get(
             'start_time') in ('', None) else None
@@ -1094,31 +1167,15 @@ class LitigationCasesViewSet(CSVRendererMixin2, viewsets.ModelViewSet):
             created_at=req_created_at
         )
         cases.save()
-        notification_users.append(cases.assignee)
         if req_shared_with:
             shared_with_list: list = list(req_shared_with)
-            shared_with_users: list = []
             for sh in shared_with_list:
                 cases.shared_with.add(sh)
-                shu = User.objects.get(id=sh)
-                shared_with_users.append(shu)
             cases.shared_with.add(request.user)
-            notification_users.extend(shared_with_users)
         else:
             cases.shared_with.add(request.user)
-        managers_notifications = User.objects.filter(
-            is_manager=True, email_notification=True)
-        managers_users = [manager for manager in managers_notifications]
-        notification_users.extend(managers_users)
-        notification_users_set = set(notification_users)
-        if request.user in notification_users_set:
-            notification_users_set.remove(request.user)
-        for notification_user in notification_users_set:
-            Notification.objects.create_notification(action='create',
-                                                     content_type=ContentType.objects.get_for_model(cases),
-                                                     object_id=cases.id, action_by=request.user, user=notification_user,
-                                                     object_name=cases.name,
-                                                     role='manager')
+        # Send 'created' notification after shared_with is populated.
+        notify(cases, 'created', action_by=request.user)
         execution_time = cases.created_at + timedelta(days=30)
         schedule, created = ClockedSchedule.objects.get_or_create(clocked_time=execution_time)
         PeriodicTask.objects.create(clocked=schedule,
@@ -1137,25 +1194,8 @@ class LitigationCasesViewSet(CSVRendererMixin2, viewsets.ModelViewSet):
 
         case = LitigationCases.objects.filter(id=pk)
         cases = LitigationCases.objects.get(id=pk)
-        notification_users: list = []
-        managers_notifications = User.objects.filter(
-            is_manager=True, email_notification=True)
-        managers_users = [manager for manager in managers_notifications]
-        shared_with_users = [shared_with for shared_with in cases.shared_with.all()]
-        notification_users.extend(managers_users)
-        notification_users.extend(shared_with_users)
-        notification_users_set = set(notification_users)
-        if request.user in notification_users_set:
-            notification_users_set.remove(request.user)
-        for notification_user in notification_users_set:
-            Notification.objects.create_notification(action='delete',
-                                                     content_type=ContentType.objects.get_for_model(cases),
-                                                     object_id=cases.id, object_name=cases.name, action_by=request.user,
-                                                     user=notification_user,
-                                                     role='manager')
-        # notification = Notification(action='delete', content_type=content_type,
-        #                             object_id=case_id, action_by=request.user)
-        # notification.save()
+        # Send delete notification before soft-delete.
+        notify(cases, 'deleted', action_by=request.user)
         cases.tasks.all().update(is_deleted=True, modified_by=request.user,
                                  modified_at=timezone.now())
         cases.hearing.all().update(is_deleted=True, modified_by=request.user,
@@ -1483,14 +1523,27 @@ class AdministrativeInvestigationsViewSet(CSVRendererMixin2, viewsets.ModelViewS
     #     return super(AdministrativeInvestigationsViewSet, self).dispatch(*args, **kwargs)
 
     def destroy(self, request, pk=None):
-        AdministrativeInvestigations = AdministrativeInvestigation.objects.filter(id=pk)
-        AdministrativeInvestigations.update(is_deleted=True)
-        AdministrativeInvestigations.update(modified_by=request.user)
-        AdministrativeInvestigations.update(modified_at=timezone.now())
+        investigation = AdministrativeInvestigation.objects.get(id=pk)
+        # Send delete notification before soft-delete.
+        notify(investigation, 'deleted', action_by=request.user)
+        AdministrativeInvestigation.objects.filter(id=pk).update(
+            is_deleted=True, modified_by=request.user, modified_at=timezone.now())
         return Response(data={"detail": "Record is deleted"}, status=status.HTTP_200_OK)
 
     def perform_update(self, serializer):
         serializer.save(modified_by=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        investigation = serializer.instance
+        # Send 'created' notification after assignee/shared_with are set.
+        notify(investigation, 'created', action_by=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def get_queryset(self):
         current_user = self.request.user
@@ -1527,10 +1580,10 @@ class NotationViewSet(CSVRendererMixin, viewsets.ModelViewSet):
     perm_slug = "cases.Notation"
 
     def destroy(self, request, pk=None):
-        Notations = Notation.objects.filter(id=pk)
-        Notations.update(is_deleted=True)
-        Notations.update(modified_by=request.user)
-        Notations.update(modified_at=timezone.now())
+        notation = Notation.objects.get(id=pk)
+        # Send delete notification before soft-delete.
+        notify(notation, 'deleted', action_by=request.user)
+        Notation.objects.filter(id=pk).update(is_deleted=True, modified_by=request.user, modified_at=timezone.now())
         return Response(data={"detail": "Record is deleted"}, status=status.HTTP_200_OK)
 
     def perform_update(self, serializer):
@@ -1545,22 +1598,8 @@ class NotationViewSet(CSVRendererMixin, viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
         notation = serializer.instance
-
-        notification_users: list = []
-        managers_notifications = User.objects.filter(is_manager=True, )
-        managers_users = [manager for manager in managers_notifications]
-        shared_with_users = [shared_with for shared_with in notation.shared_with.all()]
-        notification_users.extend(managers_users)
-        notification_users.extend(shared_with_users)
-        notification_users_set = set(notification_users)
-        if request.user in notification_users_set:
-            notification_users_set.remove(request.user)
-        for notification_user in notification_users_set:
-            Notification.objects.create_notification(action='delete',
-                                                     content_type=ContentType.objects.get_for_model(notation),
-                                                     object_id=notation.id, object_name=notation.subject,
-                                                     action_by=request.user, user=notification_user,
-                                                     role='manager')
+        # Send 'created' notification after assignee/shared_with are set.
+        notify(notation, 'created', action_by=request.user)
         return Response(serializer.data)
 
     def get_queryset(self):

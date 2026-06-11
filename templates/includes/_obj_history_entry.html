@@ -43,38 +43,42 @@ Single audit entry in the timeline. Required ctx: log, action_class, action_icon
     </button>
 
     <ul class="obj-hist__diff collapse" id="log_{{ log.id }}">
-      {% for field, value in log.changes_dict.items %}
-        {% if field not in 'id,start_time,event,is_deleted,created_at' %}
-          <li class="obj-hist__diff-item">
-            <div class="obj-hist__diff-key">
-              <i class="bi bi-dot"></i>
-              {% with field_translations|dict_get:field as translated_name %}
-                {{ translated_name|default:field }}
-              {% endwith %}
-            </div>
-            <div class="obj-hist__diff-vals">
-              {% if log.action != 0 %}
-                {% if value.type == 'm2m' %}
-                  <span class="obj-hist__val obj-hist__val--to">{{ value.objects|join:" · " }}</span>
+      {% for change in log|history_changes %}
+        <li class="obj-hist__diff-item">
+          <div class="obj-hist__diff-key">
+            <i class="bi bi-dot"></i>
+            {{ change.name }}
+            {% if change.is_m2m and change.operation %}
+              <span class="obj-hist__op obj-hist__op--{{ change.operation }}">
+                {% if change.operation == 'add' %}<i class="bi bi-plus-lg"></i> {% trans 'added' %}
+                {% elif change.operation == 'delete' %}<i class="bi bi-dash-lg"></i> {% trans 'removed' %}
+                {% else %}{{ change.operation }}{% endif %}
+              </span>
+            {% endif %}
+          </div>
+          <div class="obj-hist__diff-vals">
+            {% if change.is_m2m %}
+              {% for val in change.values %}
+                <span class="obj-hist__val obj-hist__val--to" title="{{ val }}">{{ val }}</span>
+                {% if not forloop.last %}<span class="obj-hist__sep">·</span>{% endif %}
+              {% empty %}
+                <span class="obj-hist__val obj-hist__val--empty">{% trans 'empty' %}</span>
+              {% endfor %}
+            {% else %}
+              {% for val in change.values %}
+                {% if val and val != 'None' %}
+                  <span class="obj-hist__val {% if forloop.first and change.values|length > 1 %}obj-hist__val--from{% else %}obj-hist__val--to{% endif %}"
+                        title="{{ val }}">{{ val }}</span>
                 {% else %}
-                  {% for val in value %}
-                    {% if val and val != 'None' %}
-                      <span class="obj-hist__val {% if forloop.first %}obj-hist__val--from{% else %}obj-hist__val--to{% endif %}"
-                            title="{{ val }}">{{ val }}</span>
-                    {% else %}
-                      <span class="obj-hist__val obj-hist__val--empty">{% trans 'empty' %}</span>
-                    {% endif %}
-                    {% if not forloop.last %}
-                      <i class="bi bi-arrow-right obj-hist__arrow"></i>
-                    {% endif %}
-                  {% endfor %}
+                  <span class="obj-hist__val obj-hist__val--empty">{% trans 'empty' %}</span>
                 {% endif %}
-              {% else %}
-                <span class="obj-hist__val obj-hist__val--to">{{ value|last }}</span>
-              {% endif %}
-            </div>
-          </li>
-        {% endif %}
+                {% if not forloop.last %}
+                  <i class="bi bi-arrow-right obj-hist__arrow"></i>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          </div>
+        </li>
       {% endfor %}
     </ul>
   </div>

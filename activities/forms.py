@@ -11,7 +11,7 @@ class TaskForm(ModelForm):
             'assign_date': DateInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'assignee': SelectMultiple(attrs={'class': 'form-select select2'}),
             'shared_with': SelectMultiple(attrs={'class': 'form-select select2'}),
-            'task_status': Select(attrs={'class': 'form-check', 'disabled': True}),
+            'task_status': Select(attrs={'class': 'form-select select2'}),
         }
         fields = ('title', 'description', 'task_category', 'assignee','task_status','assign_date','due_date')
 
@@ -38,7 +38,7 @@ class HearingForm(ModelForm):
             'assignee': SelectMultiple(attrs={'class': 'form-select select2'}),
             'court': Select(attrs={'class': 'form-select select2'}),
             'priority': Select(attrs={'class': 'form-select select2'}),
-            'hearing_status': Select(attrs={'class': 'form-check', 'disabled': True}),
+            'hearing_status': Select(attrs={'class': 'form-select select2'}),
         }
 
         fields = ('name', 'hearing_date', 'assignee','court','comments_by_lawyer','priority','hearing_status')

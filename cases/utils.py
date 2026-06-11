@@ -1,6 +1,7 @@
 from calendar import HTMLCalendar
 from datetime import date, datetime, time, timedelta
 
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -10,10 +11,61 @@ from .models import LitigationCases
 from urllib.parse import urlencode
 
 
-def get_calendar_events(start, end):
+def _is_full_access(user):
+    """User can see all cases / hearings / tasks across the org."""
+    if not user or not getattr(user, "is_authenticated", False):
+        return False
+    return bool(
+        user.is_superuser
+        or getattr(user, "is_manager", False)
+        or (getattr(user, "is_cases_public_manager", False) and getattr(user, "is_cases_private_manager", False))
+    )
+
+
+def _cases_visible_to(user):
+    """Mirror the access rules used by `cases_list` so the calendar shows the
+    same set of cases the user is allowed to see."""
+    qs = LitigationCases.objects.filter(is_deleted=False)
+    if not user or not getattr(user, "is_authenticated", False):
+        return qs.none()
+    if _is_full_access(user):
+        return qs
+    uid = user.id
+    own = Q(shared_with__id=uid) | Q(created_by_id=uid) | Q(assignee_id=uid)
+    if getattr(user, "is_cases_public_manager", False):
+        return qs.filter(Q(case_category="Public") | own).distinct()
+    if getattr(user, "is_cases_private_manager", False):
+        return qs.filter(Q(case_category="Private") | own).distinct()
+    return qs.filter(own).distinct()
+
+
+def _hearings_visible_to(user, base_qs):
+    if _is_full_access(user):
+        return base_qs
+    if not user or not getattr(user, "is_authenticated", False):
+        return base_qs.none()
+    visible_case_ids = _cases_visible_to(user).values_list("id", flat=True)
+    return base_qs.filter(
+        Q(assignee__id=user.id) | Q(created_by_id=user.id) | Q(case_id__in=visible_case_ids)
+    ).distinct()
+
+
+def _tasks_visible_to(user, base_qs):
+    if _is_full_access(user):
+        return base_qs
+    if not user or not getattr(user, "is_authenticated", False):
+        return base_qs.none()
+    visible_case_ids = _cases_visible_to(user).values_list("id", flat=True)
+    return base_qs.filter(
+        Q(assignee__id=user.id) | Q(created_by_id=user.id) | Q(case_id__in=visible_case_ids)
+    ).distinct()
+
+
+def get_calendar_events(start, end, user=None):
     """Return FullCalendar-compatible event dicts for the given datetime range.
 
     `start` and `end` are timezone-aware datetimes (inclusive start, exclusive end).
+    Events are filtered by `user`'s access (cases / hearings / tasks scoping).
     """
     end_date = end.date() if hasattr(end, "date") else end
     start_date = start.date() if hasattr(start, "date") else start
@@ -21,7 +73,7 @@ def get_calendar_events(start, end):
     events = []
 
     cases_qs = (
-        LitigationCases.objects
+        _cases_visible_to(user)
         .filter(start_time__gte=start, start_time__lt=end)
         .select_related("court", "Stage", "priority", "assignee", "case_status")
     )
@@ -48,13 +100,24 @@ def get_calendar_events(start, end):
         })
 
     hearings_qs = (
-        hearing.objects
-        .filter(hearing_date__gte=start, hearing_date__lt=end, latest=True)
+        _hearings_visible_to(user, hearing.objects.filter(latest=True))
+        .filter(hearing_date__gte=start, hearing_date__lt=end)
         .select_related("court", "hearing_status", "priority")
         .prefetch_related("assignee")
     )
     for h in hearings_qs:
         assignees = ", ".join(str(u) for u in h.assignee.all()[:3])
+        now = timezone.now()
+        h_status_done = bool(
+            h.hearing_status_id and (
+                getattr(h.hearing_status, "is_done", False)
+                or getattr(h.hearing_status, "is_completed", False)
+            )
+        )
+        h_is_overdue = bool(h.hearing_date and h.hearing_date < now and not h_status_done)
+        h_classes = ["qi-evt", "qi-evt--hearing"]
+        if h_is_overdue:
+            h_classes.append("qi-evt--overdue")
         events.append({
             "id": f"hearing-{h.id}",
             "title": h.name or "—",
@@ -71,18 +134,26 @@ def get_calendar_events(start, end):
                 "assignee": assignees,
                 "reference": f"#{h.id}",
                 "description": (h.comments_by_lawyer or "")[:280],
+                "overdue": h_is_overdue,
             },
-            "classNames": ["qi-evt", "qi-evt--hearing"],
+            "classNames": h_classes,
         })
 
     tasks_qs = (
-        task.objects
-        .filter(due_date__gte=start_date, due_date__lt=end_date, is_deleted=False)
+        _tasks_visible_to(user, task.objects.filter(is_deleted=False))
+        .filter(due_date__gte=start_date, due_date__lt=end_date)
         .select_related("task_status")
         .prefetch_related("assignee")
     )
     for t in tasks_qs:
-        is_overdue = bool(t.due_date and t.due_date < today)
+        now = timezone.now()
+        t_status_done = bool(
+            t.task_status_id and (
+                getattr(t.task_status, "is_done", False)
+                or getattr(t.task_status, "is_completed", False)
+            )
+        )
+        is_overdue = bool(t.due_date and t.due_date < now and not t_status_done)
         classes = ["qi-evt", "qi-evt--task"]
         if is_overdue:
             classes.append("qi-evt--overdue")
@@ -91,7 +162,7 @@ def get_calendar_events(start, end):
             "id": f"task-{t.id}",
             "title": t.title,
             "start": t.due_date.isoformat(),
-            "allDay": True,
+            "allDay": False,
             "url": t.get_html_url,
             "extendedProps": {
                 "type": "task",
@@ -111,8 +182,8 @@ def get_calendar_events(start, end):
     return events
 
 
-def get_calendar_kpis(year, month):
-    """Counts for the KPI strip on the calendar home page."""
+def get_calendar_kpis(year, month, user=None):
+    """Counts for the KPI strip on the calendar home page, scoped to `user`."""
     today = timezone.localdate()
     month_start = date(year, month, 1)
     if month == 12:
@@ -120,18 +191,22 @@ def get_calendar_kpis(year, month):
     else:
         next_month_start = date(year, month + 1, 1)
 
+    cases_qs = _cases_visible_to(user)
+    hearings_qs = _hearings_visible_to(user, hearing.objects.filter(latest=True))
+    tasks_qs = _tasks_visible_to(user, task.objects.filter(is_deleted=False))
+
     return {
-        "cases": LitigationCases.objects.filter(
+        "cases": cases_qs.filter(
             start_time__year=year, start_time__month=month
         ).count(),
-        "hearings": hearing.objects.filter(
-            hearing_date__year=year, hearing_date__month=month, latest=True
+        "hearings": hearings_qs.filter(
+            hearing_date__year=year, hearing_date__month=month
         ).count(),
-        "tasks": task.objects.filter(
-            due_date__gte=month_start, due_date__lt=next_month_start, is_deleted=False
+        "tasks": tasks_qs.filter(
+            due_date__gte=month_start, due_date__lt=next_month_start
         ).count(),
-        "overdue": task.objects.filter(
-            due_date__lt=today, is_deleted=False
+        "overdue": tasks_qs.filter(
+            due_date__lt=today
         ).exclude(task_status__status__iexact="done")
          .exclude(task_status__status__iexact="closed")
          .exclude(task_status__status__iexact="resolved").count(),

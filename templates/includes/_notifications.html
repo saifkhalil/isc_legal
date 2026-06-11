@@ -54,12 +54,18 @@ All IDs and data-attributes preserved for existing JS handlers:
         aria-labelledby="notificationDropdown">
       {% for notification in request.notifications %}
         <li class="notif-item {% if not notification.is_read %}is-unread{% endif %}">
-          <a class="notification-item" href="" data-id="{{ notification.id }}">
+          <a class="notification-item" href="{% url 'open_notification' notification.id %}" data-id="{{ notification.id }}">
             {# Action icon chip — colored by action type #}
             <span class="notif-icon notif-icon-{{ notification.action }}" aria-hidden="true">
               {% if notification.action == 'created' %}<i class="bi bi-plus-lg"></i>
               {% elif notification.action == 'updated' %}<i class="bi bi-pencil"></i>
-              {% else %}<i class="bi bi-trash"></i>{% endif %}
+              {% elif notification.action == 'deleted' %}<i class="bi bi-trash"></i>
+              {% elif notification.action == 'mention' %}<i class="bi bi-at"></i>
+              {% elif notification.action == 'shared' %}<i class="bi bi-person-plus"></i>
+              {% elif notification.action == 'assign' %}<i class="bi bi-person-plus"></i>
+              {% elif notification.action == 'reminder' %}<i class="bi bi-bell"></i>
+              {% elif notification.action == 'late' %}<i class="bi bi-clock-history"></i>
+              {% else %}<i class="bi bi-info-circle"></i>{% endif %}
             </span>
 
             <div class="notif-body">
@@ -67,7 +73,13 @@ All IDs and data-attributes preserved for existing JS handlers:
                 <span class="notif-action-label">
                   {% if notification.action == 'created' %}{% trans 'Created' %}
                   {% elif notification.action == 'updated' %}{% trans 'Updated' %}
-                  {% else %}{% trans 'Deleted' %}{% endif %}
+                  {% elif notification.action == 'deleted' %}{% trans 'Deleted' %}
+                  {% elif notification.action == 'mention' %}{% trans 'Mentioned you in' %}
+                  {% elif notification.action == 'shared' %}{% trans 'Shared with you' %}
+                  {% elif notification.action == 'assign' %}{% trans 'Assigned' %}
+                  {% elif notification.action == 'reminder' %}{% trans 'Reminder' %}
+                  {% elif notification.action == 'late' %}{% trans 'Late' %}
+                  {% else %}{{ notification.action }}{% endif %}
                 </span>
                 <span class="notif-subject">{{ notification.content_type.name }}</span>
                 <span class="notif-object">{{ notification.object_name }}</span>

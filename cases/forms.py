@@ -42,13 +42,11 @@ class CaseForm(ModelForm):
             'description': Textarea(attrs={'rows': '3'}, ),
             'end_time': DateInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'assignee':Select(attrs={'class': 'form-select select2'}),
-            'shared_with':SelectMultiple(attrs={'class': 'form-select select2'}),
             'court':Select(attrs={'class': 'form-select select2'}),
             'case_category':RadioSelect(attrs={'class': 'form-check'}),
             'characteristic':RadioSelect(attrs={'class': 'form-check'}),
-            'case_status': Select(attrs={'class': 'form-check','disabled': True}),
         }
-        fields = ('case_type','Stage','court','name','description','case_category','characteristic', 'case_status','judge','detective', 'internal_ref_number','priority','start_time','end_time','assignee','shared_with','client_position','opponent_position','case_close_status','case_close_comment')
+        fields = ('case_type','Stage','court','name','description','case_category','characteristic','judge','detective', 'internal_ref_number','priority','start_time','end_time','assignee','client_position','opponent_position')
 
     def __init__(self, *args, **kwargs):
         mode = kwargs.pop("mode")
@@ -75,12 +73,11 @@ class NotationForm(ModelForm):
             'reference_date': DateInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'notation_date': DateInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'assignee':Select(attrs={'class': 'form-select select2'}),
-            'shared_with':SelectMultiple(attrs={'class': 'form-select select2'}),
             'court':Select(attrs={'class': 'form-select select2'}),
             'case_status': Select(attrs={'class': 'form-check','disabled': True}),
             'priority': Select(attrs={'class': 'form-check'}),
         }
-        fields = ('subject','description','start_time','end_time','reference_date','notation_date','requester', 'court','judge','detective','priority','assignee','shared_with',)
+        fields = ('subject','description','start_time','end_time','reference_date','notation_date','requester', 'court','judge','detective','priority','assignee',)
 
     def __init__(self, *args, **kwargs):
         mode = kwargs.pop("mode")
@@ -106,12 +103,11 @@ class AdministrativeInvestigationForm(ModelForm):
             'start_time': DateInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'end_time': DateInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'assignee':Select(attrs={'class': 'form-select select2'}),
-            'shared_with':SelectMultiple(attrs={'class': 'form-select select2'}),
             'priority': Select(attrs={'class': 'form-check'}),
             'members':SelectMultiple(attrs={'class': 'form-select select2'}),
             'chairman': Select(attrs={'class': 'form-select select2'}),
         }
-        fields = ('subject','admin_order_number','chairman','members','priority','start_time','end_time','assignee','shared_with',)
+        fields = ('subject','admin_order_number','chairman','members','priority','start_time','end_time','assignee',)
 
     def __init__(self, *args, **kwargs):
         mode = kwargs.pop("mode")

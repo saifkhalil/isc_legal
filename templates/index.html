@@ -2,7 +2,7 @@
 {% load i18n static %}
 {% get_current_language as CURRENT_LANGUAGE %}
 {% block content %}
-<link href="{% static 'css/cal.css' %}" rel="stylesheet">
+<link href="{% static 'css/cal.css' %}?v=0.1.1" rel="stylesheet">
 
 <div class="qi-cal-page container-fluid px-3 px-md-4 py-3">
 
@@ -81,10 +81,39 @@
       <div class="qi-rail-card qi-rail-card--legend">
         <h2 class="qi-rail-title">{% trans 'Legend' %}</h2>
         <ul class="qi-legend">
-          <li><span class="qi-legend__swatch qi-legend__swatch--case"></span>{% trans 'Cases' %}</li>
-          <li><span class="qi-legend__swatch qi-legend__swatch--hearing"></span>{% trans 'Hearings' %}</li>
-          <li><span class="qi-legend__swatch qi-legend__swatch--task"></span>{% trans 'Tasks' %}</li>
+          <li>
+            <span class="qi-legend__icon qi-legend__icon--case" aria-hidden="true">
+              <i class="bi bi-briefcase"></i>
+            </span>
+            {% trans 'Cases' %}
+          </li>
+          <li>
+            <span class="qi-legend__icon qi-legend__icon--hearing" aria-hidden="true">
+              <i class="fa fa-gavel"></i>
+            </span>
+            {% trans 'Hearings' %}
+          </li>
+          <li>
+            <span class="qi-legend__icon qi-legend__icon--task" aria-hidden="true">
+              <i class="bi bi-list-task"></i>
+            </span>
+            {% trans 'Tasks' %}
+          </li>
         </ul>
+
+        {% if statuses %}
+        <h3 class="qi-rail-subtitle">{% trans 'Status' %}</h3>
+        <ul class="qi-legend qi-legend--status">
+          {% for s in statuses %}
+          <li>
+            <span class="qi-legend__dot text-bg-{{ s.color|default:'secondary' }}" aria-hidden="true">
+              <i class="{{ s.icon|default:'bi bi-circle-fill' }}"></i>
+            </span>
+            {{ s.status }}
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
       </div>
     </aside>
 
@@ -297,6 +326,30 @@
         .then(r => r.ok ? r.json() : Promise.reject(r.status))
         .then(success)
         .catch(failure);
+    },
+    eventContent: function(arg) {
+      const p = arg.event.extendedProps || {};
+      const rawIcon = p.icon || '';
+      // Accept "bi-x", "bi bi-x", "fa-x", or "fa fa-x" and normalize to a full class string
+      let iconClass = rawIcon.trim();
+      if (iconClass && !/\s/.test(iconClass)) {
+        if (iconClass.startsWith('bi-')) iconClass = 'bi ' + iconClass;
+        else if (iconClass.startsWith('fa-')) iconClass = 'fa ' + iconClass;
+      }
+      const wrap = document.createElement('span');
+      wrap.className = 'qi-evt__content';
+      const iconHtml = iconClass
+        ? `<i class="qi-evt__icon ${iconClass}" aria-hidden="true"></i>`
+        : '';
+      const timeHtml = arg.timeText
+        ? `<span class="qi-evt__time">${arg.timeText}</span>`
+        : '';
+      const titleEl = document.createElement('span');
+      titleEl.className = 'qi-evt__title';
+      titleEl.textContent = arg.event.title || '';
+      wrap.innerHTML = iconHtml + timeHtml;
+      wrap.appendChild(titleEl);
+      return { domNodes: [wrap] };
     },
     eventDidMount: function(info) {
       const t = info.event.extendedProps.type;

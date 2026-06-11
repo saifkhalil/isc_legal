@@ -1,5 +1,11 @@
-version: "3.9"
-   
+x-app-env: &app-env
+  env_file: .env
+  environment:
+    DATABASE_URL: "postgres://${PG_USER}:${PG_PASSWORD}@db:5432/${PG_DATABASE}"
+    REDIS_URL: "redis://:${REDIS_PASSOWRD}@redis:6379/0"
+    CELERY_BROKER_URL: "redis://:${REDIS_PASSOWRD}@redis:6379/0"
+    CELERY_RESULT_BACKEND: "redis://:${REDIS_PASSOWRD}@redis:6379/0"
+
 services:
   web:
     build:
@@ -22,6 +28,8 @@ services:
     environment:
       DATABASE_URL: "postgres://${PG_USER}:${PG_PASSWORD}@db:5432/${PG_DATABASE}"
       REDIS_URL: "redis://:${REDIS_PASSOWRD}@redis:6379/0"
+      CELERY_BROKER_URL: "redis://:${REDIS_PASSOWRD}@redis:6379/0"
+      CELERY_RESULT_BACKEND: "redis://:${REDIS_PASSOWRD}@redis:6379/0"
       RCLONE_CONFIG_S3_TYPE: s3
       RCLONE_CONFIG_S3_PROVIDER: AWS
       RCLONE_CONFIG_S3_REGION: ${AWS_REGION}
@@ -35,7 +43,49 @@ services:
       - apparmor:unconfined
     volumes:
       - static_volume:/opt/legal/static
+      - ./media:/app/media
       - ./deploy/rclone.conf:/root/.config/rclone/rclone.conf:ro
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: celery -A core worker -l info --concurrency=2
+    restart: unless-stopped
+    <<: *app-env
+    volumes:
+      - ./media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      web:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A core inspect ping -d celery@$$HOSTNAME || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: celery -A core beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    restart: unless-stopped
+    <<: *app-env
+    volumes:
+      - ./media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      worker:
+        condition: service_started
+
   db:
     image: postgres:16
     restart: unless-stopped
@@ -74,6 +124,26 @@ services:
       # mount the same static volume in a path nginx can use
       - static_volume:/opt/legal/static
 
+  onlyoffice:
+    image: onlyoffice/documentserver:latest
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      JWT_ENABLED: ${ONLYOFFICE_JWT_ENABLED:-true}
+      JWT_SECRET: ${ONLYOFFICE_JWT_SECRET}
+      JWT_HEADER: ${ONLYOFFICE_JWT_HEADER:-Authorization}
+      WOPI_ENABLED: "false"
+    volumes:
+      - onlyoffice_data:/var/www/onlyoffice/Data
+      - onlyoffice_log:/var/log/onlyoffice
+      - onlyoffice_cache:/var/lib/onlyoffice
+      - onlyoffice_fonts:/usr/share/fonts/truetype/custom
+
 volumes:
   isms_db_data:
   static_volume:
+  onlyoffice_data:
+  onlyoffice_log:
+  onlyoffice_cache:
+  onlyoffice_fonts:

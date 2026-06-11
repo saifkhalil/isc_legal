@@ -39,5 +39,13 @@
         <i class="bi bi-list"></i>
       </button>
     </div>
+
+    {% if list_export_url %}
+    <a href="{{ list_export_url }}{% if filter_query %}?{{ filter_query }}{% endif %}"
+       class="ls-btn-ghost" title="{% trans 'Export CSV' %}">
+      <i class="bi bi-download" aria-hidden="true"></i>
+      <span>{% trans 'Export CSV' %}</span>
+    </a>
+    {% endif %}
   </div>
 </div>

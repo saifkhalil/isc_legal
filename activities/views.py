@@ -13,7 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
-from django.views.decorators.http import require_POST, require_GET
+from django.views.decorators.http import require_POST, require_GET, require_http_methods
 from django_celery_beat.models import PeriodicTask, ClockedSchedule
 from django_filters.rest_framework import DjangoFilterBackend
 from pyasn1_modules.rfc2985 import contentType
@@ -29,6 +29,8 @@ from accounts.models import User
 from cases.models import LitigationCases, Folder
 from core.classes import StandardResultsSetPagination, GetUniqueDictionaries, dict_item
 from core.models import court, Status, priorities, Notification
+from core.notifications import notify, extract_mentioned_users, notify_mention, apply_default_status
+from core.utils import post_create_redirect
 from .forms import TaskForm, HearingForm
 from .models import hearing as hearing_model
 from .models import task, hearing
@@ -166,27 +168,16 @@ class taskViewSet(viewsets.ModelViewSet):
             tasks.save()
             if req_assignee:
                 notification_users_set = set(req_assignee)
-                # if request.user.username in notification_users_set:
-                #     notification_users_set.remove(request.user.username)
-                # shared_with_users: list = []
-                # for sh in notification_users_set:
-                #     shu = User.objects.get(username=sh)
-                #     tasks.assignee.add(shu.id)
-                #     shared_with_users.append(shu)
-                #     Notification.objects.create_notification(action='assign',
-                #                                              content_type=ContentType.objects.get_for_model(tasks),
-                #                                              object_id=tasks.id, object_name=tasks.title, action_by=request.user,
-                #                                              user=shu,
-                #                                              role='user')
+                if request.user.username in notification_users_set:
+                    notification_users_set.remove(request.user.username)
+                for sh in notification_users_set:
+                    shu = User.objects.get(username=sh)
+                    tasks.assignee.add(shu.id)
                 tasks.assignee.add(request.user)
-
-            # if request.user != req_assignee_user:
-            #     Notification.objects.create_notification(action='assign',
-            #                                              content_type=ContentType.objects.get_for_model(tasks),
-            #                                              object_id=tasks.id, action_by=request.user, user=req_assignee_user,
-            #                                              role='user')
             serializer = self.get_serializer(tasks)
             case.tasks.add(tasks)
+            # Send 'created' notification after assignees are set.
+            notify(tasks, 'created', action_by=request.user)
             return rest_response(serializer.data, status=status.HTTP_201_CREATED)
         if not req_folder_id in ('', None):
             folder = get_object_or_404(Folder, pk=req_folder_id)
@@ -204,20 +195,11 @@ class taskViewSet(viewsets.ModelViewSet):
                     shu = User.objects.get(username=sh)
                     tasks.assignee.add(shu.id)
                     shared_with_users.append(shu)
-                    Notification.objects.create_notification(action='assign',
-                                                             content_type=ContentType.objects.get_for_model(tasks),
-                                                             object_id=tasks.id, object_name=tasks.title,
-                                                             action_by=request.user,
-                                                             user=shu,
-                                                             role='user')
                 tasks.assignee.add(request.user)
-            # if request.user != req_assignee_user:
-            #     Notification.objects.create_notification(action='assign',
-            #                                              content_type=ContentType.objects.get_for_model(tasks),
-            #                                              object_id=tasks.id, action_by=request.user, user=req_assignee_user,
-            #                                              role='user')
             serializer = self.get_serializer(tasks)
             folder.tasks.add(tasks)
+            # Send 'created' notification after assignees are set.
+            notify(tasks, 'created', action_by=request.user)
             return rest_response(serializer.data, status=status.HTTP_201_CREATED)
         else:
             tasks = task(id=None, title=req_title, description=req_description, task_status=t_status,
@@ -234,53 +216,29 @@ class taskViewSet(viewsets.ModelViewSet):
                     shu = User.objects.get(username=sh)
                     tasks.assignee.add(shu.id)
                     shared_with_users.append(shu)
-                    Notification.objects.create_notification(action='assign',
-                                                             content_type=ContentType.objects.get_for_model(tasks),
-                                                             object_id=tasks.id, object_name=tasks.title,
-                                                             action_by=request.user,
-                                                             user=shu,
-                                                             role='user')
                 tasks.assignee.add(request.user)
-            # if request.user != req_assignee_user:
-            #     Notification.objects.create_notification(action='assign',
-            #                                              content_type=ContentType.objects.get_for_model(tasks),
-            #                                              object_id=tasks.id, action_by=request.user, user=req_assignee_user,
-            #                                              role='user')
             serializer = self.get_serializer(tasks)
+            # Send 'created' notification after assignees are set.
+            notify(tasks, 'created', action_by=request.user)
             return rest_response(serializer.data, status=status.HTTP_201_CREATED)
 
     def destroy(self, request, pk=None):
         current_task = task.objects.filter(id=pk)
         case_msg, folder_msg = '', ''
         tasks = task.objects.get(id=pk)
-        notification_users: list = []
-        managers_notifications = User.objects.filter(
-            is_manager=True, email_notification=True)
-        managers_users = [manager for manager in managers_notifications]
-        shared_with_users = [shared_with for shared_with in tasks.assignee.all()]
-        notification_users.extend(managers_users)
-        notification_users.extend(shared_with_users)
-        notification_users_set = set(notification_users)
-        if request.user.username in notification_users_set:
-            notification_users_set.remove(request.user.username)
-        for notification_user in notification_users_set:
-            Notification.objects.create_notification(action='delete',
-                                                     content_type=ContentType.objects.get_for_model(tasks),
-                                                     object_id=tasks.id, object_name=tasks.title,
-                                                     action_by=request.user, user=notification_user,
-                                                     role='manager')
+        # Send delete notification before soft-delete (QuerySet.update
+        # does not trigger Django signals).
+        notify(tasks, 'deleted', action_by=request.user)
         if tasks.case_id:
             case = get_object_or_404(LitigationCases, pk=tasks.case_id)
             case.tasks.remove(tasks)
             case_msg = f' and deleted from Case #{tasks.case_id}'
-            tasks.case_id = None
-            tasks.save()
+            task.objects.filter(pk=tasks.pk).update(case_id=None)
         if tasks.folder_id:
             folder = get_object_or_404(Folder, pk=tasks.folder_id)
             folder.tasks.remove(tasks)
             folder_msg = f' and deleted from Folder #{tasks.folder_id}'
-            tasks.folder_id = None
-            tasks.save()
+            task.objects.filter(pk=tasks.pk).update(folder_id=None)
         current_task.update(
             is_deleted=True, modified_by=request.user, modified_at=timezone.now())
         tasks_cache_key = "tasks_queryset"
@@ -507,12 +465,6 @@ class hearingViewSet(viewsets.ModelViewSet):
                     shu = User.objects.get(username=sh)
                     hearings.assignee.add(shu.id)
                     shared_with_users.append(shu)
-                    Notification.objects.create_notification(action='assign',
-                                                             content_type=ContentType.objects.get_for_model(hearings),
-                                                             object_id=hearings.id, object_name=hearings.name,
-                                                             action_by=request.user,
-                                                             user=shu,
-                                                             role='user')
                     if req_remind_date:
                         execution_time = req_remind_date
                         schedule, created = ClockedSchedule.objects.get_or_create(clocked_time=execution_time)
@@ -526,6 +478,8 @@ class hearingViewSet(viewsets.ModelViewSet):
             serializer = self.get_serializer(hearings)
             case.hearing.all().update(latest=False)
             case.hearing.add(hearings)
+            # Send 'created' notification after assignees are set.
+            notify(hearings, 'created', action_by=request.user)
             cache_key = "hearings_queryset"
             cache.delete(cache_key)
             return rest_response(serializer.data, status=status.HTTP_201_CREATED)
@@ -546,12 +500,6 @@ class hearingViewSet(viewsets.ModelViewSet):
                     shu = User.objects.get(username=sh)
                     hearings.assignee.add(shu.id)
                     shared_with_users.append(shu)
-                    Notification.objects.create_notification(action='assign',
-                                                             content_type=ContentType.objects.get_for_model(hearings),
-                                                             object_id=hearings.id, object_name=hearings.name,
-                                                             action_by=request.user,
-                                                             user=shu,
-                                                             role='user')
                     if req_remind_date:
                         execution_time = req_remind_date
                         schedule, created = ClockedSchedule.objects.get_or_create(clocked_time=execution_time)
@@ -564,6 +512,8 @@ class hearingViewSet(viewsets.ModelViewSet):
                 hearings.assignee.add(request.user)
             serializer = self.get_serializer(hearings)
             folder.hearing.add(hearings)
+            # Send 'created' notification after assignees are set.
+            notify(hearings, 'created', action_by=request.user)
             cache_key = "hearings_queryset"
             cache.delete(cache_key)
             return rest_response(serializer.data, status=status.HTTP_201_CREATED)
@@ -582,12 +532,6 @@ class hearingViewSet(viewsets.ModelViewSet):
                     shu = User.objects.get(username=sh)
                     hearings.assignee.add(shu.id)
                     shared_with_users.append(shu)
-                    Notification.objects.create_notification(action='assign',
-                                                             content_type=ContentType.objects.get_for_model(hearings),
-                                                             object_id=hearings.id, object_name=hearings.name,
-                                                             action_by=request.user,
-                                                             user=shu,
-                                                             role='user')
                     if req_remind_date:
                         execution_time = req_remind_date
                         schedule, created = ClockedSchedule.objects.get_or_create(clocked_time=execution_time)
@@ -601,6 +545,8 @@ class hearingViewSet(viewsets.ModelViewSet):
             serializer = self.get_serializer(hearings)
             cache_key = "hearings_queryset"
             cache.delete(cache_key)
+            # Send 'created' notification after assignees are set.
+            notify(hearings, 'created', action_by=request.user)
             return rest_response(serializer.data, status=status.HTTP_201_CREATED)
 
     def destroy(self, request, pk=None):
@@ -610,34 +556,18 @@ class hearingViewSet(viewsets.ModelViewSet):
         hearings.update(modified_at=timezone.now())
         case_msg, folder_msg = '', ''
         hear = hearing.objects.get(id=pk)
-        notification_users: list = []
-        managers_notifications = User.objects.filter(
-            is_manager=True, email_notification=True)
-        managers_users = [manager for manager in managers_notifications]
-        shared_with_users = [shared_with for shared_with in hear.assignee.all()]
-        notification_users.extend(managers_users)
-        notification_users.extend(shared_with_users)
-        notification_users_set = set(notification_users)
-        if request.user.username in notification_users_set:
-            notification_users_set.remove(request.user.username)
-        for notification_user in notification_users_set:
-            Notification.objects.create_notification(action='delete',
-                                                     content_type=ContentType.objects.get_for_model(hear),
-                                                     object_id=hear.id, object_name=hear.name, action_by=request.user,
-                                                     user=notification_user,
-                                                     role='manager')
+        # Send delete notification (QuerySet.update does not trigger signals).
+        notify(hear, 'deleted', action_by=request.user)
         if hear.case_id:
             case = get_object_or_404(LitigationCases, pk=hear.case_id)
             case.hearing.remove(hear)
             case_msg = f' and deleted from Case #{hear.case_id}'
-            hear.case_id = None
-            hear.save()
+            hearing.objects.filter(pk=hear.pk).update(case_id=None)
         if hear.folder_id:
             folder = get_object_or_404(Folder, pk=hear.folder_id)
             folder.hearing.remove(hear)
             folder_msg = f' and deleted from Folder #{hear.folder_id}'
-            hear.folder_id = None
-            hear.save()
+            hearing.objects.filter(pk=hear.pk).update(folder_id=None)
         cache_key = "hearings_queryset"
         cache.delete(cache_key)
         return rest_response(data={"detail": f"Hearing is deleted {case_msg}{folder_msg}"}, status=status.HTTP_200_OK)
@@ -733,7 +663,8 @@ def tasks_list(request):
         if request.GET.get('clear'):
             for key in ['keywords', 'task_category', 'assignee', 'task_status', 'task_case', 'orderby', 'number_of_records']:
                 request.session.pop(key, None)
-            return redirect(request.path)
+            qs = request.GET.copy(); qs.pop('clear', None)
+            return redirect(request.path + (('?' + qs.urlencode()) if qs else ''))
 
         # Retrieve filter parameters from GET or session.
         if 'keywords' in request.GET:
@@ -896,11 +827,12 @@ def tasks_list(request):
     context = enrich_list_context(request, context, view_key='tasks', page_title=_('Tasks'), queryset=tasks_qs, kpi_kind='tasks')
     return render(request, 'objs_list.html', context)
 
-@require_GET
+@require_http_methods(["GET", "POST"])
 def task_view(request, task_id=None,mode='view'):
     log = {}
     field_translations = {}
     OPERATION_TRANSLATIONS = {}
+    link_case_id = None
     instance = task()
     if task_id:
         instance = get_object_or_404(task, pk=task_id)
@@ -912,6 +844,7 @@ def task_view(request, task_id=None,mode='view'):
                     instance.modified_by = request.user  # ✅ Correctly update modified_by
                     instance.modified_at = timezone.now()  # ✅ Correctly update modified_at
                     instance.save()  # Now save the instance with updated fields
+                    form.save_m2m()  # Persist ManyToMany (assignee, comments, documents)
                     return redirect('tasks_list')
             else:
                 form = TaskForm(instance=instance, mode=mode)  # Read-only form
@@ -934,8 +867,10 @@ def task_view(request, task_id=None,mode='view'):
                 for field in form.fields:
                     form.fields[field].widget.attrs['disabled'] = True  # Disable all fields
     else:
-        mode = 'create'  # If no `case_id`, it's a new case
+        mode = 'create'  # If no `task_id`, it's a new task
         instance = task()
+        # Optional link to a parent case (when added from the case detail page).
+        link_case_id = request.GET.get('case_id') or request.POST.get('case_id')
         # 👇 only pre-fill on GET (not POST)
         date_str = request.GET.get('date')
         if date_str and request.method == 'GET':
@@ -953,8 +888,22 @@ def task_view(request, task_id=None,mode='view'):
             instance = form.save(commit=False)
             instance.created_by = request.user
             instance.created_at = timezone.now()
+            apply_default_status(instance)  # default status -> New
+            if link_case_id:
+                instance.case_id = link_case_id  # denormalized FK-style link
             instance.save()
-            return redirect('tasks_list')
+            form.save_m2m()  # Persist ManyToMany (assignee, comments, documents)
+            if link_case_id:
+                try:
+                    case = LitigationCases.objects.get(pk=link_case_id)
+                    case.tasks.add(instance)  # M2M link to the case
+                except LitigationCases.DoesNotExist:
+                    link_case_id = None
+            # Send 'created' notification after assignees are set.
+            notify(instance, 'created', action_by=request.user)
+            if link_case_id:
+                return redirect('case_view', case_id=link_case_id)
+            return post_create_redirect(request, 'task_view', 'tasks_list', task_id=instance.pk)
     context = {
         'form': form,
         'obj': instance,
@@ -969,14 +918,21 @@ def task_view(request, task_id=None,mode='view'):
         'module_key': 'tasks',
         'module_label': _('Task'),
         'module_label_plural': _('Tasks'),
+        'link_case_id': link_case_id,
+        'obj_status': getattr(instance, 'task_status', None),
     }
     return render(request, 'obj.html', context=context)
 
 @require_POST
 def new_task_comment(request, task_id=None):
     instance = get_object_or_404(task, pk=task_id)
-    instance.comments.create(comment=request.POST.get('content'),created_by=request.user,created_at=timezone.now())
-    return redirect('hearing_view',hearing_id=task_id)
+    content = (request.POST.get('content') or '').strip()
+    instance.comments.create(comment=content, created_by=request.user, created_at=timezone.now())
+    mentioned = extract_mentioned_users(content)
+    if mentioned:
+        comment_obj = instance.comments.order_by('-id').first()
+        notify_mention(instance, mentioned, action_by=request.user, target=comment_obj)
+    return redirect('task_view', task_id=task_id)
 
 
 @require_POST
@@ -1008,7 +964,8 @@ def hearings_list(request):
         if request.GET.get('clear'):
             for key in ['keywords', 'court', 'assignee', 'hearing_status', 'hearing_case', 'number_of_records']:
                 request.session.pop(key, None)
-            return redirect(request.path)
+            qs = request.GET.copy(); qs.pop('clear', None)
+            return redirect(request.path + (('?' + qs.urlencode()) if qs else ''))
 
         # Retrieve filter parameters from GET or session.
         if 'keywords' in request.GET:
@@ -1119,11 +1076,11 @@ def hearings_list(request):
     filter_query = urlencode(filter_params)
     objs_count = hearings_qs.count()
     fields_to_show = [
-        'id', 'name', 'hearing_status', 'assignee', 'created_at', 'court','cases'
+        'id', 'name', 'hearing_status', 'hearing_date', 'assignee', 'created_at', 'court','cases'
     ]
 
     headers = [
-        _("Number"), _("Name"), _("Status"), _('Assignee'), _("Created At"), _("Court"), _('Related Case'), _("Actions")
+        _("Number"), _("Name"), _("Status"), _("Hearing Date"), _('Assignee'), _("Created At"), _("Court"), _('Related Case'), _("Actions")
     ]
     filter_fields = [
         {
@@ -1163,6 +1120,7 @@ def hearing_view(request, hearing_id=None,mode='view'):
     log = {}
     field_translations = {}
     OPERATION_TRANSLATIONS = {}
+    link_case_id = None
     instance = hearing()
     if hearing_id:
         instance = get_object_or_404(hearing, pk=hearing_id)
@@ -1174,6 +1132,7 @@ def hearing_view(request, hearing_id=None,mode='view'):
                     instance.modified_by = request.user  # ✅ Correctly update modified_by
                     instance.modified_at = timezone.now()  # ✅ Correctly update modified_at
                     instance.save()  # Now save the instance with updated fields
+                    form.save_m2m()  # Persist ManyToMany (assignee, comments, documents)
                     return redirect('hearings_list')
             else:
                 form = HearingForm(instance=instance, mode=mode)  # Read-only form
@@ -1196,8 +1155,10 @@ def hearing_view(request, hearing_id=None,mode='view'):
                 for field in form.fields:
                     form.fields[field].widget.attrs['disabled'] = True  # Disable all fields
     else:
-        mode = 'create'  # If no `case_id`, it's a new case
+        mode = 'create'  # If no `hearing_id`, it's a new hearing
         instance = hearing()
+        # Optional link to a parent case (when added from the case detail page).
+        link_case_id = request.GET.get('case_id') or request.POST.get('case_id')
         # 👇 only pre-fill on GET (not POST)
         date_str = request.GET.get('date')
         if date_str and request.method == 'GET':
@@ -1215,8 +1176,24 @@ def hearing_view(request, hearing_id=None,mode='view'):
             instance = form.save(commit=False)
             instance.created_by = request.user
             instance.created_at = timezone.now()
+            apply_default_status(instance)  # default status -> New
+            if link_case_id:
+                instance.case_id = link_case_id  # denormalized FK-style link
+                instance.latest = True
             instance.save()
-            return redirect('hearings_list')
+            form.save_m2m()  # Persist ManyToMany (assignee, comments, documents)
+            if link_case_id:
+                try:
+                    case = LitigationCases.objects.get(pk=link_case_id)
+                    case.hearing.exclude(pk=instance.pk).update(latest=False)
+                    case.hearing.add(instance)  # M2M link to the case
+                except LitigationCases.DoesNotExist:
+                    link_case_id = None
+            # Send 'created' notification after assignees are set.
+            notify(instance, 'created', action_by=request.user)
+            if link_case_id:
+                return redirect('case_view', case_id=link_case_id)
+            return post_create_redirect(request, 'hearing_view', 'hearings_list', hearing_id=instance.pk)
     context = {
         'form': form,
         'obj': instance,
@@ -1230,6 +1207,8 @@ def hearing_view(request, hearing_id=None,mode='view'):
         'module_key': 'hearings',
         'module_label': _('Hearing'),
         'module_label_plural': _('Hearings'),
+        'link_case_id': link_case_id,
+        'obj_status': getattr(instance, 'hearing_status', None),
     }
     return render(request, 'obj.html', context)
 
@@ -1249,8 +1228,13 @@ def delete_hearing(request, pk=None):
 @require_POST
 def new_hearing_comment(request, hearing_id=None):
     instance = get_object_or_404(hearing, pk=hearing_id)
-    instance.comments.create(comment=request.POST.get('content'),created_by=request.user,created_at=timezone.now())
-    return redirect('hearing_view',hearing_id=hearing_id)
+    content = (request.POST.get('content') or '').strip()
+    instance.comments.create(comment=content, created_by=request.user, created_at=timezone.now())
+    mentioned = extract_mentioned_users(content)
+    if mentioned:
+        comment_obj = instance.comments.order_by('-id').first()
+        notify_mention(instance, mentioned, action_by=request.user, target=comment_obj)
+    return redirect('hearing_view', hearing_id=hearing_id)
 
 
 from django.http import HttpResponseRedirect

@@ -15,7 +15,7 @@
 
     <div class="so-feed">
       {% for comment in comments %}
-        <article class="so-item">
+        <article class="so-item" id="comment-{{ comment.id }}">
           <div class="so-item__avatar" aria-hidden="true">
             {% if comment.created_by.photo %}
               <img src="{{ comment.created_by.photo.url }}" alt="" loading="lazy">
@@ -24,9 +24,9 @@
             {% endif %}
           </div>
           <div class="so-item__body">
-            <p class="so-item__text">{{ comment.comment }}</p>
+            <p class="so-item__text">{{ comment.comment|highlight_mentions }}</p>
             <div class="so-item__meta">
-              {% include 'includes/_user_with_photo.html' with value=comment.created_by %}
+              {% include 'includes/_user_with_photo.html' with value=comment.created_by hide_photo=True %}
             </div>
             <div class="so-item__actions">
               <button type="button" class="so-link"
@@ -49,9 +49,9 @@
                       {% endif %}
                     </div>
                     <div class="so-item__body">
-                      <p class="so-item__text">{{ reply.reply }}</p>
+                      <p class="so-item__text">{{ reply.reply|highlight_mentions }}</p>
                       <div class="so-item__meta">
-                        {% include 'includes/_user_with_photo.html' with value=reply.created_by %}
+                        {% include 'includes/_user_with_photo.html' with value=reply.created_by hide_photo=True %}
                       </div>
                     </div>
                     <time class="so-item__time"

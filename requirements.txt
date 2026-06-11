@@ -111,6 +111,7 @@ markupsafe==3.0.3
 marshmallow==4.2.2
 marshmallow-jsonapi==0.24.0
 mcp==1.26.0
+msal==1.37.0
 msgpack==1.1.2
 numpy==1.26.4
 oauthlib==3.3.1

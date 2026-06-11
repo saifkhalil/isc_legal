@@ -2,6 +2,7 @@
 {% load i18n %}
 {% block content %}
 {% load static %}
+{% load file_filters %}
 
 <div class="card shadow-sm mx-0 mx-md-3 mx-lg-4 my-3" {% if user.enable_transition %}  data-aos="zoom-in" {% endif %}>
   <div class="card-body">
@@ -92,7 +93,7 @@
     </thead>
     <tbody>
       {% for task in tasks %}
-        <tr class="bg-white"  {% if user.enable_transition %} data-aos="zoom-in" data-aos-delay="{{ forloop.counter }}00" {% endif %}>
+        <tr class="bg-white{% if task|warn_overdue:task.due_date %} ls-row--overdue{% endif %}"  {% if user.enable_transition %} data-aos="zoom-in" data-aos-delay="{{ forloop.counter }}00" {% endif %}>
           <td class="pt-2 pb-2">{{ task.id }}</td>
           <td class="pt-2 pb-2" data-toggle="tooltip" data-placement="top" title="{{ task.description|default:''}}"><a href="{% url 'task_view' task.id %}">{{ task.description|truncatechars:40 }}</a> </td>
           <td class="pt-2 pb-2"><button class="cursor-default btn btn-sm btn-{% if task.task_status.id == 1 %}light{% elif task.task_status.id == 2 %}warning text-dark{% elif task.task_status.id == 3 or task.task_status.id == 5 or task.task_status.id == 6 %}danger{% elif task.task_status.id == 4 or task.task_status.id == 7 %}success{% else %}light text-dark{% endif %}">
@@ -102,8 +103,8 @@
           <td class="pt-2 pb-2">{% for case in task.cases.all %}<a href="#"  class="icon-link icon-link-hover"> {{ case|default:''|truncatechars:40 }}</a>{% endfor %}</td>
           <td class="pt-2 pb-2">{{ task.created_at|date:"Y-m-d" }}</td>
           <td class="pt-2 pb-2">{% trans task.task_category %}</td>
-          <td class="pt-2 pb-2">{{ task.assign_date|date:"Y-m-d" }}</td>
-          <td class="pt-2 pb-2">{{ task.due_date|date:"Y-m-d" }}</td>
+          <td class="pt-2 pb-2">{{ task.assign_date|date:"Y-m-d H:i" }}</td>
+          <td class="pt-2 pb-2">{% if task|warn_overdue:task.due_date %}<span class="ls-overdue-pill" title="{% trans 'Overdue' %}"><i class="bi bi-exclamation-triangle-fill"></i> {{ task.due_date|date:"Y-m-d H:i" }}</span>{% else %}{{ task.due_date|date:"Y-m-d H:i" }}{% endif %}</td>
           <td class="pt-2 pb-2">
               <a href="{% url 'task_edit' task.id %}" class="btn btn-sm btn-warning"><i class="bi bi-pencil-square"></i></a>
               {% if user.is_manager or user.is_superuser %}
@@ -124,48 +125,7 @@
       <tbody>
       </table>
       </div>
-          <!-- Start of Pagination -->
-    <nav aria-label="Page navigation shadow-sm">
-<ul class="pagination justify-content-center flex-wrap">
-{% if tasks.has_previous %}
-  <li class="page-item">
-    <a class="btn btn-light" href="?{{ filter_query }}&page={{ tasks.previous_page_number }}">{% trans 'Previous' %}</a>
-  </li>
-{% else %}
-  <li class="page-item disabled">
-    <button class="btn btn-light " disabled aria-disabled="true">{% trans 'Previous' %}</button>
-  </li>
-{% endif %}
-
-{% for i in page_range %}
-  {% if tasks.number == i %}
-    <li class="page-item active">
-      <span class="btn btn-secondary">{{ i }} <span class="visually-hidden">{% trans 'current' %}</span></span>
-    </li>
-  {% else %}
-    {% if i == tasks.paginator.ELLIPSIS %}
-      <button class="page-item disabled" aria-disabled="true"><span class="btn btn-light">{{ i }}</span></button>
-    {% else %}
-      <li class="page-item">
-        <a class="btn btn-light" href="?{{ filter_query }}&page={{ i }}">{{ i }}</a>
-      </li>
-    {% endif %}
-  {% endif %}
-{% endfor %}
-
-{% if tasks.has_next %}
-  <li class="page-item">
-    <a class="btn btn-light" href="?{{ filter_query }}&page={{ tasks.next_page_number }}">{% trans 'Next' %}</a>
-  </li>
-{% else %}
-  <li class="page-item disabled">
-    <button class="btn btn-light " disabled aria-disabled="true">{% trans 'Next' %}</button>
-  </li>
-{% endif %}
-</ul>
-</nav>
-
-      <!-- End of Pagination -->
+{% include 'includes/_pagination.html' with objs=tasks filter_query=filter_query page_range=page_range %}
 
 </section>
 <script type="text/javascript">

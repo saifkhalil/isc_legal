@@ -8,7 +8,68 @@
 {% load static %}
 <html lang="{{CURRENT_LANGUAGE}}" dir="{% if CURRENT_LANGUAGE == 'en' %}ltr{% else %}rtl{% endif %}">
 {% include 'includes/_base_header.html' %}
-<body class="app-body{% if user.is_authenticated %} is-authenticated{% endif %}"
+{% if site_theme_vars %}<style>
+:root,
+html[dir="rtl"] body,
+html[dir="ltr"] body { {{ site_theme_vars|safe }} }
+.btn-primary,.bg-primary{background-color:var(--brand-primary)!important;border-color:var(--brand-primary)!important;color:#fff!important}
+.btn-primary:hover,.btn-primary:focus{background-color:var(--bs-link-hover-color)!important;border-color:var(--bs-link-hover-color)!important}
+.text-primary{color:var(--brand-primary)!important}
+.border-primary{border-color:var(--brand-primary)!important}
+a:not(.btn):not(.nav-link):not(.dropdown-item):not(.text-success):not(.text-danger):not(.text-warning):not(.text-info){color:var(--brand-primary)}
+.qi-primary{background-color:var(--brand-secondary)!important;color:var(--brand-primary)!important;border-color:var(--brand-secondary)!important}
+.qi-primary:hover{background-color:var(--brand-primary)!important;color:var(--brand-secondary)!important;border-color:var(--brand-primary)!important}
+.qi-light{background-color:var(--brand-primary)!important;color:#fff!important}
+.qi-text-primary{color:var(--brand-primary)!important}
+.qi-nav,footer.qi-nav{background-color:var(--brand-primary)!important;color:#fff!important}
+.qi-nav .navbar-brand,.qi-nav a{color:#fff!important}
+/* Accent — only brand-specific elements (focus rings, form inputs, switches, accent utility classes). */
+.bg-accent,.badge.bg-accent{background-color:var(--brand-accent)!important;color:#fff!important;border-color:var(--brand-accent)!important}
+.text-accent{color:var(--brand-accent)!important}
+.border-accent{border-color:var(--brand-accent)!important}
+.btn-accent{background-color:var(--brand-accent)!important;border-color:var(--brand-accent)!important;color:#fff!important}
+.btn-accent:hover{filter:brightness(0.92)}
+:focus-visible{outline-color:var(--brand-accent)!important}
+.form-control:focus,.form-select:focus{border-color:var(--brand-accent)!important;box-shadow:0 0 0 .2rem rgba(var(--brand-accent-rgb),.25)!important}
+.form-check-input:checked{background-color:var(--brand-accent)!important;border-color:var(--brand-accent)!important}
+.form-switch .form-check-input:checked{background-color:var(--brand-accent)!important;border-color:var(--brand-accent)!important}
+.nav-pills .nav-link.active{background-color:var(--brand-accent)!important;color:#fff!important}
+/* Bootstrap list-group active item + pagination active page — themed with brand primary */
+.list-group-item.active{background-color:var(--brand-primary)!important;border-color:var(--brand-primary)!important;color:#fff!important}
+.list-group-item.active *{color:#fff!important}
+.page-item.active .page-link{background-color:var(--brand-primary)!important;border-color:var(--brand-primary)!important;color:#fff!important}
+.page-link{color:var(--brand-primary)}
+.page-link:focus{box-shadow:0 0 0 .2rem rgba(var(--brand-primary-rgb),.25)!important}
+/* List-shell primary buttons — force readable white text */
+.ls-btn-primary,.ls-btn-primary:hover,.ls-btn-primary:focus,.ls-btn-primary *{color:#fff!important}
+.ls-btn-primary i{color:#fff!important}
+.obj-btn--primary,.obj-btn--primary:hover,.obj-btn--primary *{color:#fff!important}
+/* Reports module — tabs / primary buttons readable text */
+.rp-tab.is-active,.rp-tab.is-active *{color:#fff!important}
+.rp-btn--primary,.rp-btn--primary *{color:#fff!important}
+/* Calendar — today date number readable on any primary color */
+.fc .fc-day-today .fc-daygrid-day-number{background:var(--cal-today-bg)!important;color:var(--cal-today-color)!important;text-shadow:none!important}
+.fc{--fc-today-bg-color:rgba(var(--brand-secondary-rgb),.18)!important}
+/* Dark theme tweaks */
+[data-bs-theme="dark"] .qi-light{background-color:{{ site_settings.brand_primary }}!important}
+[data-bs-theme="dark"] .btn-outline-secondary{color:#e2e8f0;border-color:#475569}
+[data-bs-theme="dark"] .card,[data-bs-theme="dark"] .modal-content,[data-bs-theme="dark"] .obj-card,[data-bs-theme="dark"] .ls-shell,[data-bs-theme="dark"] .rp-page{background-color:#1e293b!important;color:#e2e8f0!important;border-color:rgba(148,163,184,.18)}
+[data-bs-theme="dark"] .text-secondary,[data-bs-theme="dark"] .text-muted{color:#94a3b8!important}
+[data-bs-theme="dark"] .form-control,[data-bs-theme="dark"] .form-select{background-color:#243348;color:#e2e8f0;border-color:rgba(148,163,184,.25)}
+[data-bs-theme="dark"] .table{--bs-table-bg:#1e293b;color:#e2e8f0}
+[data-bs-theme="dark"] .ls-shell .ls-kpi,[data-bs-theme="dark"] .ls-shell .ls-table th,[data-bs-theme="dark"] .ls-shell .ls-table td{background-color:#1e293b;color:#e2e8f0;border-color:rgba(148,163,184,.18)}
+</style>{% endif %}
+{% if request.GET.embed %}<style>
+  /* Embedded inside the create/edit modal — strip the app chrome. */
+  html,body.is-embed{background:transparent!important}
+  body.is-embed .app-main{margin:0!important;width:100%!important}
+  body.is-embed .app-content{padding:0!important;max-width:none!important}
+  body.is-embed .obj-page .obj-hero{display:none!important}
+  body.is-embed .obj-page .obj-action-bar{display:none!important}
+  body.is-embed .obj-page{padding:0!important}
+  body.is-embed .content{padding:0!important}
+</style>{% endif %}
+<body class="app-body{% if user.is_authenticated %} is-authenticated{% endif %}{% if request.GET.embed %} is-embed{% endif %}"
       data-bs-theme="{% if user.is_authenticated %}{{ user.theme_color }}{% else %}light{% endif %}">
 <script>
 // Apply sidebar collapse state immediately to prevent flash
@@ -19,9 +80,9 @@
 })();
 </script>
 
-{% include 'includes/_sidebar.html' %}
+{% if not request.GET.embed %}{% include 'includes/_sidebar.html' %}{% endif %}
 <div class="app-main">
-  {% if user.is_authenticated %}
+  {% if user.is_authenticated and not request.GET.embed %}
     <header class="app-topbar">
       <button class="btn qi-burger" type="button" id="appSidebarToggle"
               aria-controls="appSidebar" aria-label="{% trans 'Toggle navigation' %}">
@@ -40,6 +101,7 @@
     {% bootstrap_messages %}
     {% block content %}{% endblock %}
   </main>
+  {% if not request.GET.embed %}{% include 'includes/_base_footer.html' %}{% endif %}
 </div>
 
 <!-- Session Timeout Warning Modal -->
@@ -63,7 +125,12 @@
 <div id="translations"
      data-created="{% trans 'create' %}"
      data-updated="{% trans 'update' %}"
-     data-deleted="{% trans 'delete' %}"></div>
+     data-deleted="{% trans 'delete' %}"
+     data-assign="{% trans 'assign' %}"
+     data-reminder="{% trans 'reminder' %}"
+     data-mention="{% trans 'Mentioned you in' %}"
+     data-shared="{% trans 'Shared with you' %}"
+     data-late="{% trans 'late' %}"></div>
 <div id="models"
      data-litigationcases="{% trans 'Litigation Case' %}"
      data-task="{% trans 'Task' %}"
@@ -71,8 +138,6 @@
      data-notation="{% trans 'Notation' %}"
      data-administrativeinvestigation="{% trans 'Administrative Investigation' %}"
      data-path="{% trans 'Path' %}"></div>
-
-{% include 'includes/_base_footer.html' %}
 
 <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 <script src="{% static 'js/tinymce/tinymce.min.js' %}"></script>
@@ -89,7 +154,7 @@
 <script src="{% static 'js/aos.js' %}"></script>
 
 <script>
-  {% include 'js/base.js' %}
+  {% if not request.GET.embed %}{% include 'js/base.js' %}{% endif %}
 </script>
 
 <script>

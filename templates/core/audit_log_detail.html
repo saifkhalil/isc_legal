@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load i18n static humanize file_filters %}
+
+{% block content %}
+<div class="content py-3 py-lg-4">
+  <div class="obj-page" data-obj-shell>
+
+    {# ---------- Hero header ---------- #}
+    <div class="obj-hero">
+      <div class="obj-hero__top">
+        <div class="obj-hero__main">
+          <div class="obj-hero__crumb">
+            <a href="{% url 'audit_log_list' %}">{% trans 'Audit log' %}</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>#{{ entry.pk }}</span>
+          </div>
+          <h1 class="obj-hero__title">
+            <span class="obj-hero__title-text">{% trans 'Audit entry' %} #{{ entry.pk }}</span>
+          </h1>
+          <div class="obj-hero__chips">
+            {% if entry.action == 0 %}
+              <span class="badge text-bg-success"><i class="bi bi-plus-circle"></i> {% trans 'Create' %}</span>
+            {% elif entry.action == 1 %}
+              <span class="badge text-bg-info"><i class="bi bi-pencil"></i> {% trans 'Update' %}</span>
+            {% elif entry.action == 2 %}
+              <span class="badge text-bg-danger"><i class="bi bi-trash"></i> {% trans 'Delete' %}</span>
+            {% elif entry.action == 3 %}
+              <span class="badge text-bg-secondary"><i class="bi bi-eye"></i> {% trans 'Access' %}</span>
+            {% endif %}
+            {% if entry.content_type %}
+              <span class="obj-pill-module">
+                <i class="bi bi-folder2-open"></i>
+                {{ entry.content_type|ct_verbose }}
+              </span>
+            {% endif %}
+            <span class="text-muted small" title="{{ entry.timestamp|date:'Y-m-d H:i:s' }}">
+              <i class="bi bi-clock"></i> {{ entry.timestamp|naturaltime }}
+            </span>
+          </div>
+        </div>
+        <div class="obj-hero__actions">
+          {% if target_app_url %}
+            <a href="{{ target_app_url }}" class="obj-btn obj-btn--primary">
+              <i class="bi bi-box-arrow-up-right"></i> {% trans 'Open record' %}
+            </a>
+          {% endif %}
+          {% if target_admin_url %}
+            <a href="{{ target_admin_url }}" class="obj-btn obj-btn--ghost" target="_blank" rel="noopener">
+              <i class="bi bi-shield-lock"></i> {% trans 'Open in admin' %}
+            </a>
+          {% endif %}
+          <a href="{% url 'audit_log_list' %}" class="obj-btn obj-btn--icon"
+             aria-label="{% trans 'Back to list' %}" title="{% trans 'Back to list' %}">
+            <i class="bi bi-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {# ---------- Meta strip ---------- #}
+    <div class="obj-meta">
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-person"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Actor' %}</div>
+          <div class="obj-meta__value">
+            {% if entry.actor %}{{ entry.actor.username }}{% else %}<span class="text-muted">{% trans 'System' %}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% if entry.actor_email %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-envelope"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Email' %}</div>
+          <div class="obj-meta__value">{{ entry.actor_email }}</div>
+        </div>
+      </div>
+      {% endif %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-hash"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Object ID' %}</div>
+          <div class="obj-meta__value"><code>{{ entry.object_pk|default:entry.object_id|default:'—' }}</code></div>
+        </div>
+      </div>
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-tag"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Object' %}</div>
+          <div class="obj-meta__value" title="{{ entry.object_repr }}">{{ entry.object_repr|default:'—' }}</div>
+        </div>
+      </div>
+      {% if entry.remote_addr %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-hdd-network"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'IP address' %}</div>
+          <div class="obj-meta__value"><code>{{ entry.remote_addr }}</code></div>
+        </div>
+      </div>
+      {% endif %}
+      {% if entry.cid %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-link-45deg"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Correlation ID' %}</div>
+          <div class="obj-meta__value"><code class="small">{{ entry.cid }}</code></div>
+        </div>
+      </div>
+      {% endif %}
+      <div class="obj-meta__item">
+        <div class="obj-meta__icon"><i class="bi bi-calendar-event"></i></div>
+        <div class="obj-meta__body">
+          <div class="obj-meta__label">{% trans 'Timestamp' %}</div>
+          <div class="obj-meta__value" title="{{ entry.timestamp|date:'Y-m-d H:i:s' }}">{{ entry.timestamp|date:'Y-m-d H:i:s' }}</div>
+        </div>
+      </div>
+    </div>
+
+    {# ---------- Changes ---------- #}
+    <div class="obj-panes">
+      <div class="obj-pane" data-obj-pane="overview" style="display:block;">
+        <div class="obj-card">
+          <div class="obj-card__head">
+            <h2 class="obj-card__title"><i class="bi bi-arrow-left-right"></i> {% trans 'Changes' %}</h2>
+            <span class="obj-card__hint"><i class="bi bi-eye"></i> {% trans 'Read-only' %}</span>
+          </div>
+          {% if changes_display %}
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 25%">{% trans 'Field' %}</th>
+                    <th style="width: 37.5%">{% trans 'Old value' %}</th>
+                    <th style="width: 37.5%">{% trans 'New value' %}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for field_name, pair in changes_display.items %}
+                    <tr>
+                      <td class="fw-semibold">{{ field_name }}</td>
+                      <td><span class="text-danger">{{ pair.0|default:'—' }}</span></td>
+                      <td><span class="text-success">{{ pair.1|default:'—' }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% elif raw_changes %}
+            <pre class="bg-light p-3 rounded small mb-0"><code>{{ raw_changes }}</code></pre>
+          {% else %}
+            <div class="text-muted small">{% trans 'No field-level changes recorded.' %}</div>
+          {% endif %}
+        </div>
+
+        {% if entry.additional_data %}
+        <div class="obj-card mt-3">
+          <div class="obj-card__head">
+            <h2 class="obj-card__title"><i class="bi bi-braces"></i> {% trans 'Additional data' %}</h2>
+          </div>
+          <pre class="bg-light p-3 rounded small mb-0"><code>{{ entry.additional_data|pprint }}</code></pre>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

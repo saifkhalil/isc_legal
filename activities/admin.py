@@ -15,3 +15,14 @@ class hearingAdmin(ImportExportModelAdmin, admin.ModelAdmin):
 
 admin.site.register(task, taskAdmin)
 admin.site.register(hearing, hearingAdmin)
+
+
+@admin.register(OutlookEventLink)
+class OutlookEventLinkAdmin(admin.ModelAdmin):
+    list_display = ('id', 'content_type', 'object_id', 'user', 'outlook_event_id', 'last_synced_at')
+    list_filter = ('content_type', 'user')
+    search_fields = ('outlook_event_id', 'user__email')
+    readonly_fields = ('content_type', 'object_id', 'user', 'outlook_event_id', 'last_synced_at')
+
+    def has_add_permission(self, request):
+        return False

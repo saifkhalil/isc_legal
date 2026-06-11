@@ -1,0 +1,69 @@
+{% load i18n %}
+<div class="mb-4">
+  <h3 class="h5 mb-1">{% trans "Microsoft Sign-In" %}</h3>
+  <p class="text-secondary small mb-0">
+    {% trans "Toggle Microsoft (Azure AD) login and configure the app credentials. Credentials are validated against Microsoft Entra before saving." %}
+  </p>
+</div>
+
+{% if settings_obj.ms_credentials_validated_at %}
+  <div class="alert alert-success py-2 small d-flex align-items-center gap-2">
+    <i class="bi bi-shield-check"></i>
+    {% blocktrans with ts=settings_obj.ms_credentials_validated_at %}Credentials validated on {{ ts }}.{% endblocktrans %}
+  </div>
+{% else %}
+  <div class="alert alert-warning py-2 small d-flex align-items-center gap-2">
+    <i class="bi bi-exclamation-triangle"></i>
+    {% trans "Microsoft credentials have not been validated yet." %}
+  </div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="section" value="microsoft">
+
+  {% if forms.microsoft.non_field_errors %}
+    <div class="alert alert-danger">{{ forms.microsoft.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="row g-3">
+    <div class="col-12 col-md-6">
+      <div class="form-check form-switch">
+        {{ forms.microsoft.ms_login_enabled }}
+        <label class="form-check-label" for="{{ forms.microsoft.ms_login_enabled.id_for_label }}">
+          {{ forms.microsoft.ms_login_enabled.label }}
+        </label>
+      </div>
+      {% if forms.microsoft.ms_login_enabled.errors %}<div class="invalid-feedback d-block">{{ forms.microsoft.ms_login_enabled.errors }}</div>{% endif %}
+    </div>
+
+    <div class="col-12 col-md-6">
+      <div class="form-check form-switch">
+        {{ forms.microsoft.password_login_enabled }}
+        <label class="form-check-label" for="{{ forms.microsoft.password_login_enabled.id_for_label }}">
+          {{ forms.microsoft.password_login_enabled.label }}
+        </label>
+      </div>
+      <div class="form-text">
+        {% trans "If turned off, users can only sign in via Microsoft. Requires Microsoft sign-in to be enabled and validated." %}
+      </div>
+      {% if forms.microsoft.password_login_enabled.errors %}<div class="invalid-feedback d-block">{{ forms.microsoft.password_login_enabled.errors }}</div>{% endif %}
+    </div>
+
+    {% for field in forms.microsoft %}
+      {% if field.name != 'ms_login_enabled' and field.name != 'password_login_enabled' %}
+        <div class="col-12 col-md-6">
+          <label for="{{ field.id_for_label }}" class="form-label fw-semibold small">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="d-flex justify-content-end mt-4">
+    <button type="submit" class="btn btn-primary px-4">
+      <i class="bi bi-check2 me-1"></i>{% trans "Validate & save" %}
+    </button>
+  </div>
+</form>

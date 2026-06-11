@@ -11,14 +11,7 @@
       <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-4">
         <div class="card auth-card shadow-lg border-0 rounded-4 overflow-hidden">
           <div class="auth-card-header qi-light text-center px-4 py-4 position-relative">
-            <div class="auth-lang position-absolute top-0 end-0 m-2">
-              {% if CURRENT_LANGUAGE == 'en' %}
-                <a href="/ar/accounts/logout/" class="badge text-decoration-none auth-lang-link" lang="ar" dir="rtl">العربية</a>
-              {% else %}
-                <a href="/en/accounts/logout/" class="badge text-decoration-none auth-lang-link" lang="en" dir="ltr">English</a>
-              {% endif %}
-            </div>
-            <img src="{% static 'images/qilogo.svg' %}" width="56" height="56" alt="ISC Legal" class="mb-2">
+            {% if site_settings.brand_logo %}<img src="{{ site_settings.brand_logo.url }}" height="56" alt="" class="mb-2" style="max-width:96px;width:auto;object-fit:contain">{% else %}<img src="{% static 'images/qilogo.svg' %}" width="56" height="56" alt="ISC Legal" class="mb-2">{% endif %}
             <h1 class="h4 text-white fw-bold mb-1">{% trans 'Sign Out' %}</h1>
             <p class="text-white-50 small mb-0">{% trans 'Are you sure you want to sign out?' %}</p>
           </div>

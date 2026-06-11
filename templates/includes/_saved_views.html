@@ -1,0 +1,126 @@
+{% load i18n file_filters %}
+{# Reusable saved-views toolbar. Pass: model_key (string). #}
+{% get_saved_views model_key user as saved_views %}
+{% if user.is_authenticated %}
+<div class="qi-sv" data-model-key="{{ model_key }}">
+  <div class="qi-sv__row">
+    <span class="qi-sv__label"><i class="bi bi-bookmark-star"></i> {% trans 'Views' %}</span>
+    <div class="qi-sv__list" role="list">
+      {% is_active_view '' as all_is_active %}
+      <a class="qi-sv__pill {% if all_is_active %}is-active{% endif %}"
+         href="{{ request.path }}?clear=1&amp;_reset_cols=1">{% trans 'All' %}</a>
+      {% for sv in saved_views %}
+        <span class="qi-sv__item">
+          {% is_active_view sv.query as sv_is_active %}
+          <a class="qi-sv__pill {% if sv_is_active %}is-active{% endif %}"
+             href="{{ request.path }}?clear=1{% if sv.query %}&{{ sv.query }}{% endif %}"
+             title="{% if sv.is_shared %}{% trans 'Shared' %} · {% endif %}{{ sv.name }}">
+            {% if sv.is_shared %}<i class="bi bi-people-fill qi-sv__shared-icon" aria-hidden="true"></i>{% endif %}
+            {{ sv.name }}
+          </a>
+          {% if sv.user_id == user.id or user.is_superuser %}
+            <form method="post" action="{% url 'saved_view_delete' sv.id %}"
+                  class="d-inline qi-sv__del-form"
+                  onsubmit="return confirm('{% trans 'Delete this view?' %}');">
+              {% csrf_token %}
+              <button type="submit" class="qi-sv__del" aria-label="{% trans 'Delete view' %}" title="{% trans 'Delete view' %}">
+                <i class="bi bi-x"></i>
+              </button>
+            </form>
+          {% endif %}
+        </span>
+      {% endfor %}
+    </div>
+    {% if request.GET %}
+      <button type="button"
+              class="qi-sv__save btn btn-sm"
+              data-bs-toggle="modal"
+              data-bs-target="#qiSavedViewModal"
+              data-model-key="{{ model_key }}"
+              data-query="{{ request.META.QUERY_STRING }}">
+        <i class="bi bi-bookmark-plus"></i> {% trans 'Save current view' %}
+      </button>
+    {% else %}
+      <button type="button"
+              class="qi-sv__save btn btn-sm"
+              data-bs-toggle="modal"
+              data-bs-target="#qiSavedViewModal"
+              data-model-key="{{ model_key }}"
+              data-query=""
+              title="{% trans 'Save the current column layout' %}">
+        <i class="bi bi-bookmark-plus"></i> {% trans 'Save layout' %}
+      </button>
+    {% endif %}
+  </div>
+</div>
+
+{# Shared modal — rendered once per page, populated by data-* on the trigger #}
+<div class="modal fade" id="qiSavedViewModal" tabindex="-1" aria-labelledby="qiSavedViewModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{% url 'saved_view_create' %}">
+        {% csrf_token %}
+        <input type="hidden" name="model_key" id="qiSvModelKey" value="">
+        <input type="hidden" name="query" id="qiSvQuery" value="">
+        <div class="modal-header">
+          <h5 class="modal-title" id="qiSavedViewModalLabel">{% trans 'Save current view' %}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="qiSvName" class="form-label">{% trans 'Name' %}</label>
+            <input type="text" name="name" id="qiSvName" class="form-control" maxlength="120" required autocomplete="off" placeholder="{% trans 'e.g. My open tasks this week' %}">
+          </div>
+          {% if user.is_superuser or user.is_manager %}
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="is_shared" value="1" id="qiSvShared">
+              <label class="form-check-label" for="qiSvShared">{% trans 'Share with all users' %}</label>
+            </div>
+          {% endif %}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-bookmark-plus"></i> {% trans 'Save' %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var modal = document.getElementById('qiSavedViewModal');
+  if (!modal) return;
+  // Read current column layout from the table head and append as _cols.
+  function currentColsParam() {
+    var table = document.getElementById('lsTable');
+    if (!table) return '';
+    var visible = [];
+    table.querySelectorAll('thead th[data-col]').forEach(function (th) {
+      if (!th.classList.contains('is-hidden')) {
+        visible.push(th.getAttribute('data-col'));
+      }
+    });
+    return visible.length ? ('_cols=' + encodeURIComponent(visible.join(','))) : '';
+  }
+  function mergeQuery(query, extra) {
+    if (!extra) return query;
+    // Strip any prior _cols from query then append the fresh one.
+    var parts = (query || '').split('&').filter(function (p) {
+      return p && !/^_cols=/.test(p);
+    });
+    parts.push(extra);
+    return parts.join('&');
+  }
+  modal.addEventListener('show.bs.modal', function(ev){
+    var trig = ev.relatedTarget;
+    if (!trig) return;
+    var modelKey = trig.getAttribute('data-model-key') || '';
+    var query = trig.getAttribute('data-query') || '';
+    document.getElementById('qiSvModelKey').value = modelKey;
+    document.getElementById('qiSvQuery').value = mergeQuery(query, currentColsParam());
+    setTimeout(function(){ var n = document.getElementById('qiSvName'); if (n) n.focus(); }, 200);
+  });
+})();
+</script>
+{% endif %}

@@ -119,48 +119,7 @@
       <tbody>
       </table>
       </div>
-          <!-- Start of Pagination -->
-    <nav aria-label="Page navigation shadow-sm">
-<ul class="pagination justify-content-center flex-wrap">
-{% if hearings.has_previous %}
-  <li class="page-item">
-    <a class="btn btn-light" href="?{{ filter_query }}&page={{ hearings.previous_page_number }}">{% trans 'Previous' %}</a>
-  </li>
-{% else %}
-  <li class="page-item disabled">
-    <button class="btn btn-light " disabled aria-disabled="true">{% trans 'Previous' %}</button>
-  </li>
-{% endif %}
-
-{% for i in page_range %}
-  {% if hearings.number == i %}
-    <li class="page-item active">
-      <span class="btn btn-secondary">{{ i }} <span class="visually-hidden">{% trans 'current' %}</span></span>
-    </li>
-  {% else %}
-    {% if i == hearings.paginator.ELLIPSIS %}
-      <button class="page-item disabled" aria-disabled="true"><span class="btn btn-light">{{ i }}</span></button>
-    {% else %}
-      <li class="page-item">
-        <a class="btn btn-light" href="?{{ filter_query }}&page={{ i }}">{{ i }}</a>
-      </li>
-    {% endif %}
-  {% endif %}
-{% endfor %}
-
-{% if hearings.has_next %}
-  <li class="page-item">
-    <a class="btn btn-light" href="?{{ filter_query }}&page={{ hearings.next_page_number }}">{% trans 'Next' %}</a>
-  </li>
-{% else %}
-  <li class="page-item disabled">
-    <button class="btn btn-light " disabled aria-disabled="true">{% trans 'Next' %}</button>
-  </li>
-{% endif %}
-</ul>
-</nav>
-
-      <!-- End of Pagination -->
+{% include 'includes/_pagination.html' with objs=hearings filter_query=filter_query page_range=page_range %}
 
 </section>
 <script type="text/javascript">

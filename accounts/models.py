@@ -125,6 +125,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_contract_manager = models.BooleanField(default=False,verbose_name=_('Is Contract Manager'))
     is_sub_manager = models.BooleanField(default=False,verbose_name=_('Is Sub Manager'))
     is_court_manager = models.BooleanField(default=False,verbose_name=_('Is Court Manager'))
+    can_view_audit_log = models.BooleanField(default=False, verbose_name=_('Can view audit log'))
     is_active = models.BooleanField(default=True,verbose_name=_('Is active'))
     is_staff = models.BooleanField(default=False,verbose_name=_('Is staff'))
     is_superuser = models.BooleanField(default=False,verbose_name=_('Is superuser'))

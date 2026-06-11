@@ -64,11 +64,19 @@ var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
 })
     });
      var socket = new WebSocket("ws://" + window.location.host + "/ws/notifications/");
+     // Locale-aware base for notification open links (0 is a placeholder id).
+     var NOTIF_OPEN_BASE = "{% url 'open_notification' notification_id=0 %}";
+     function notifOpenUrl(id) { return NOTIF_OPEN_BASE.replace('/0/open', '/' + id + '/open'); }
              var translations = document.getElementById("translations");
         var translatedActions = {
             "created": translations.dataset.created,
             "updated": translations.dataset.updated,
-            "deleted": translations.dataset.deleted
+            "deleted": translations.dataset.deleted,
+            "assign": translations.dataset.assign || "Assigned",
+            "reminder": translations.dataset.reminder || "Reminder",
+            "mention": translations.dataset.mention || "Mentioned you in",
+            "shared": translations.dataset.shared || "Shared with you",
+            "late": translations.dataset.late || "Late"
         };
                   var models = document.getElementById("models");
           var translatedModels = {
@@ -91,12 +99,19 @@ var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
         var actionTranslated = translatedActions[notification.action] || notification.action;
 
         var actionIcon = notification.action === 'created' ? 'bi-plus-lg'
-                       : notification.action === 'updated' ? 'bi-pencil' : 'bi-trash';
+                       : notification.action === 'updated' ? 'bi-pencil'
+                       : notification.action === 'deleted' ? 'bi-trash'
+                       : notification.action === 'assign' ? 'bi-person-plus'
+                       : notification.action === 'reminder' ? 'bi-bell'
+                       : notification.action === 'mention' ? 'bi-at'
+                       : notification.action === 'shared' ? 'bi-person-plus'
+                       : notification.action === 'late' ? 'bi-clock-history'
+                       : 'bi-info-circle';
         var iconClass  = 'notif-icon-' + notification.action;
 
         var newItem = document.createElement("li");
         newItem.className = "notif-item is-unread";
-        newItem.innerHTML = '<a class="notification-item" href="" data-id="' + notification.id + '">'
+        newItem.innerHTML = '<a class="notification-item" href="' + notifOpenUrl(notification.id) + '" data-id="' + notification.id + '">'
             + '<span class="notif-icon ' + iconClass + '" aria-hidden="true"><i class="bi ' + actionIcon + '"></i></span>'
             + '<div class="notif-body">'
             + '  <p class="notif-text"><span class="notif-action-label">' + actionTranslated + '</span> '
@@ -129,11 +144,18 @@ var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
 
         if ("Notification" in window && Notification.permission === "granted") {
             var notificationContent = notification.action_by + ' ' + actionTranslated + ' ' + notification.object_name;
-            new Notification("{% trans 'Legal App - New Notification' %}", {
+            var browserNotif = new Notification("{% trans 'Legal App - New Notification' %}", {
                 body: notificationContent,
                 icon: "/static/images/qilogo.svg",
                 requireInteraction: true,
+                tag: 'notif-' + notification.id,
             });
+            browserNotif.onclick = function (event) {
+                event.preventDefault();
+                window.focus();
+                window.location.href = notifOpenUrl(notification.id);
+                browserNotif.close();
+            };
         }
     };
 
@@ -148,14 +170,20 @@ var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
 
     function buildNotifItem(notification, actionTranslated, modelTranslated) {
         var actionIcon = notification.action === 'created' ? 'bi-plus-lg'
-                       : notification.action === 'updated' ? 'bi-pencil' : 'bi-trash';
-        var iconClass  = 'notif-icon-' + (notification.action === 'أنشأ' ? 'created'
-                       : notification.action === 'حدث' ? 'updated' : 'deleted');
+                       : notification.action === 'updated' ? 'bi-pencil'
+                       : notification.action === 'deleted' ? 'bi-trash'
+                       : notification.action === 'assign' ? 'bi-person-plus'
+                       : notification.action === 'reminder' ? 'bi-bell'
+                       : notification.action === 'mention' ? 'bi-at'
+                       : notification.action === 'shared' ? 'bi-person-plus'
+                       : notification.action === 'late' ? 'bi-clock-history'
+                       : 'bi-info-circle';
+        var iconClass  = 'notif-icon-' + notification.action;
         var isUnread = !notification.is_read;
 
         var li = document.createElement("li");
         li.className = "notif-item" + (isUnread ? " is-unread" : "");
-        li.innerHTML = '<a class="notification-item" href="" data-id="' + notification.id + '">'
+        li.innerHTML = '<a class="notification-item" href="' + notifOpenUrl(notification.id) + '" data-id="' + notification.id + '">'
             + '<span class="notif-icon ' + iconClass + '" aria-hidden="true"><i class="bi ' + actionIcon + '"></i></span>'
             + '<div class="notif-body">'
             + '  <p class="notif-text"><span class="notif-action-label">' + (actionTranslated || notification.action) + '</span> '
@@ -187,9 +215,12 @@ var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
                 var models = document.getElementById("models");
                 var translations = document.getElementById("translations");
                 var tActions = {
-                    "أنشأ": translations.dataset.created,
-                    "حدث": translations.dataset.updated,
-                    "حذف": translations.dataset.deleted
+                    "created": translations.dataset.created,
+                    "updated": translations.dataset.updated,
+                    "deleted": translations.dataset.deleted,
+                    "assign": translations.dataset.assign || "Assigned",
+                    "reminder": translations.dataset.reminder || "Reminder",
+                    "late": translations.dataset.late || "Late"
                 };
                 var tModels = {
                     "administrativeinvestigation": models.dataset.administrativeinvestigation,

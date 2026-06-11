@@ -190,6 +190,16 @@
   margin: 0 0 .7rem;
   font-weight: 700;
 }
+.qi-rail-subtitle {
+  font-size: .68rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--qi-text-muted);
+  margin: 1rem 0 .55rem;
+  font-weight: 700;
+  padding-top: .7rem;
+  border-top: 1px dashed var(--qi-border);
+}
 
 .qi-chip-stack { display: flex; flex-direction: column; gap: .4rem; }
 .qi-chip {
@@ -231,10 +241,42 @@
 
 .qi-legend {
   list-style: none; padding: 0; margin: 0;
-  display: flex; flex-direction: column; gap: .35rem;
+  display: flex; flex-direction: column; gap: .4rem;
   font-size: .82rem;
 }
-.qi-legend li { display: flex; align-items: center; gap: .55rem; }
+.qi-legend li { display: flex; align-items: center; gap: .6rem; }
+.qi-legend__icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  font-size: .85rem;
+  color: #fff;
+  background: var(--qi-text-muted);
+  flex-shrink: 0;
+}
+.qi-legend__icon--case    { background: var(--qi-case); }
+.qi-legend__icon--hearing { background: var(--qi-hearing); }
+.qi-legend__icon--task    { background: var(--qi-task); }
+.qi-legend__icon--overdue { background: var(--qi-overdue); }
+
+/* Status legend: small color dot with the status icon */
+.qi-legend--status { font-size: .78rem; }
+.qi-legend--status li { gap: .55rem; }
+.qi-legend__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px; height: 18px;
+  border-radius: 999px;
+  font-size: .58rem;
+  line-height: 1;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, .06) inset;
+}
+.qi-legend__dot > i { display: inline-block; }
+
+/* Back-compat for the old swatch class (kept harmless in case anything still uses it) */
 .qi-legend__swatch {
   width: 14px; height: 14px; border-radius: 4px;
 }
@@ -368,10 +410,41 @@
 .fc .qi-evt--case    { --qi-evt-color: var(--qi-case);    --qi-evt-bg: var(--qi-case-soft); }
 .fc .qi-evt--hearing { --qi-evt-color: var(--qi-hearing); --qi-evt-bg: var(--qi-hearing-soft); }
 .fc .qi-evt--task    { --qi-evt-color: var(--qi-task);    --qi-evt-bg: var(--qi-task-soft); }
-.fc .qi-evt--overdue { --qi-evt-color: var(--qi-overdue); --qi-evt-bg: var(--qi-overdue-soft); }
 
 .fc .fc-event-time, .fc .fc-event-title { color: inherit; }
 .fc .fc-daygrid-event-dot { display: none; }
+
+/* Custom event content: type icon + time + title */
+.fc .qi-evt__content {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.fc .qi-evt__icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .82rem;
+  line-height: 1;
+  color: var(--qi-evt-color, currentColor);
+  opacity: .9;
+}
+.fc .qi-evt__time {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  opacity: .75;
+}
+.fc .qi-evt__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Overdue: icon also goes red */
+.fc .qi-evt--overdue .qi-evt__icon { color: var(--qi-overdue, #dc3545); }
 .fc .fc-more-link {
   font-size: .72rem;
   font-weight: 600;
@@ -695,4 +768,41 @@
   .qi-kpi-grid { grid-template-columns: 1fr 1fr 1fr; }
   .qi-kpi__icon { display: none; }
   .qi-kpi__value { font-size: 1.1rem; }
+}
+
+
+/* ---------- Overdue indicator (no color flash) ----------
+   Triple-coded for accessibility:
+   1) Solid red accent bar on the inline-start edge (structural)
+   2) Small pulsing dot at the inline-end (peripheral motion)
+   3) Red title/time text (semantic color) */
+@keyframes qi-overdue-dot {
+  0%, 100% { transform: translateY(-50%) scale(1);    opacity: .85; }
+  50%      { transform: translateY(-50%) scale(1.35); opacity: 1; }
+}
+
+.fc .qi-evt--overdue {
+  position: relative;
+  border-inline-start: 3px solid var(--qi-overdue, #dc3545);
+  padding-inline-end: 16px;
+}
+.fc .qi-evt--overdue .fc-event-title,
+.fc .qi-evt--overdue .fc-event-time {
+  color: var(--qi-overdue, #dc3545);
+}
+/* Pulsing red dot at the inline-end — gentle peripheral motion */
+.fc .qi-evt--overdue::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 6px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--qi-overdue, #dc3545);
+  transform: translateY(-50%);
+  animation: qi-overdue-dot 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc .qi-evt--overdue::after { animation: none; }
 }

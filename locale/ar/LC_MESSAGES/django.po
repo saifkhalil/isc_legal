@@ -3,113 +3,28 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-02 13:48+0300\n"
-"PO-Revision-Date: 2025-06-22 09:08+0300\n"
+"POT-Creation-Date: 2026-06-07 13:38+0300\n"
+"PO-Revision-Date: 2026-06-07 09:22+0300\n"
 "Last-Translator: Saif AlKhateeb <saif.ibrahim@qi.iq>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"Plural-Forms: nplurals=6; plural=n==1 ? 1 : n==0 ? 0 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
-"X-Translated-Using: django-rosetta 0.10.2\n"
+"X-Translated-Using: django-rosetta 0.10.3\n"
 
-msgid "IQD"
-msgstr "د.ع"
-
-# --- Enterprise list shell ---
-msgid "List toolbar"
-msgstr "شريط أدوات القائمة"
-
-msgid "Search…"
-msgstr "بحث…"
-
-msgid "Columns"
-msgstr "الأعمدة"
-
-msgid "Visible columns"
-msgstr "الأعمدة المرئية"
-
-msgid "Density"
-msgstr "كثافة العرض"
-
-msgid "Comfortable"
-msgstr "مريح"
-
-msgid "Compact"
-msgstr "مدمج"
-
-msgid "Apply"
-msgstr "تطبيق"
-
-msgid "Apply filters"
-msgstr "تطبيق المرشحات"
-
-msgid "Active filters:"
-msgstr "المرشحات الفعّالة:"
-
-msgid "Clear all"
-msgstr "مسح الكل"
-
-msgid "Remove filter"
-msgstr "إزالة المرشح"
-
-msgid "Refine the list with advanced filters."
-msgstr "صقل القائمة باستخدام مرشحات متقدمة."
-
-msgid "Rows per page"
-msgstr "عدد الصفوف في الصفحة"
-
-msgid "List"
-msgstr "قائمة"
-
-msgid "Records"
-msgstr "السجلات"
-
-msgid "No rows match your filters"
-msgstr "لا توجد صفوف مطابقة للمرشحات"
-
-msgid "Try adjusting filters or clearing the search."
-msgstr "حاول تعديل المرشحات أو مسح كلمة البحث."
-
-msgid "Open"
-msgstr "مفتوح"
-
-msgid "Closed"
-msgstr "مغلق"
-
-msgid "Overdue"
-msgstr "متأخر"
-
-msgid "Done"
-msgstr "مكتمل"
-
-msgid "Upcoming"
-msgstr "قادم"
-
-msgid "Past"
-msgstr "سابق"
-
-msgid "This week"
-msgstr "هذا الأسبوع"
-
-msgid "Expiring (30d)"
-msgstr "تنتهي خلال 30 يومًا"
-
-msgid "Active"
-msgstr "نشط"
-
-msgid "Total value"
-msgstr "القيمة الإجمالية"
-
-msgid "With priority"
-msgstr "ذات أولوية"
+#, python-format
+msgid ""
+"Your Microsoft account (%(email)s) is not authorized. Please contact the "
+"administrator to be added."
+msgstr ""
+"حساب مايكروسوفت (%(email)s) غير مصرّح له. يرجى التواصل مع المسؤول لإضافتك."
 
 msgid "Personal info"
 msgstr "معلومات الشخص"
@@ -122,7 +37,7 @@ msgstr "تواريخ مهمة"
 
 #, python-format
 msgid "%(name)s object with primary key %(key)r does not exist."
-msgstr ""
+msgstr "الكائن %(name)s ذو المعرّف %(key)r غير موجود."
 
 msgid "Password changed successfully."
 msgstr "تم تغيير كلمة المرور بنجاح"
@@ -238,10 +153,8 @@ msgstr "مدير العقود العامة"
 msgid "Is Sub Manager"
 msgstr "مدير فرعي"
 
-#, fuzzy
-#| msgid "Is Contract Manager"
 msgid "Is Court Manager"
-msgstr "مدير العقود العامة"
+msgstr "مدير المحكمة"
 
 msgid "Is active"
 msgstr "فعال"
@@ -292,7 +205,7 @@ msgid "Users"
 msgstr "المستخدمين"
 
 msgid "Legal Application UAT user"
-msgstr ""
+msgstr "مستخدم اختبار قبول النظام القانوني"
 
 msgid "full name"
 msgstr "الاسم الكامل"
@@ -304,9 +217,7 @@ msgid "Employees"
 msgstr "موظفين"
 
 msgid "Email is not verified, please check your email inbox"
-msgstr ""
-"لم يتم التحقق من البريد الإلكتروني ، يرجى التحقق من صندوق البريد الإلكتروني "
-"الخاص بك"
+msgstr "البريد الإلكتروني غير موثّق، يرجى التحقق من بريدك الوارد"
 
 msgid ""
 "It looks like your account has been blocked Please contact "
@@ -362,6 +273,9 @@ msgstr "تاريخ الجلسة"
 msgid "Assignee"
 msgstr "المكلف"
 
+msgid "Comments"
+msgstr "الملاحظات"
+
 msgid "Court name"
 msgstr "اسم المحكمة"
 
@@ -378,7 +292,7 @@ msgid "Hearing Status"
 msgstr "الحالة"
 
 msgid "Documents"
-msgstr "الملفات"
+msgstr "المستندات"
 
 msgid "Remind Date"
 msgstr "تاريخ التذكير"
@@ -421,6 +335,12 @@ msgstr "مهمة"
 
 msgid "Tasks"
 msgstr "المهام"
+
+msgid "Add Task"
+msgstr "إضافة مهمة"
+
+msgid "Add Hearing"
+msgstr "إضافة مرافعة"
 
 msgid "You have been assigned with you below case details"
 msgstr "لقد تم تعيينك كمحامي للدعوى ادناه"
@@ -501,7 +421,7 @@ msgid "Client Positions"
 msgstr "صفات الموكل"
 
 msgid "Important Development"
-msgstr "التطور مهمة"
+msgstr "تطور مهم"
 
 msgid "Important Developments"
 msgstr "التطورات مهمة"
@@ -521,6 +441,9 @@ msgstr "رابحة"
 msgid "خاسرة"
 msgstr "خاسرة"
 
+msgid "Name of Litigation case"
+msgstr "اسم الدعوى القضائية"
+
 msgid "Subject"
 msgstr "الموضوع"
 
@@ -537,10 +460,10 @@ msgid "Case type"
 msgstr "نوع الدعوى"
 
 msgid "Paths"
-msgstr "الملفات"
+msgstr "إدارة الملفات"
 
 msgid "Shared With"
-msgstr "مشاركة الخصوصية مع"
+msgstr "مشترك مع"
 
 msgid "Internal Ref Number"
 msgstr "رقم المرجع الداخلي"
@@ -638,23 +561,17 @@ msgstr "التدوينات"
 msgid "توجد دعوى متأخرة لمدة شهر من تاريخ الإنشاء"
 msgstr "توجد دعوى متأخرة لمدة شهر من تاريخ الإنشاء"
 
-#, fuzzy
-#| msgid "Cases"
 msgid "Case"
-msgstr "الدعاوى"
+msgstr "الدعوى"
 
 msgid "Case Details"
 msgstr "تفاصيل الدعوى"
 
-#, fuzzy
-#| msgid "Hearing Status"
 msgid "Hearing Details"
 msgstr "الحالة"
 
-#, fuzzy
-#| msgid "Case Details"
 msgid "Task Details"
-msgstr "تفاصيل الدعوى"
+msgstr "تفاصيل المهمة"
 
 msgid "Type"
 msgstr "النوع"
@@ -671,6 +588,15 @@ msgstr "دعوى جديدة"
 msgid "Case has been deleted successfully."
 msgstr "تم مسح الدعوى بنجاح"
 
+msgid "Path name cannot be empty."
+msgstr "لا يمكن أن يكون اسم المجلد فارغًا."
+
+msgid "Content cannot be empty."
+msgstr "لا يمكن أن يكون المحتوى فارغًا."
+
+msgid "Comment cannot be empty."
+msgstr "لا يمكن أن يكون التعليق فارغًا."
+
 msgid "New Notation"
 msgstr "تدوين جديد"
 
@@ -680,8 +606,14 @@ msgstr "تم مسح التدوين بنجاح"
 msgid "New Administrative Investigation"
 msgstr "تحقيق إداري جديد"
 
+msgid "Administrative Investigations"
+msgstr "تحقيق إداري"
+
 msgid "Administrative Investigation has been deleted successfully."
 msgstr "تم مسح التحقيق الاداري بنجاح"
+
+msgid "Name of Contract"
+msgstr "اسم العقد"
 
 msgid "type"
 msgstr "النوع"
@@ -794,13 +726,139 @@ msgstr "تم اضافة الملف"
 msgid "Document removed from path"
 msgstr "تم مسح الملف"
 
+msgid "Name is required."
+msgstr "الاسم مطلوب."
+
+msgid "A court with this name already exists."
+msgstr "توجد محكمة بنفس الاسم."
+
+#, python-format
+msgid "A court with a similar name already exists: \"%(name)s\"."
+msgstr "توجد محكمة باسم مشابه بالفعل: \"%(name)s\"."
+
+#, python-format
+msgid ""
+"Name is too similar to an existing court: \"%(name)s\" (%(pct)d%% match)."
+msgstr "الاسم مشابه جداً لمحكمة موجودة: \"%(name)s\" (تطابق %(pct)d%%)."
+
 #, python-format
 msgid "Unsupported file type: %(ext)s. Allowed types are: %(types)s."
+msgstr "نوع الملف غير مدعوم: %(ext)s. الأنواع المسموح بها: %(types)s."
+
+msgid ""
+"You must keep at least one sign-in method enabled (Microsoft or username/"
+"password)."
 msgstr ""
+"يجب الإبقاء على وسيلة تسجيل دخول واحدة على الأقل (مايكروسوفت أو اسم المستخدم/"
+"كلمة المرور)."
+
+msgid "Microsoft sign-in requires Client ID, Tenant and Client Secret."
+msgstr "يتطلب تسجيل الدخول بمايكروسوفت إدخال Client ID والمستأجر وكلمة السر."
+
+#, python-format
+msgid "Microsoft credentials could not be validated: %(detail)s"
+msgstr "تعذر التحقق من بيانات مايكروسوفت: %(detail)s"
+
+msgid "Cannot disable password login while Microsoft sign-in is off."
+msgstr ""
+"لا يمكن تعطيل تسجيل الدخول بكلمة المرور أثناء إيقاف الدخول بمايكروسوفت."
+
+msgid "Active"
+msgstr "نشط"
+
+#, fuzzy
+#| msgid "Is staff"
+msgid "Staff"
+msgstr "موظف"
+
+#, fuzzy
+#| msgid "Is superuser"
+msgid "Superuser"
+msgstr "مستخدم خارق"
+
+#, fuzzy
+#| msgid "Is Cases Public Manager"
+msgid "Cases Public Manager"
+msgstr "مدير الدعوى العامة"
+
+#, fuzzy
+#| msgid "Is Cases Private Manager"
+msgid "Cases Private Manager"
+msgstr "مدير القضايا الخاصة"
+
+#, fuzzy
+#| msgid "Is Tasks Public Manager"
+msgid "Tasks Public Manager"
+msgstr "مدير المهام العامة"
+
+#, fuzzy
+#| msgid "Is Tasks Private Manager"
+msgid "Tasks Private Manager"
+msgstr "مدير القضايا العامة"
+
+#, fuzzy
+#| msgid "Is Contract Manager"
+msgid "Contract Manager"
+msgstr "مدير العقود العامة"
+
+#, fuzzy
+#| msgid "Is Sub Manager"
+msgid "Sub Manager"
+msgstr "مدير فرعي"
+
+#, fuzzy
+#| msgid "Is Court Manager"
+msgid "Court Manager"
+msgstr "مدير المحكمة"
+
+msgid "Total"
+msgstr "القيمة الإجمالية"
+
+msgid "Open"
+msgstr "مفتوح"
+
+msgid "Closed"
+msgstr "مغلق"
+
+msgid "This month"
+msgstr "هذا الشهر"
+
+msgid "Overdue"
+msgstr "متأخر"
+
+msgid "Done"
+msgstr "مكتمل"
+
+msgid "Upcoming"
+msgstr "قادم"
+
+msgid "This week"
+msgstr "هذا الأسبوع"
+
+msgid "Past"
+msgstr "سابق"
+
+msgid "Expiring (30d)"
+msgstr "تنتهي خلال 30 يومًا"
+
+msgid "Total value"
+msgstr "القيمة الإجمالية"
+
+msgid "IQD"
+msgstr "د.ع"
+
+msgid "With priority"
+msgstr "ذات أولوية"
+
+msgid "Total courts"
+msgstr "إجمالي المحاكم"
+
+msgid "Search"
+msgstr "بحث"
 
 #, python-format
 msgid "Unknown or obsolete event type: %s"
-msgstr ""
+msgstr "نوع حدث غير معروف أو متقادم: %s"
 
 msgid "Normal"
 msgstr "متوسطة"
@@ -832,9 +890,6 @@ msgstr "ردود"
 msgid "Comment"
 msgstr "ملاحظات"
 
-msgid "Comments"
-msgstr "الملاحظات"
-
 msgid "Courts"
 msgstr "المحاكم"
 
@@ -842,7 +897,7 @@ msgid "Attachment"
 msgstr "المرفقة"
 
 msgid "PDF"
-msgstr ""
+msgstr "ملف PDF"
 
 msgid "Extracted OCR Text"
 msgstr "النص المستخرج"
@@ -855,7 +910,7 @@ msgstr "اسم الاب"
 
 #, python-format
 msgid "%(model_name)s with this %(field_names)s already exists."
-msgstr ""
+msgstr "يوجد بالفعل %(model_name)s بنفس %(field_names)s."
 
 msgid "Resolved"
 msgstr "محسومة"
@@ -868,7 +923,6 @@ msgstr "متوقفة"
 
 # DUP msgid "Closed"
 # DUP msgstr "اغلقت"
-
 msgid "Nullified"
 msgstr "ابطلت"
 
@@ -876,7 +930,7 @@ msgid "In Progress"
 msgstr "جاري العمل بها"
 
 msgid "New"
-msgstr "جديدة"
+msgstr "جديد"
 
 msgid "Is Completed"
 msgstr "مكتمل"
@@ -899,11 +953,101 @@ msgstr "حذف"
 msgid "access"
 msgstr "دخول"
 
+msgid "Object Name"
+msgstr "اسم العنصر"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "Action"
+msgstr "الإجراء"
+
+msgid "Read Status"
+msgstr "حالة القراءة"
+
+msgid "Browser Read Status"
+msgstr "حالة القراءة في المتصفح"
+
 msgid "Notification"
 msgstr "اشعار"
 
 msgid "Notifications"
 msgstr "اشعارات"
+
+#, fuzzy
+#| msgid "first name"
+msgid "Site name"
+msgstr "اسم الموقع"
+
+msgid "Default language"
+msgstr "اللغة الافتراضية"
+
+msgid "Default timezone"
+msgstr "المنطقة الزمنية الافتراضية"
+
+#, fuzzy
+#| msgid "Primary"
+msgid "Primary color"
+msgstr "اللون الأساسي"
+
+#, fuzzy
+#| msgid "Second Party"
+msgid "Secondary color"
+msgstr "اللون الثانوي"
+
+msgid "Accent color"
+msgstr "اللون المميّز"
+
+#, fuzzy
+#| msgid "Logout"
+msgid "Logo"
+msgstr "الشعار"
+
+msgid "Enable Microsoft sign-in"
+msgstr "تفعيل تسجيل الدخول بمايكروسوفت"
+
+msgid "Microsoft Client ID"
+msgstr "معرّف العميل لمايكروسوفت"
+
+msgid "Microsoft Tenant"
+msgstr "المستأجر (Tenant) لمايكروسوفت"
+
+msgid "Microsoft Client Secret"
+msgstr "كلمة السر السرية للعميل"
+
+msgid "MS credentials last validated"
+msgstr "آخر تحقق من بيانات مايكروسوفت"
+
+msgid "Enable username/password sign-in"
+msgstr "تفعيل تسجيل الدخول باسم المستخدم وكلمة المرور"
+
+msgid "SMTP host"
+msgstr "خادم SMTP"
+
+msgid "SMTP port"
+msgstr "منفذ SMTP"
+
+msgid "Use TLS"
+msgstr "استخدام TLS"
+
+msgid "SMTP user"
+msgstr "اسم مستخدم SMTP"
+
+#, fuzzy
+#| msgid "Password"
+msgid "SMTP password"
+msgstr "كلمة مرور SMTP"
+
+#, fuzzy
+#| msgid "Email address"
+msgid "Default From address"
+msgstr "عنوان المرسل الافتراضي"
+
+msgid "Site setting"
+msgstr "إعداد الموقع"
+
+msgid "Site settings"
+msgstr "إعدادات الموقع"
 
 msgid "URL"
 msgstr "المسار"
@@ -937,7 +1081,7 @@ msgstr "كلمة المرور ليست متطابقة"
 
 #, python-brace-format
 msgid "The two {0} fields didn't match."
-msgstr ""
+msgstr "حقلا {0} غير متطابقين."
 
 msgid "The current password is incorrect"
 msgstr "كلمة المرور الحالية غير صحيحة"
@@ -984,14 +1128,96 @@ msgstr "تشرين الثاني"
 msgid "December"
 msgstr "كانون الاول"
 
+msgid "Please attach at least one file to upload."
+msgstr "يرجى إرفاق ملف واحد على الأقل للرفع."
+
 msgid "Path has been deleted successfully."
 msgstr "تم مسح الملف بنجاح"
+
+msgid "Permission denied."
+msgstr "ليس لديك صلاحية لتنفيذ هذا الإجراء."
 
 msgid "Document has been deleted successfully."
 msgstr "تم مسح الوثيقة بنجاح"
 
-msgid "Download failed"
+msgid "An error occurred."
+msgstr "حدث خطأ."
+
+#, python-format
+msgid ""
+"Source file is missing on the server (%(path)s). Re-upload the document."
 msgstr ""
+
+msgid ""
+"Could not generate a preview for this file. It may be corrupt or in an "
+"unsupported format."
+msgstr ""
+
+msgid "Thumbnail generation queued."
+msgstr "تم إرسال طلب توليد المعاينة. سيظهر التحديث خلال لحظات."
+
+#, fuzzy, python-format
+#| msgid "Download failed"
+msgid "Download failed (HTTP %(s)d)"
+msgstr "فشل التنزيل"
+
+msgid "Reply cannot be empty."
+msgstr "لا يمكن أن يكون الرد فارغًا."
+
+msgid "Court created."
+msgstr "تمت إضافة المحكمة."
+
+msgid "Court updated."
+msgstr "تم تحديث المحكمة."
+
+msgid "Court deleted."
+msgstr "تم حذف المحكمة."
+
+msgid "Settings saved."
+msgstr ""
+
+#, fuzzy
+#| msgid "Please check the below:"
+msgid "Please correct the errors below."
+msgstr "يرجى التاكد من التالي:"
+
+msgid "Unknown form section."
+msgstr "قسم نموذج غير معروف."
+
+msgid "General"
+msgstr "عام"
+
+msgid "Theme"
+msgstr "المظهر"
+
+msgid "Microsoft"
+msgstr "مايكروسوفت"
+
+msgid "Cache"
+msgstr "الذاكرة المؤقتة"
+
+msgid "Site Settings"
+msgstr "إعدادات الموقع"
+
+msgid "Invalid user form."
+msgstr "نموذج المستخدم غير صالح."
+
+#, python-format
+msgid "User '%(name)s' updated."
+msgstr "تم تحديث المستخدم '%(name)s'."
+
+#, python-format
+msgid "Password reset for '%(name)s'. New password: %(pwd)s"
+msgstr ""
+"تمت إعادة تعيين كلمة المرور للمستخدم '%(name)s'. كلمة المرور الجديدة: %(pwd)s"
+
+#, fuzzy
+#| msgid "All changes saved"
+msgid "All caches cleared."
+msgstr "تم تفريغ جميع الذاكرة المؤقتة."
+
+msgid "Cache cleared."
+msgstr "تم تفريغ الذاكرة المؤقتة."
 
 msgid "Reports"
 msgstr "التقارير"
@@ -1046,18 +1272,18 @@ msgstr "الدعاوى المفتوحة لكل محامٍ"
 
 #, python-format
 msgid "Unable to find serializer class for: %s"
-msgstr ""
+msgstr "تعذّر العثور على فئة المُسلسِل لـ: %s"
 
 #, python-brace-format
 msgid "Invalid pk \"{pk_value}\" - object does not exist."
-msgstr ""
+msgstr "المعرّف \"{pk_value}\" غير صالح - الكائن غير موجود."
 
 #, python-brace-format
 msgid "Incorrect type. Expected pk value, received {data_type}."
-msgstr ""
+msgstr "نوع غير صحيح. كان متوقعاً قيمة معرّف، تم استلام {data_type}."
 
 msgid "This field is required."
-msgstr ""
+msgstr "هذا الحقل مطلوب."
 
 msgid "Content"
 msgstr ""
@@ -1106,53 +1332,47 @@ msgstr "الموقع الإلكتروني"
 
 #, python-format
 msgid "No %(verbose_name)s found matching the query"
-msgstr ""
+msgstr "لم يُعثر على %(verbose_name)s مطابق للبحث"
 
 #, python-format
 msgid "Unable to perform operation on object %(instance)s; %(exception)s."
-msgstr ""
+msgstr "تعذّر تنفيذ العملية على العنصر %(instance)s؛ %(exception)s."
 
 #, python-format
 msgid "Operation performed on %(count)d objects."
-msgstr ""
+msgstr "تم تنفيذ العملية على %(count)d عنصرًا."
 
 #, python-format
 msgid "Operation performed on %(object)s."
-msgstr ""
+msgstr "تم تنفيذ العملية على %(object)s."
 
 #, python-format
 msgid "Operation performed on %(count)d object."
-msgstr ""
+msgstr "تم تنفيذ العملية على %(count)d عنصر."
 
 #, python-format
 msgid "Perform operation on %(count)d objects."
-msgstr ""
+msgstr "تنفيذ العملية على %(count)d عناصر."
 
 #, python-format
 msgid "Perform operation on %(object)s."
-msgstr ""
+msgstr "تنفيذ العملية على %(object)s."
 
 #, python-format
 msgid "Perform operation on %(count)d object."
-msgstr ""
+msgstr "تنفيذ العملية على %(count)d عنصر."
 
 msgid "Object"
 msgstr "عنصر"
 
-#, fuzzy
-#| msgid "Email is not found"
 msgid "Page not found"
-msgstr "البريد الالكتروني غير موجود"
+msgstr "الصفحة غير موجودة"
 
-#, fuzzy
-#| msgid "Back to folders"
 msgid "Back to Home"
-msgstr "العودة إلى المجلدات"
+msgstr "العودة إلى الصفحة الرئيسية"
 
-#, fuzzy
-#| msgid "Internal refrence number:"
 msgid "Internal server error"
-msgstr "رقم المرجع الداخلي"
+msgstr "خطأ داخلي في الخادم"
 
 msgid "About"
 msgstr "عنا"
@@ -1161,7 +1381,7 @@ msgid "How we can help you"
 msgstr "كيف نستطيع مساعدتك"
 
 msgid "ddvTest"
-msgstr ""
+msgstr "اختبار التطوير"
 
 msgid "Sign In"
 msgstr "تسجيل الدخول"
@@ -1175,10 +1395,8 @@ msgstr "تذكرني"
 msgid "Forgot your password?"
 msgstr "نسيت كلمة المرور؟"
 
-#, fuzzy
-#| msgid "Core"
 msgid "or"
-msgstr "اساسي"
+msgstr "أو"
 
 msgid "Sign in with a passkey"
 msgstr "تسجيل الدخول بواسطة مفتاح المرور"
@@ -1198,10 +1416,6 @@ msgstr "الغاء"
 msgid "Password Reset"
 msgstr "إعادة تعيين كلمة المرور"
 
-#, fuzzy
-#| msgid ""
-#| "Forgotten your password? Enter your email address below, and we'll send "
-#| "you an email allowing you to reset it."
 msgid ""
 "Forgotten your password? Enter your email address below, and we&#39;ll send "
 "you an email allowing you to reset it."
@@ -1216,8 +1430,7 @@ msgid "Reset My Password"
 msgstr "إعادة تعيين كلمة المرور الخاصة بي"
 
 msgid "Please contact us if you have any trouble resetting your password."
-msgstr ""
-"يرجى الاتصال بنا إذا واجهت أي مشكلة في إعادة تعيين كلمة المرور الخاصة بك."
+msgstr "يرجى التواصل معنا إذا واجهت أي مشكلة في إعادة تعيين كلمة المرور."
 
 msgid "Register to ISC Legal App"
 msgstr "التسجيل في النظام القانوني"
@@ -1267,9 +1480,6 @@ msgstr "50 سجلا"
 msgid "Number of records"
 msgstr "عدد السجلات"
 
-msgid "Search"
-msgstr "بحث"
-
 msgid "Clear"
 msgstr "الغاء"
 
@@ -1278,15 +1488,6 @@ msgstr "مرافعة جديدة"
 
 msgid "No data available in table"
 msgstr "لا توجد بيانات في الجدول"
-
-msgid "Previous"
-msgstr "السابق"
-
-msgid "current"
-msgstr "الحالي"
-
-msgid "Next"
-msgstr "التالي"
 
 msgid "Are you sure you want to delete?"
 msgstr "هل انت متاكد من الحذف؟"
@@ -1304,7 +1505,7 @@ msgid "Due Date"
 msgstr "تاريخ الانتهاء"
 
 msgid "Toggle navigation"
-msgstr ""
+msgstr "تبديل التنقل"
 
 msgid "Session Timeout"
 msgstr "انتهاء الجلسة"
@@ -1317,6 +1518,15 @@ msgstr "سيتم تسجيل خروجك خلال <span id=\"countdown\">60</span>
 
 msgid "Stay Logged In"
 msgstr "البقاء في الجلسة"
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "current"
+msgstr "الحالي"
+
+msgid "Next"
+msgstr "التالي"
 
 msgid "Cases Count:"
 msgstr "عدد الدعاوى"
@@ -1361,7 +1571,7 @@ msgid "New notation"
 msgstr "تدوين جديد"
 
 msgid "اخر تطور مهم"
-msgstr ""
+msgstr "آخر تطور مهم"
 
 msgid "Contract Type"
 msgstr "نوع العقد"
@@ -1369,29 +1579,82 @@ msgstr "نوع العقد"
 msgid "New contract"
 msgstr "عقد جديد"
 
-msgid "Basic Information"
-msgstr "المعلومات الرئيسية"
+msgid "Home"
+msgstr "الصفحة الرئيسية"
 
-msgid "Payment information"
-msgstr "معلومات الدفعة"
+msgid "New court"
+msgstr "محكمة جديدة"
 
-msgid "Add Payment"
-msgstr "اضافة دفعة"
+# --- Enterprise list shell ---
+msgid "List toolbar"
+msgstr "شريط أدوات القائمة"
+
+msgid "Search court name"
+msgstr "ابحث باسم المحكمة"
+
+msgid "ID"
+msgstr "المعرف"
+
+msgid "No rows match your filters"
+msgstr "لا توجد صفوف مطابقة للمرشحات"
+
+msgid "Try adjusting filters or clearing the search."
+msgstr "حاول تعديل المرشحات أو مسح كلمة البحث."
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Similar existing courts"
+msgstr "محاكم مشابهة موجودة"
+
+msgid ""
+"Arabic-aware duplicate detection: variants of alef/ya/hamza and minor typos "
+"will be flagged."
+msgstr ""
+"كشف التكرار بالعربية: سيتم رصد اختلافات الألف/الياء/الهمزة والأخطاء "
+"الإملائية البسيطة."
 
 msgid "Save"
 msgstr "حفظ"
 
+msgid "Edit court"
+msgstr "تعديل المحكمة"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Delete court"
+msgstr "حذف المحكمة"
+
+#, python-format
+msgid "Are you sure you want to delete <strong>%(name)s</strong>?"
+msgstr "هل أنت متأكد من حذف <strong>%(name)s</strong>؟"
+
+msgid "More actions"
+msgstr "إجراءات إضافية"
+
+msgid "View details"
+msgstr "عرض التفاصيل"
+
 msgid "Latest important development"
 msgstr "اخر تطور مهم"
 
-msgid "ISC ©"
+msgid "Latest update"
+msgstr "آخر تحديث"
+
+#, fuzzy
+#| msgid "ISC ©"
+msgid "ISC"
 msgstr "كي كارد ©"
 
-msgid "Replies..."
-msgstr "الردود..."
+msgid "Write a reply…"
+msgstr "اكتب ردًا…"
 
 msgid "No data available"
 msgstr "لا توجد بيانات"
+
+msgid "Add a comment…"
+msgstr "اضافة دفعة"
 
 msgid "Count"
 msgstr "العدد"
@@ -1402,8 +1665,8 @@ msgstr "الملفات المتعلقة"
 msgid "Sequence"
 msgstr "التسلسل"
 
-msgid "Edit"
-msgstr "تعديل"
+msgid "Open in editor"
+msgstr "فتح في المحرر"
 
 msgid "History"
 msgstr "التعديلات"
@@ -1414,71 +1677,286 @@ msgstr "صفحة"
 msgid "Important developments"
 msgstr "تطورات مهمة"
 
-#, fuzzy
-#| msgid "Read All Notifications"
+msgid "Share an important development…"
+msgstr "اخر تطور مهم"
+
+msgid "Active filters:"
+msgstr "المرشحات الفعّالة:"
+
+msgid "Remove filter"
+msgstr "إزالة المرشح"
+
+msgid "Clear all"
+msgstr "مسح الكل"
+
+msgid "Visible columns"
+msgstr "الأعمدة المرئية"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Filter"
+msgstr "تصفية"
+
+msgid "Refine the list with advanced filters."
+msgstr "صقل القائمة باستخدام مرشحات متقدمة."
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Rows per page"
+msgstr "عدد الصفوف في الصفحة"
+
+msgid "Apply filters"
+msgstr "تطبيق المرشحات"
+
+msgid "List"
+msgstr "قائمة"
+
+msgid "Records"
+msgstr "السجلات"
+
+msgid "Search…"
+msgstr "بحث…"
+
+msgid "Filters"
+msgstr "المرشحات"
+
+msgid "Columns"
+msgstr "الأعمدة"
+
+msgid "Density"
+msgstr "كثافة العرض"
+
+msgid "Share"
+msgstr "مشاركة"
+
+msgid "Owner"
+msgstr "المالك"
+
+msgid "Member"
+msgstr "عضو"
+
+msgid "You"
+msgstr "أنت"
+
+msgid "Remove access"
+msgstr "إزالة الوصول"
+
+msgid "No email"
+msgstr "لا يوجد بريد إلكتروني"
+
+msgid "No one has access yet."
+msgstr "لا أحد لديه صلاحية الوصول بعد."
+
+msgid "People with access"
+msgstr "الأشخاص الذين لديهم صلاحية الوصول"
+
+msgid "Add people by name or email…"
+msgstr "أضف أشخاصًا بالاسم أو البريد الإلكتروني…"
+
+msgid "Only people with access can open this item."
+msgstr "يمكن فقط للأشخاص الذين لديهم صلاحية الوصول فتح هذا العنصر."
+
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+msgid "Shared with you"
+msgstr "تمت مشاركته معك"
+
+msgid "You do not have permission to share this item."
+msgstr "ليس لديك صلاحية لمشاركة هذا العنصر."
+
+msgid "This item cannot be shared."
+msgstr "لا يمكن مشاركة هذا العنصر."
+
+msgid "Invalid action."
+msgstr "إجراء غير صالح."
+
+msgid "Complete the form below to create a new record."
+msgstr "أكمل النموذج أدناه لإنشاء سجل جديد."
+
+msgid "Your changes are saved only when you click Create."
+msgstr "لا تُحفظ تغييراتك إلا عند النقر على إنشاء."
+
+msgid "Saved"
+msgstr "تم الحفظ"
+
+msgid "Saved. Opening…"
+msgstr "تم الحفظ. جارٍ الفتح…"
+
+msgid "Open \"New\" records in a modal"
+msgstr "فتح سجلات \"جديد\" في نافذة منبثقة"
+
+msgid "When on, the \"New\" button opens the create form in a pop-up modal. When off, it navigates to a full page."
+msgstr "عند التفعيل، يفتح زر \"جديد\" نموذج الإنشاء في نافذة منبثقة. وعند الإيقاف، ينتقل إلى صفحة كاملة."
+
+msgid "After saving a new record"
+msgstr "بعد حفظ سجل جديد"
+
+msgid "Where to go after a new record is created."
+msgstr "الوجهة بعد إنشاء سجل جديد."
+
+msgid "Open the new record (details page)"
+msgstr "فتح السجل الجديد (صفحة التفاصيل)"
+
+msgid "Return to the list"
+msgstr "العودة إلى القائمة"
+
+
+msgid "Comfortable"
+msgstr "مريح"
+
+msgid "Compact"
+msgstr "مدمج"
+
 msgid "unread notifications"
-msgstr "جعل كل الاشعارات مقروءة"
+msgstr "إشعارات غير مقروءة"
 
 msgid "Mark all as read"
-msgstr ""
+msgstr "تعليم الكل كمقروء"
 
-#, fuzzy
-#| msgid "Read All"
 msgid "Read all"
 msgstr "قراءة الكل"
 
-#, fuzzy
 # DUP #| msgid "Clear"
 # DUP msgid "Clear all"
 # DUP msgstr "الغاء"
-
-#, fuzzy
-#| msgid "Created at"
 msgid "Created"
-msgstr "تاريخ الانشاء"
+msgstr "تم الإنشاء"
 
-#, fuzzy
-#| msgid "update"
 msgid "Updated"
 msgstr "حدث"
 
-#, fuzzy
-#| msgid "Delete"
 msgid "Deleted"
 msgstr "حذف"
 
 msgid "Unread"
-msgstr ""
+msgstr "غير مقروء"
 
 msgid "You're all caught up"
-msgstr ""
+msgstr "لقد اطّلعت على كل شيء"
 
 msgid "New notifications will appear here."
-msgstr ""
+msgstr "ستظهر الإشعارات الجديدة هنا."
 
 msgid "Load more"
-msgstr ""
+msgstr "تحميل المزيد"
 
-msgid "History List"
-msgstr "قائمة التعديلات"
+msgid "Audit trail"
+msgstr "سجل التدقيق"
 
 msgid "sorted from newest to oldest"
 msgstr "مرتبة من الاحدث للأقدم"
 
-msgid "fields"
-msgstr "حقول"
+msgid "Last modified by"
+msgstr "آخر تعديل بواسطة"
 
-msgid "field"
-msgstr "حقل"
+msgid "Filter by actor, action, or field…"
+msgstr "تصفية حسب المستخدم أو الإجراء أو الحقل…"
 
-msgid "See more"
-msgstr "رؤية المزيد"
+msgid "entries"
+msgstr "سجل"
 
-msgid "from"
-msgstr "من"
+msgid "No history yet"
+msgstr "لا توجد تعديلات بعد"
 
-msgid "to"
-msgstr "الى"
+msgid "changed"
+msgstr "غيّر"
+
+msgid "See details"
+msgstr "عرض التفاصيل"
+
+msgid "empty"
+msgstr "فارغ"
+
+#, fuzzy
+#| msgid "Toggle navigation"
+msgid "Page navigation"
+msgstr "التنقل بين الصفحات"
+
+#, python-format
+msgid "Showing %(start)s–%(end)s of %(total)s"
+msgstr "عرض %(start)s–%(end)s من أصل %(total)s"
+
+msgid "Legal Management Platform"
+msgstr "منصة إدارة الشؤون القانونية"
+
+msgid "All rights reserved."
+msgstr "جميع الحقوق محفوظة."
+
+msgid "System operational"
+msgstr "النظام يعمل بكفاءة"
+
+msgid "System status"
+msgstr "حالة النظام"
+
+msgid "Checking…"
+msgstr "جارٍ الفحص…"
+
+msgid "All systems operational"
+msgstr "جميع الخدمات تعمل بكفاءة"
+
+msgid "Degraded"
+msgstr "أداء متدنٍ"
+
+msgid "Service unreachable"
+msgstr "تعذّر الوصول إلى الخدمة"
+
+msgid "Database"
+msgstr "قاعدة البيانات"
+
+msgid "Background jobs"
+msgstr "المهام الخلفية"
+
+msgid "Last check"
+msgstr "آخر فحص"
+
+# Saved Views (P1 #7)
+msgid "Views"
+msgstr "العروض"
+
+msgid "Shared"
+msgstr "مشتركة"
+
+msgid "Delete view"
+msgstr "حذف العرض"
+
+msgid "Delete this view?"
+msgstr "حذف هذا العرض؟"
+
+msgid "Save current view"
+msgstr "حفظ العرض الحالي"
+
+msgid "e.g. My open tasks this week"
+msgstr "مثال: مهامي المفتوحة هذا الأسبوع"
+
+msgid "Share with all users"
+msgstr "مشاركة مع كل المستخدمين"
+
+msgid "View saved."
+msgstr "تم حفظ العرض."
+
+msgid "View updated."
+msgstr "تم تحديث العرض."
+
+msgid "View deleted."
+msgstr "تم حذف العرض."
+
+msgid "Please provide a name for the saved view."
+msgstr "يرجى إدخال اسم للعرض المحفوظ."
+
+msgid "Saved view"
+msgstr "عرض محفوظ"
+
+msgid "Saved views"
+msgstr "العروض المحفوظة"
+
+msgid "Model key"
+msgstr "مفتاح النموذج"
+
+msgid "Query"
+msgstr "الاستعلام"
 
 msgid "Folder actions"
 msgstr "إجراءات المجلد"
@@ -1495,10 +1973,8 @@ msgstr "المجلدات الفرعية"
 msgid "docs"
 msgstr "مستندات"
 
-#, fuzzy
-#| msgid "Folders"
 msgid "folders"
-msgstr "الملفات"
+msgstr "مجلدات"
 
 msgid "No documents in this folder yet."
 msgstr "لا توجد مستندات في هذا المجلد حتى الآن."
@@ -1515,56 +1991,73 @@ msgstr "تفاصيل التدوين"
 msgid "Contract Details"
 msgstr "تفاصيل العقد"
 
-msgid "New Path"
-msgstr "مجلد جديد"
-
-msgid "Path Name"
-msgstr "اسم المجلد"
-
-msgid "Related"
-msgstr "متعلق بـ"
+msgid "Files and documents"
+msgstr "الملفات والمستندات"
 
 msgid "Document Count"
 msgstr "عدد الملفات"
 
-msgid "Files and documents"
-msgstr "الملفات والمستندات"
+msgid "View Switcher"
+msgstr "تبديل العرض"
+
+msgid "Grid"
+msgstr "شبكة"
+
+msgid "New Path"
+msgstr "مجلد جديد"
+
+msgid "Search folders & document text…"
+msgstr "ابحث في المجلدات ومحتوى المستندات…"
+
+msgid "Are you sure you want to delete this document?"
+msgstr "هل أنت متأكد من حذف هذه الوثيقة؟"
+
+msgid "Preview generated."
+msgstr ""
+
+msgid "Path Name"
+msgstr "اسم المجلد"
+
+msgid "Toggle"
+msgstr "تبديل"
+
+#, python-format
+msgid "Open %(label)s #%(id)s: %(name)s"
+msgstr ""
+
+#, python-format
+msgid "Open linked %(label)s #%(id)s"
+msgstr ""
+
+msgid "Generate preview"
+msgstr "توليد المعاينة"
+
+msgid "No preview yet — open or regenerate."
+msgstr "لا توجد معاينة بعد — افتح المستند أو أعد توليد المعاينة."
+
+msgid "Related"
+msgstr "متعلق بـ"
 
 msgid "Date"
 msgstr "التاريخ"
 
-#, fuzzy
-#| msgid "Enable Animations"
 msgid "Animations"
-msgstr "تفعيل الحركات"
+msgstr "الحركات"
 
 msgid "On"
-msgstr ""
+msgstr "تشغيل"
 
 msgid "Off"
-msgstr ""
-
-msgid "Theme"
-msgstr "لون التطبيق"
+msgstr "إيقاف"
 
 msgid "Primary"
-msgstr ""
+msgstr "أساسي"
 
-#, fuzzy
-#| msgid "ISC Legal App"
 msgid "ISC Legal"
 msgstr "النظام القانوني"
 
-#, fuzzy
-#| msgid "Closed"
-msgid "Close"
-msgstr "اغلقت"
-
 msgid "Primary navigation"
-msgstr ""
-
-msgid "Home"
-msgstr "الصفحة الرئيسية"
+msgstr "التنقل الأساسي"
 
 msgid "My Profile"
 msgstr "ملفي الخاص"
@@ -1572,191 +2065,163 @@ msgstr "ملفي الخاص"
 msgid "Logout"
 msgstr "تسجيل الخروج"
 
+msgid "Online"
+msgstr ""
+
+msgid "Offline"
+msgstr ""
+
 msgid "Calendar"
 msgstr "التقويم"
 
-#, fuzzy
-#| msgid "Calendar"
 msgid "Calendar summary"
-msgstr "التقويم"
-
-msgid "This month"
-msgstr ""
+msgstr "ملخّص التقويم"
 
 msgid "Due this month"
-msgstr ""
+msgstr "المستحقة هذا الشهر"
 
-msgid "Filters"
-msgstr ""
-
-msgid "Filter"
-msgstr ""
-
-#, fuzzy
-#| msgid "Event Types"
 msgid "Event types"
-msgstr "انواع الموكل"
+msgstr "أنواع الأحداث"
 
-#, fuzzy
-#| msgid "update"
 msgid "Jump to date"
-msgstr "حدث"
+msgstr "انتقل إلى تاريخ"
 
-#, fuzzy
-#| msgid "Next Month"
 msgid "Month"
 msgstr "الشهر التالي"
 
 msgid "Year"
-msgstr ""
+msgstr "السنة"
 
 msgid "Legend"
-msgstr ""
+msgstr "وسيلة الإيضاح"
 
-#, fuzzy
-#| msgid "Previous Month"
 msgid "Previous month"
 msgstr "الشهر السابق"
 
-#, fuzzy
-#| msgid "Next Month"
 msgid "Next month"
 msgstr "الشهر التالي"
 
 msgid "Today"
-msgstr ""
+msgstr "اليوم"
 
-#, fuzzy
-#| msgid "Calendar"
 msgid "Calendar views"
-msgstr "التقويم"
+msgstr "عروض التقويم"
 
 msgid "Week"
-msgstr ""
+msgstr "أسبوع"
 
-#, fuzzy
-#| msgid "May"
 msgid "Day"
-msgstr "ايار"
+msgstr "اليوم"
 
 msgid "Agenda"
-msgstr ""
+msgstr "جدول الأعمال"
 
-#, fuzzy
 msgid "Create on this day"
-msgstr "طلب بواسطة"
+msgstr "إنشاء في هذا اليوم"
 
 msgid "Event"
 msgstr "حدث"
 
-#, fuzzy
-#| msgid "Case Details"
 msgid "Details"
-msgstr "تفاصيل الدعوى"
+msgstr "التفاصيل"
 
 msgid "Copy link"
-msgstr ""
+msgstr "نسخ الرابط"
 
-#, fuzzy
-#| msgid "Open Linked Record"
 msgid "Open record"
 msgstr "فتح السجل المرتبط"
 
 # DUP msgid "This week"
 # DUP msgstr ""
-
 msgid "This day"
-msgstr ""
+msgstr "هذا اليوم"
 
 # DUP msgid "Overdue"
 # DUP msgstr ""
-
 msgid "Tomorrow"
-msgstr ""
+msgstr "غداً"
 
 msgid "Yesterday"
-msgstr ""
+msgstr "أمس"
 
 msgid "in"
-msgstr ""
+msgstr "في"
 
 msgid "days"
-msgstr ""
+msgstr "أيام"
 
 msgid "days ago"
-msgstr ""
+msgstr "منذ أيام"
 
 msgid "Copied"
-msgstr ""
+msgstr "تم النسخ"
 
 msgid "Display list of all the Notifications in Real-Time"
-msgstr ""
+msgstr "عرض قائمة بجميع الإشعارات في الوقت الفعلي"
 
-msgid "Search folders & document text…"
-msgstr "ابحث في المجلدات ومحتوى المستندات…"
+msgid "Editing"
+msgstr "تحرير"
 
-msgid "Folder tree"
-msgstr "شجرة المجلدات"
+msgid "Record"
+msgstr "سجل"
 
-msgid "Open a folder to view its contents"
-msgstr "افتح مجلداً لعرض محتوياته"
+#, python-format
+msgid "New %(m)s"
+msgstr "%(m)s جديد"
 
-msgid ""
-"Select any folder on the left to view its documents, linked record, and "
-"available actions."
-msgstr ""
-"اختر أي مجلد من القائمة لعرض مستنداته والسجل المرتبط به والإجراءات المتاحة."
+msgid "Back to list"
+msgstr "العودة إلى القائمة"
 
-msgid "Back to folders"
-msgstr "العودة إلى المجلدات"
+msgid "Last update"
+msgstr "آخر تحديث"
 
-#, fuzzy
-#| msgid "Attachment"
-msgid "Attachments"
-msgstr "المرفقة"
+msgid "Overview"
+msgstr "نظرة عامة"
 
-msgid "Could not load folder"
-msgstr ""
+msgid "Basic Information"
+msgstr "المعلومات الرئيسية"
 
-msgid "Please try again."
-msgstr ""
+msgid "Read-only"
+msgstr "للقراءة فقط"
 
-msgid "Are you sure you want to delete this folder?"
-msgstr "هل أنت متأكد من حذف هذا المجلد؟"
+msgid "Payment information"
+msgstr "معلومات الدفعة"
 
-msgid "Failed to delete."
-msgstr "فشل الحذف."
+msgid "Remove"
+msgstr "إزالة"
 
-#, fuzzy
-#| msgid "Change password:"
+msgid "Add Payment"
+msgstr "اضافة دفعة"
+
+msgid "All changes saved"
+msgstr "تم حفظ جميع التغييرات"
+
+msgid "Unsaved changes"
+msgstr "تغييرات غير محفوظة"
+
+msgid "Discard changes?"
+msgstr "هل تريد تجاهل التغييرات؟"
+
 msgid "Change Password"
-msgstr "تغير كلمة المرور:"
+msgstr "تغيير كلمة المرور"
 
 msgid "Enter your current password and choose a new one."
-msgstr ""
+msgstr "أدخل كلمة المرور الحالية واختر كلمة مرور جديدة."
 
-#, fuzzy
-#| msgid "Password"
 msgid "Update Password"
-msgstr "كلمة المرور"
+msgstr "تحديث كلمة المرور"
 
-#, fuzzy
-#| msgid "Password Reset"
 msgid "Password Changed"
-msgstr "إعادة تعيين كلمة المرور"
+msgstr "تم تغيير كلمة المرور"
 
-#, fuzzy
-#| msgid "Password changed successfully."
 msgid "Password Changed Successfully"
 msgstr "تم تغيير كلمة المرور بنجاح"
 
 msgid "Your password has been updated."
-msgstr ""
+msgstr "تم تحديث كلمة المرور."
 
-#, fuzzy
-#| msgid "Back to folders"
 msgid "Back to Profile"
-msgstr "العودة إلى المجلدات"
+msgstr "العودة إلى الملف الشخصي"
 
 msgid "Report views"
 msgstr "عروض التقارير"
@@ -1841,7 +2306,6 @@ msgstr "الى"
 
 # DUP msgid "Apply"
 # DUP msgstr "تطبيق"
-
 msgid "Open cases per lawyer"
 msgstr "الدعاوى المفتوحة لكل محامٍ"
 
@@ -1863,63 +2327,260 @@ msgstr "لا توجد دعاوى مفتوحة."
 msgid "Unassigned"
 msgstr "غير مسند"
 
+msgid "Flush server-side caches if data looks stale (lists, KPIs, dropdowns)."
+msgstr ""
+"تفريغ الذاكرة المؤقتة على الخادم إذا بدت البيانات قديمة (القوائم والمؤشرات "
+"والقوائم المنسدلة)."
+
+#, fuzzy
+#| msgid "Clear all"
+msgid "Clear all caches?"
+msgstr "هل تريد مسح كل الذاكرة المؤقتة؟"
+
+msgid "Flush all caches"
+msgstr "تفريغ جميع الذاكرة المؤقتة"
+
+#, fuzzy
+#| msgid "Unsaved changes"
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Microsoft Sign-In"
+msgstr "تسجيل الدخول بمايكروسوفت"
+
+msgid ""
+"Toggle Microsoft (Azure AD) login and configure the app credentials. "
+"Credentials are validated against Microsoft Entra before saving."
+msgstr ""
+"تفعيل تسجيل الدخول بمايكروسوفت (Azure AD) وإعداد بيانات اعتماد التطبيق. يتم "
+"التحقق من البيانات عبر Microsoft Entra قبل الحفظ."
+
+#, python-format
+msgid "Credentials validated on %(ts)s."
+msgstr "تم التحقق من بيانات الاعتماد بتاريخ %(ts)s."
+
+msgid "Microsoft credentials have not been validated yet."
+msgstr "لم يتم التحقق من بيانات مايكروسوفت بعد."
+
+msgid ""
+"If turned off, users can only sign in via Microsoft. Requires Microsoft sign-"
+"in to be enabled and validated."
+msgstr ""
+"إذا تم إيقافه فلن يتمكن المستخدمون من تسجيل الدخول إلا عبر مايكروسوفت. "
+"يستلزم تفعيل تسجيل الدخول بمايكروسوفت والتحقق منه."
+
+msgid "Validate & save"
+msgstr "تحقق واحفظ"
+
+msgid "Theme & Branding"
+msgstr "المظهر والهوية"
+
+msgid "Pick the brand palette and logo. Colors apply live via CSS variables."
+msgstr "اختر ألوان الهوية والشعار. تُطبَّق الألوان مباشرةً عبر متغيرات CSS."
+
+#, fuzzy
+#| msgid "Second Party"
+msgid "Secondary"
+msgstr "ثانوي"
+
+msgid "Accent"
+msgstr "مميّز"
+
+#, fuzzy
+#| msgid "Previous"
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "Save theme"
+msgstr "حفظ المظهر"
+
+msgid "Manage active status, role flags, and reset passwords."
+msgstr "إدارة حالة النشاط، وأدوار المستخدمين، وإعادة تعيين كلمات المرور."
+
+msgid "Search by name, email, username"
+msgstr "ابحث بالاسم أو البريد أو اسم المستخدم"
+
+#, fuzzy
+#| msgid "Is active"
+msgid "Inactive"
+msgstr "غير نشط"
+
+#, fuzzy
+#| msgid "Reset My Password"
+msgid "Reset password for"
+msgstr "إعادة تعيين كلمة المرور لـ"
+
+#, fuzzy
+#| msgid "Reset My Password"
+msgid "Reset password"
+msgstr "إعادة تعيين كلمة المرور"
+
+msgid "No users found."
+msgstr "لا يوجد مستخدمون."
+
+#, fuzzy
+#| msgid "Is superuser"
+msgid "Superuser only"
+msgstr "للمستخدم الخارق فقط"
+
+msgid "Site name, default language, and timezone."
+msgstr "اسم الموقع واللغة والمنطقة الزمنية الافتراضية."
+
+msgid "Email (SMTP)"
+msgstr "البريد الإلكتروني (SMTP)"
+
+msgid ""
+"Outgoing mail server. Changes apply immediately; secrets are stored in the "
+"database."
+msgstr ""
+"خادم البريد الصادر. تُطبَّق التغييرات فوراً، وتُخزَّن البيانات السرية في قاعدة "
+"البيانات."
+
 msgid "Login"
 msgstr "تسجيل الدخول"
 
 msgid "To stay connected with us please login with your Qi email"
 msgstr "للبقاء على اتصال معنا، يرجى تسجيل الدخول باستخدام بريدك الإلكتروني كي"
 
-#, fuzzy
-#| msgid "Sign in with a passkey"
 msgid "Sign in with Microsoft"
-msgstr "تسجيل الدخول بواسطة مفتاح المرور"
+msgstr "تسجيل الدخول بواسطة Microsoft"
 
 #, fuzzy, python-format
-#| msgid "Sign in with a passkey"
 msgid "Sign in with %(name)s"
 msgstr "تسجيل الدخول بواسطة مفتاح المرور"
 
 msgid "Joined"
-msgstr ""
+msgstr "تاريخ الانضمام"
 
 msgid "Last Login"
 msgstr "اخر دخول"
 
 msgid "ago"
-msgstr ""
+msgstr "منذ"
 
 msgid "Status Overview"
 msgstr "نظرة عامة"
 
 msgid "Preferences"
-msgstr ""
+msgstr "التفضيلات"
 
-msgid "Audit trail"
+# --- Audit log feature ---
+msgid "Audit log"
 msgstr "سجل التدقيق"
 
-msgid "Last modified by"
-msgstr "آخر تعديل بواسطة"
+msgid "Audit entry"
+msgstr "إدخال التدقيق"
 
-msgid "Filter by actor, action, or field…"
-msgstr "تصفية حسب المستخدم أو الإجراء أو الحقل…"
+msgid "Audit log viewer"
+msgstr "مُشاهِد سجل التدقيق"
 
-msgid "entries"
-msgstr "سجل"
+msgid "Can view audit log"
+msgstr "يمكنه عرض سجل التدقيق"
 
-msgid "changed"
-msgstr "غيّر"
+msgid "Export CSV"
+msgstr "تصدير CSV"
 
-msgid "See details"
-msgstr "عرض التفاصيل"
+msgid "Total entries"
+msgstr "إجمالي الإدخالات"
 
-msgid "No history yet"
-msgstr "لا توجد تعديلات بعد"
+msgid "Distinct actors"
+msgstr "المستخدمون الفريدون"
 
-msgid "empty"
-msgstr "فارغ"
+msgid "Last 7 days"
+msgstr "آخر ٧ أيام"
 
-msgid "View Switcher"
-msgstr "تبديل العرض"
+msgid "Timestamp"
+msgstr "الطابع الزمني"
 
-msgid "Grid"
-msgstr "شبكة"
+msgid "Model"
+msgstr "النموذج"
+
+msgid "Object ID"
+msgstr "معرف العنصر"
+
+msgid "IP address"
+msgstr "عنوان IP"
+
+msgid "From date"
+msgstr "من تاريخ"
+
+msgid "To date"
+msgstr "إلى تاريخ"
+
+msgid "Correlation ID"
+msgstr "معرف الترابط"
+
+msgid "Source object"
+msgstr "العنصر المصدر"
+
+msgid "Open in admin"
+msgstr "فتح في لوحة الإدارة"
+
+msgid "Changes"
+msgstr "التغييرات"
+
+msgid "Additional data"
+msgstr "بيانات إضافية"
+
+msgid "Field"
+msgstr "الحقل"
+
+msgid "Old value"
+msgstr "القيمة السابقة"
+
+msgid "New value"
+msgstr "القيمة الجديدة"
+
+msgid "Create"
+msgstr "إنشاء"
+
+msgid "Access"
+msgstr "وصول"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "No field-level changes recorded."
+msgstr "لا توجد تغييرات مسجلة على مستوى الحقول."
+
+# Mentions & status workflow
+msgid "Mentioned you in"
+msgstr "أشار إليك في"
+
+msgid "Close Case"
+msgstr "غلق الدعوى"
+
+msgid "Confirm"
+msgstr "تأكيد"
+
+msgid "Select…"
+msgstr "اختر…"
+
+msgid "Case Close Status and Case Close Comment are required."
+msgstr "حالة غلق الدعوى وتعليق غلق الدعوى حقلان مطلوبان."
+
+msgid "Status updated."
+msgstr "تم تحديث الحالة."
+
+msgid "Missing parameters."
+msgstr "معطيات ناقصة."
+
+msgid "Invalid object type."
+msgstr "نوع كائن غير صالح."
+
+msgid "This object has no status."
+msgstr "لا توجد حالة لهذا الكائن."
+
+msgid "No people found"
+msgstr "لا يوجد أشخاص"
+
+msgid "Case closed"
+msgstr "الدعوى مغلقة"
+
+msgid "added"
+msgstr "أُضيف"
+
+msgid "removed"
+msgstr "أُزيل"
+
+
