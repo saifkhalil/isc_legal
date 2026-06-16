@@ -137,7 +137,7 @@ pydantic==2.12.5
 pydantic-core==2.41.5
 pydantic-settings==2.13.1
 pyjwkest==1.4.4
-pyjwt==2.11.0
+pyjwt==2.13.0
 pymupdf==1.27.1
 pyopenssl==25.3.0
 pytesseract==0.3.13
