@@ -8,7 +8,7 @@ autobahn==24.4.2
 automat==25.4.16
 backports-datetime-fromisoformat==2.0.3
 billiard==4.2.4
-bleach==6.3.0
+bleach==6.4.0
 boto3==1.42.56
 botocore==1.42.56
 celery==5.5.3
