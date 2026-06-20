@@ -112,7 +112,7 @@ marshmallow==4.2.2
 marshmallow-jsonapi==0.24.0
 mcp==1.26.0
 msal==1.37.0
-msgpack==1.1.2
+msgpack==1.2.1
 numpy==1.26.4
 oauthlib==3.3.1
 oic==1.7.0
