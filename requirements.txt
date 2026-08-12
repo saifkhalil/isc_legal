@@ -167,7 +167,7 @@ social-auth-core==4.8.5
 sqlparse==0.5.5
 sse-starlette==3.2.0
 starlette==0.52.1
-tablib==3.9.0
+tablib==3.10.0
 tomli==2.4.0
 twisted==25.5.0
 txaio==25.9.2
